@@ -1,5 +1,5 @@
 /* =========================================================
-   공정모아 — 스타일
+   셀프픽 — 스타일
    색·간격을 바꾸려면 :root 변수만 수정하면 전체에 반영됩니다.
    ========================================================= */
 
@@ -99,10 +99,10 @@ a:hover { text-decoration: underline; }
   background: linear-gradient(140deg, var(--navy), var(--teal));
   color: #fff;
   font-weight: 800;
-  font-size: 19px;
+  font-size: 21px;
   display: grid;
   place-items: center;
-  letter-spacing: -.5px;
+  letter-spacing: 0;
   flex: none;
 }
 

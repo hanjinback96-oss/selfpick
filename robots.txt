@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hanjinback96-oss.github.io/gongjung-moa/sitemap.xml
+Sitemap: https://hanjinback96-oss.github.io/selfpick/sitemap.xml

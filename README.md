@@ -1,4 +1,4 @@
-# 공정모아 (Gongjung Moa)
+# 셀프픽 (SELFPICK)
 
 전국 인테리어 **공정별 업체 배너 안내 + 애드센스 정보 포털** 시안입니다.
 철거부터 입주청소까지 6대 분류·25개 세부 공정으로 업체를 찾고, 공정 가이드로 견적 기준을 확인하는 구조입니다.
@@ -67,12 +67,13 @@ robots.txt, sitemap.xml, .nojekyll
 
 ```bash
 git add .
-git commit -m "공정모아 초기 시안"
-git push origin main
+git commit -m "셀프픽 초기 시안"
+git remote add origin https://github.com/hanjinback96-oss/selfpick.git
+git push -u origin main
 ```
 
 저장소 **Settings → Pages → Source: Deploy from a branch → Branch: `main` / (root)** 로 설정하면
-`https://<계정>.github.io/<저장소>/` 에서 열립니다. 해시 라우팅이라 별도 설정이 필요 없습니다.
+`https://hanjinback96-oss.github.io/selfpick/` 에서 열립니다. 해시 라우팅이라 별도 설정이 필요 없습니다.
 
 ## 7. 시안 데이터에 대한 메모
 
