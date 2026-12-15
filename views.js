@@ -395,27 +395,36 @@
       (state.region !== "all" ? " · " + esc(regionName(state.region)) : "") +
       (state.q ? ' · 검색 "' + esc(state.q) + '"' : "");
 
-    var catCards = window.CATEGORIES.map(function (c) {
+    var catCards = window.CATEGORIES.map(function (c, i) {
       return (
         '<a class="cat-card" href="' + link("category/" + c.id + "/") + '">' +
-          '<span class="cat-icon">' + c.icon + "</span>" +
+          '<span class="cat-top"><span class="cat-icon">' + c.icon + "</span>" +
+            '<span class="cat-no">' + (i < 9 ? "0" : "") + (i + 1) + "</span></span>" +
           "<h3>" + esc(c.name) + "</h3>" +
           "<p>" + esc(c.summary) + "</p>" +
-          '<span class="cat-meta">세부 공정 ' + c.processes.length + "개 · 업체 " + categoryVendorCount(c.id) + "곳</span>" +
+          '<span class="cat-meta">세부 공정 ' + c.processes.length + "개 · 업체 " + categoryVendorCount(c.id) + '곳<span class="cat-go" aria-hidden="true">›</span></span>' +
         "</a>"
       );
     }).join("");
 
-    var procTags = window.CATEGORIES.map(function (c) {
-      return c.processes.map(function (p) {
-        return '<a class="proc-tag" href="' + link("process/" + p.id + "/") + '">' + esc(p.name) + "</a>";
-      }).join("");
+    var procGroups = window.CATEGORIES.map(function (c) {
+      return (
+        '<div class="proc-group">' +
+          '<a class="proc-group-name" href="' + link("category/" + c.id + "/") + '"><span aria-hidden="true">' + c.icon + "</span>" + esc(c.name) + "</a>" +
+          '<div class="proc-tags">' +
+            c.processes.map(function (p) {
+              return '<a class="proc-tag" href="' + link("process/" + p.id + "/") + '">' + esc(p.name) + "</a>";
+            }).join("") +
+          "</div>" +
+        "</div>"
+      );
     }).join("");
 
     return (
       '<div class="wrap">' +
 
         '<section class="hero">' +
+         '<div class="hero-main">' +
           '<span class="eyebrow">전국 17개 시·도 · 6대 분류 25개 공정</span>' +
           "<h1>집수리 업체, <em>공정별로</em> 찾으세요</h1>" +
           '<p class="lead">철거부터 입주청소까지. 원하는 공정과 지역을 고르면 해당 업체 목록이 바로 나옵니다. ' +
@@ -430,7 +439,19 @@
             "<div><strong>" + window.VENDORS.length + "</strong>샘플 업체</div>" +
             "<div><strong>" + window.GUIDES.length + "</strong>공정 가이드</div>" +
           "</div>" +
+         "</div>" +
+          '<ol class="hero-steps" aria-label="이용 방법">' +
+            '<li><span class="step-no">01</span><div><strong>공정 고르기</strong><p>철거·목공·욕실처럼 필요한 공사를 고릅니다.</p></div></li>' +
+            '<li><span class="step-no">02</span><div><strong>지역 고르기</strong><p>17개 시·도 중 공사할 곳을 고르면 목록이 좁혀집니다.</p></div></li>' +
+            '<li><span class="step-no">03</span><div><strong>가이드로 확인하기</strong><p>견적 항목·체크리스트를 보고 업체에 직접 문의합니다.</p></div></li>' +
+          "</ol>" +
         "</section>" +
+
+        '<ul class="trust-strip">' +
+          '<li><span class="trust-ic" aria-hidden="true">✓</span><div><strong>사전 동의 업체만</strong><span>동의 없이 업체 정보를 올리지 않습니다</span></div></li>' +
+          '<li><span class="trust-ic" aria-hidden="true">₩</span><div><strong>등록비·수수료 0원</strong><span>업체에게 게시 비용을 받지 않습니다</span></div></li>' +
+          '<li><span class="trust-ic" aria-hidden="true">≡</span><div><strong>공정 가이드 ' + window.GUIDES.length + '편</strong><span>견적 기준·체크리스트·FAQ 정리</span></div></li>' +
+        "</ul>" +
 
         adSlot(state, "top", "홈 상단") +
 
@@ -441,7 +462,7 @@
 
         '<section class="section">' +
           '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
-          '<div class="proc-tags">' + procTags + "</div>" +
+          '<div class="proc-groups">' + procGroups + "</div>" +
         "</section>" +
 
         '<section class="section">' +
@@ -468,14 +489,20 @@
             "<h2>공정 가이드</h2>" +
             '<a class="more" href="' + link("guides/") + '">전체 가이드 보기 ›</a>' +
           "</div>" +
-          '<div class="guide-grid">' + window.GUIDES.slice(0, 3).map(guideCard).join("") + "</div>" +
+          '<div class="guide-grid">' + window.GUIDES.slice(0, 6).map(guideCard).join("") + "</div>" +
         "</section>" +
 
         '<section class="section">' +
-          '<div class="notice-box">' +
-            "<strong>업체를 운영하고 계신가요?</strong>" +
-            esc(brand()) + "은 사전 동의를 받은 업체만 게시합니다. 등록비·수수료 없이 소개해 드리고, 언제든 수정·삭제를 요청할 수 있습니다. " +
-            '<a href="' + link("join/") + '">입점 안내 보기 ›</a>' +
+          '<div class="cta-band">' +
+            '<div class="cta-text">' +
+              '<span class="eyebrow">업체 사장님께</span>' +
+              "<h2>우리 업체도 무료로 소개해 보세요</h2>" +
+              "<p>" + esc(brand()) + "은 사전 동의를 받은 업체만 게시합니다. 등록비·수수료 없이 소개해 드리고, 언제든 수정·삭제를 요청할 수 있습니다.</p>" +
+            "</div>" +
+            '<div class="cta-actions">' +
+              '<a class="cta-primary" href="' + link("join/#apply") + '">입점 신청하기</a>' +
+              '<a class="cta-ghost" href="' + link("join/") + '">입점 안내 보기</a>' +
+            "</div>" +
           "</div>" +
         "</section>" +
 

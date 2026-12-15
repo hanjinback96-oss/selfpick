@@ -323,6 +323,74 @@ main { display: block; padding: 26px 0 60px; }
   letter-spacing: -.5px;
 }
 
+/* ───────────── 홈 꾸밈 ───────────── */
+.hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.hero-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hero-steps li {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.hero-steps .step-no {
+  flex: none; width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--blue); color: #fff; font-weight: 800; font-size: 13px;
+}
+.hero-steps strong { display: block; color: #fff; font-size: 14.5px; margin-bottom: 2px; }
+.hero-steps p { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, .62); line-height: 1.5; }
+
+.trust-strip {
+  list-style: none; margin: -8px 0 30px; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.trust-strip li {
+  display: flex; gap: 12px; align-items: center;
+  border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+  padding: 14px 16px;
+}
+.trust-ic {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--blue-soft); color: var(--blue); font-weight: 800; font-size: 17px;
+}
+.trust-strip strong { display: block; font-size: 14px; color: var(--black); }
+.trust-strip span { font-size: 12.5px; color: var(--ink-3); }
+
+.cat-top { display: flex; justify-content: space-between; align-items: center; }
+.cat-no { font-size: 12px; font-weight: 800; color: var(--blue); letter-spacing: .5px; }
+.cat-card .cat-meta { display: flex; align-items: center; }
+.cat-go { margin-left: auto; font-size: 18px; color: var(--ink-3); transition: transform .15s, color .15s; }
+.cat-card:hover .cat-go { color: var(--blue); transform: translateX(3px); }
+
+.proc-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.proc-group { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff; }
+.proc-group-name {
+  display: inline-flex; gap: 6px; align-items: center;
+  font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 10px;
+}
+.proc-group-name:hover { color: var(--blue); text-decoration: none; }
+.proc-group .proc-tag { font-size: 13px; }
+
+.cta-band {
+  display: flex; gap: 24px; align-items: center; justify-content: space-between;
+  background:
+    radial-gradient(70% 140% at 0% 100%, rgba(26, 86, 219, .4) 0%, rgba(26, 86, 219, 0) 60%),
+    var(--black);
+  color: #fff; border-radius: 20px; padding: 30px;
+}
+.cta-band .eyebrow { background: rgba(255, 255, 255, .1); color: var(--blue-bright); }
+.cta-band h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.6px; color: #fff; }
+.cta-band p { margin: 0; font-size: 14px; color: rgba(255, 255, 255, .72); max-width: 560px; }
+.cta-actions { display: flex; gap: 10px; flex: none; }
+.cta-actions a { padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 14.5px; text-align: center; }
+.cta-actions a:hover { text-decoration: none; }
+.cta-primary { background: var(--blue); color: #fff; }
+.cta-primary:hover { background: var(--blue-dark); color: #fff; }
+.cta-ghost { border: 1px solid rgba(255, 255, 255, .3); color: #fff; }
+.cta-ghost:hover { border-color: #fff; color: #fff; }
+
 /* ───────────── 입점 신청 폼 ───────────── */
 .join-form {
   background: var(--card);
@@ -1061,6 +1129,9 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 
 /* ───────────── 반응형 ───────────── */
 @media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-steps { grid-template-columns: repeat(3, 1fr); }
+  .cta-band { flex-direction: column; align-items: flex-start; }
   .check-groups { grid-template-columns: repeat(2, 1fr); }
   .region-grid { grid-template-columns: repeat(4, 1fr); }
   .cat-grid, .vendor-grid, .guide-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1068,6 +1139,13 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 }
 
 @media (max-width: 720px) {
+  .hero-steps { grid-template-columns: 1fr; }
+  .hero-steps li { padding: 11px 13px; }
+  .trust-strip { grid-template-columns: 1fr; gap: 8px; margin-top: -10px; }
+  .proc-groups { grid-template-columns: 1fr; }
+  .cta-band { padding: 24px 18px; border-radius: 16px; }
+  .cta-band h2 { font-size: 19px; }
+  .cta-actions { width: 100%; flex-direction: column; }
   .form-grid { grid-template-columns: 1fr; }
   .check-groups { grid-template-columns: 1fr; }
   .join-form { padding: 16px; }
