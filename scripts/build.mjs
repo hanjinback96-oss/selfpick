@@ -63,10 +63,21 @@ sandbox.VENDORS.forEach((v) => {
   if (["sample", "pending"].indexOf(v.status) === -1) problems.push(`업체 ${v.id}: status 는 sample 또는 pending`);
 });
 if (sandbox.SAMPLE_PHONE !== "010-0000-0000") problems.push("SAMPLE_PHONE 은 010-0000-0000 이어야 합니다");
+// 애드센스 설정
+const ads = SITE.adsense || {};
+const pubId = String(ads.client || "").replace(/^ca-/, "");
+if (ads.enabled && !/^ca-pub-\d{10,}$/.test(ads.client || "") ) problems.push("SITE.adsense.enabled 가 true 인데 client 가 실제 게시자 ID(ca-pub-숫자)가 아닙니다");
+if (ads.enabled && /^ca-pub-0+$/.test(ads.client || "")) problems.push("SITE.adsense.client 가 예시값(ca-pub-0000…)입니다");
 if (problems.length) {
   console.error("데이터 점검 실패:\n  - " + problems.join("\n  - "));
   process.exit(1);
 }
+
+// 경고 (빌드는 계속)
+const warnings = [];
+if (/example\.(com|org|net)$/.test(String(SITE.contactEmail || ""))) warnings.push(`문의 이메일이 예시 주소입니다 (${SITE.contactEmail}) — 심사 전 data/site.js 의 contactEmail 을 실제 주소로 바꾸세요`);
+if (/github\.io$/.test(new URL(siteUrl).hostname)) warnings.push("배포 주소가 github.io 입니다 — 애드센스 사이트 등록·ads.txt 는 직접 소유한 도메인 기준이므로 자체 도메인 연결을 권장합니다");
+if (!ads.enabled) warnings.push("애드센스 비활성 (SITE.adsense.enabled = false) — 심사 신청 시 true 로 바꾸고 빌드하세요");
 
 /* ---------- 3. 페이지 만들기 ---------- */
 const template = fs.readFileSync(path.join(ROOT_DIR, "scripts/page-template.html"), "utf8");
@@ -119,7 +130,14 @@ function buildPage(route, opts = {}) {
     NAV_JOIN: nav === "join" ? active : "",
     FILTER_HIDDEN: hasFilter ? "" : " hidden",
     REGION_CHIPS: hasFilter ? SP.regionChipsHTML(route, defaultState) : "",
-    APP: SP.renderRoute(route, defaultState)
+    APP: SP.renderRoute(route, defaultState),
+    ADSENSE_HEAD: ads.enabled
+      ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ads.client)}" crossorigin="anonymous"></script>`
+      : "",
+    AD_TOGGLE: SITE.showAdPlaceholders
+      ? '      <button type="button" class="ghost-btn" id="adToggle" aria-pressed="true">광고 자리 숨기기</button>\n'
+      : "",
+    CONTACT_EMAIL: esc(SITE.contactEmail || "")
   });
 }
 
@@ -129,7 +147,7 @@ for (const r of routes) outputs.set(SP.pathOf(r) + "index.html", buildPage(r));
 outputs.set("404.html", buildPage({ name: "404" }, { is404: true }));
 
 /* ---------- 4. sitemap.xml ---------- */
-const PRIORITY = { home: "1.0", guides: "0.8", guide: "0.8", category: "0.7", process: "0.7", vendors: "0.6", join: "0.4" };
+const PRIORITY = { home: "1.0", guides: "0.8", guide: "0.8", category: "0.7", process: "0.7", vendors: "0.6", join: "0.4", about: "0.4", contact: "0.3", privacy: "0.2", terms: "0.2" };
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   "<!-- 자동 생성 — node scripts/build.mjs (주소는 data/site.js 의 SITE.siteUrl 기준) -->\n" +
@@ -141,6 +159,10 @@ const sitemap =
   }).join("\n") +
   "\n</urlset>\n";
 outputs.set("sitemap.xml", sitemap);
+
+/* ---------- 4-1. ads.txt (애드센스 활성 시에만) ---------- */
+const ADS_TXT_MARK = "# 자동 생성 — node scripts/build.mjs (data/site.js 의 SITE.adsense.client 기준)";
+if (ads.enabled) outputs.set("ads.txt", `${ADS_TXT_MARK}\ngoogle.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
 
 /* ---------- 5. 더 이상 없는 페이지(이름이 바뀐 slug 등) 찾기 ---------- */
 const stale = [];
@@ -154,6 +176,9 @@ for (const dir of ["category", "process", "guide"]) {
     if (fs.existsSync(file) && fs.readFileSync(file, "utf8").includes("자동 생성 파일")) stale.push(`${dir}/${name}`);
   }
 }
+const staleFiles = [];
+const adsTxt = path.join(ROOT_DIR, "ads.txt");
+if (!ads.enabled && fs.existsSync(adsTxt) && fs.readFileSync(adsTxt, "utf8").startsWith(ADS_TXT_MARK)) staleFiles.push("ads.txt");
 
 /* ---------- 6. 쓰기 또는 확인 ---------- */
 let changed = 0;
@@ -171,13 +196,15 @@ for (const [rel, content] of outputs) {
 }
 if (!CHECK) {
   for (const d of stale) fs.rmSync(path.join(ROOT_DIR, d), { recursive: true });
+  for (const f of staleFiles) fs.rmSync(path.join(ROOT_DIR, f));
 }
 
 if (CHECK) {
-  if (changed || stale.length) {
+  if (changed || stale.length || staleFiles.length) {
     console.error(`생성물이 최신이 아닙니다. \`node scripts/build.mjs\` 를 실행하세요.`);
     changedList.forEach((f) => console.error("  변경: " + f));
     stale.forEach((d) => console.error("  삭제 대상: " + d + "/"));
+    staleFiles.forEach((f) => console.error("  삭제 대상: " + f));
     process.exit(1);
   }
   console.log(`최신 상태입니다 (${outputs.size}개 파일).`);
@@ -185,3 +212,4 @@ if (CHECK) {
   console.log(`페이지 ${routes.length}개 + 404.html + sitemap.xml 생성 — 변경 ${changed}개` +
     (stale.length ? `, 삭제 ${stale.length}개 (${stale.join(", ")})` : ""));
 }
+warnings.forEach((w) => console.warn("⚠ " + w));

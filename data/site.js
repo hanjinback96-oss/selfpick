@@ -19,17 +19,23 @@ window.SITE = {
   // 하단 표기
   operatorNote: "본 사이트는 시안(데모) 버전입니다. 등록된 업체 정보는 전부 샘플입니다.",
   updatedAt: "2026-12-15",
-  // 애드센스: 실제 승인 후 아래 값을 채우고 index.html의 스크립트 주석을 해제하세요.
+  // 애드센스
+  // - 심사 신청: enabled 를 true 로, client 에 실제 게시자 ID(ca-pub-…)를 넣고 빌드하면
+  //   모든 페이지 <head> 에 AdSense 스크립트, 사이트 루트에 ads.txt 가 생성됩니다.
+  // - 광고 단위를 만든 뒤 slots 에 단위 ID를 넣으면 adSlot() 자리에 실제 광고가 들어갑니다.
+  //   (값이 빈 자리는 광고를 넣지 않습니다)
   adsense: {
+    enabled: false,
     client: "ca-pub-0000000000000000",
     slots: {
-      top: "0000000001",
-      listTop: "0000000002",
-      listMiddle: "0000000003",
-      guideBottom: "0000000004",
-      sidebar: "0000000005"
+      top: "",
+      listTop: "",
+      listMiddle: "",
+      guideBottom: "",
+      sidebar: ""
     }
   },
-  // 광고 자리 시안 표시 (기본 켜짐)
-  showAdPlaceholders: true
+  // 광고 자리 시안(점선 상자) 표시. 심사·운영 중에는 false 로 둡니다.
+  // true 로 바꾸면 시안 상자와 헤더의 '광고 자리 숨기기' 버튼이 나타납니다(배치 확인용).
+  showAdPlaceholders: false
 };

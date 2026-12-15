@@ -19,10 +19,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312355b'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="{{ROOT}}styles.css" />
 
-<!-- ▼ 애드센스 승인 후 아래 주석을 해제하고 data/site.js 의 adsense 값을 실제 값으로 바꾸세요.
-     (scripts/page-template.html 에서 고친 뒤 `node scripts/build.mjs` 로 전체 페이지에 반영)
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script>
--->
+<!-- 애드센스: data/site.js 의 SITE.adsense.enabled 를 true 로 바꾸고 빌드하면 아래에 스크립트가 들어갑니다. -->
+{{ADSENSE_HEAD}}
 {{JSONLD}}
 </head>
 <body data-route="{{ROUTE}}" data-id="{{ROUTE_ID}}" data-root="{{ROOT}}">
@@ -43,8 +41,7 @@
       <a href="{{HOME}}" data-nav="home"{{NAV_HOME}}>업체 찾기</a>
       <a href="{{ROOT}}guides/" data-nav="guides"{{NAV_GUIDES}}>공정 가이드</a>
       <a href="{{ROOT}}join/" data-nav="join"{{NAV_JOIN}}>입점 안내</a>
-      <button type="button" class="ghost-btn" id="adToggle" aria-pressed="true">광고 자리 숨기기</button>
-    </nav>
+{{AD_TOGGLE}}    </nav>
   </div>
 </header>
 
@@ -78,8 +75,10 @@
         </div>
       </div>
       <div class="footer-links">
-        <button type="button" class="link-btn" data-modal="terms">이용약관</button>
-        <button type="button" class="link-btn" data-modal="privacy">개인정보처리방침</button>
+        <a href="{{ROOT}}about/">사이트 소개</a>
+        <a href="{{ROOT}}terms/" data-modal="terms">이용약관</a>
+        <a href="{{ROOT}}privacy/" data-modal="privacy"><strong>개인정보처리방침</strong></a>
+        <a href="{{ROOT}}contact/">문의</a>
         <a href="{{ROOT}}join/">입점 안내</a>
         <a href="{{ROOT}}guides/">공정 가이드</a>
       </div>
@@ -95,7 +94,7 @@
       </ul>
       <p class="disclaimer-meta">
         <span>운영: {{BRAND}} (시안)</span>
-        <span>문의: <a href="{{ROOT}}join/">입점·제휴 문의</a></span>
+        <span>문의: <a href="{{ROOT}}contact/">{{CONTACT_EMAIL}}</a></span>
         <span>최종 수정: <span id="updatedAt">{{UPDATED_AT}}</span></span>
       </p>
     </div>

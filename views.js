@@ -40,6 +40,10 @@
       case "guides": return "guides/";
       case "guide": return "guide/" + route.id + "/";
       case "join": return "join/";
+      case "about": return "about/";
+      case "contact": return "contact/";
+      case "privacy": return "privacy/";
+      case "terms": return "terms/";
       default: return "";
     }
   }
@@ -148,6 +152,17 @@
 
   /* 광고는 반드시 이 함수로 넣습니다 ('광고' 표시로 콘텐츠와 구분) */
   function adSlot(state, kind, note) {
+    var ads = (window.SITE && window.SITE.adsense) || {};
+    if (ads.enabled && ads.client && ads.slots && ads.slots[kind]) {
+      // 실제 광고: '광고' 표시는 .ad-slot::before 가 붙입니다.
+      return (
+        '<div class="ad-slot is-live" data-ad-live="' + esc(kind) + '">' +
+        '<ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(ads.client) +
+        '" data-ad-slot="' + esc(ads.slots[kind]) + '" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
+        "</div>"
+      );
+    }
+    if (!(window.SITE && window.SITE.showAdPlaceholders)) return "";
     return (
       '<div class="ad-slot" data-ad="' + kind + '"' + (state.ad ? "" : " hidden") + ">" +
       '<div class="ad-title">애드센스 광고 영역 · ' + esc(note || kind) + "</div>" +
@@ -691,6 +706,157 @@
     );
   }
 
+  /* ---------------- 약관·정책 ---------------- */
+  var POLICY = {
+    terms: {
+      title: "이용약관",
+      body:
+        "<h3>제1조 (목적)</h3><p>본 약관은 셀프픽(이하 '사이트')가 제공하는 인테리어 공정별 업체 정보 안내 서비스의 이용 조건과 절차를 정하는 것을 목적으로 합니다.</p>" +
+        "<h3>제2조 (서비스의 성격)</h3><p>사이트는 업체 정보를 소개하는 <strong>정보 제공 서비스</strong>입니다. 사이트는 통신판매중개 또는 공사 계약의 당사자가 아니며, 이용자와 업체 간에 체결된 견적·계약·시공에 관여하지 않습니다.</p>" +
+        "<h3>제3조 (정보의 정확성)</h3><p>게시된 업체 정보는 업체가 제공하고 확인한 내용을 바탕으로 하며, 사이트는 그 정확성·최신성을 보증하지 않습니다. 이용자는 계약 전 업체에 직접 확인해야 합니다.</p>" +
+        "<h3>제4조 (게시 중단)</h3><p>업체는 언제든지 자신의 정보 게시 중단을 요청할 수 있고, 사이트는 요청을 받은 날부터 영업일 2일 이내에 게시를 중단합니다.</p>" +
+        "<h3>제5조 (금지 행위)</h3><p>이용자는 다음 행위를 해서는 안 됩니다. ① 게시된 정보를 무단으로 수집·복제하는 행위 ② 허위 정보를 게시하도록 요청하는 행위 ③ 사이트의 운영을 방해하는 행위</p>" +
+        "<h3>제6조 (광고)</h3><p>사이트는 운영 비용 충당을 위해 제3자 광고를 게재할 수 있으며, 광고 영역은 '광고' 표시로 구분합니다.</p>" +
+        "<h3>제7조 (준거법)</h3><p>본 약관은 대한민국 법령에 따릅니다.</p>" +
+        "<p style='color:#7b8798;font-size:12.5px'>※ 본 문서는 시안용 초안입니다. 실제 운영 전 법률 검토가 필요합니다.</p>"
+    },
+    privacy: {
+      title: "개인정보처리방침",
+      body:
+        "<h3>1. 수집하는 개인정보</h3><p>사이트는 회원가입 기능을 운영하지 않으며, 이용자의 개인정보를 직접 수집하지 않습니다. 다만 입점 문의 과정에서 업체 담당자의 이름·연락처·사업자 정보를 받을 수 있습니다.</p>" +
+        "<h3>2. 업체 정보 게시와 동의</h3><p>업체의 상호·연락처·서비스 지역 등은 <strong>업체의 사전 동의를 받은 경우에만</strong> 게시합니다. 동의는 서면 또는 전자 방식으로 받으며, 동의 철회 시 지체 없이 게시를 중단하고 해당 정보를 삭제합니다.</p>" +
+        "<h3>3. 개인정보의 이용 목적</h3><p>입점 문의 응대, 게시 정보의 확인·수정, 게시 중단 요청 처리에만 이용합니다.</p>" +
+        "<h3>4. 보유 및 파기</h3><p>입점 문의 기록은 처리 완료 후 1년간 보관 뒤 파기하며, 게시 중단 요청이 있으면 즉시 파기합니다.</p>" +
+        "<h3>5. 제3자 제공</h3><p>이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 광고 게재를 위해 Google 등 제3자 광고 사업자가 쿠키를 사용할 수 있습니다.</p>" +
+        "<h3>6. 쿠키 및 광고</h3><p>사이트는 화면 설정(광고 자리 표시 여부 등)을 브라우저에 저장할 수 있습니다. Google AdSense 등 제3자 광고 사업자는 이용자의 관심에 기반한 광고를 위해 쿠키를 사용할 수 있으며, 이는 브라우저 설정에서 거부할 수 있습니다.</p>" +
+        "<h3>7. 이용자의 권리</h3><p>이용자 및 업체는 언제든지 자신의 정보 열람·정정·삭제·게시 중단을 요청할 수 있습니다.</p>" +
+        "<h3>8. 문의처</h3><p>개인정보 관련 문의는 사이트의 입점·제휴 문의 채널로 접수해 주세요.</p>" +
+        "<p style='color:#7b8798;font-size:12.5px'>※ 본 문서는 시안용 초안입니다. 실제 운영 전 법률 검토가 필요합니다.</p>"
+    }
+  };
+
+  /* 원문에 덧붙이는 항목 (원문은 줄이거나 바꾸지 않습니다) */
+  function contactLine() {
+    var s = window.SITE || {};
+    return "<p>문의: " + esc(s.contactEmail || "") + (s.contactHours ? " (" + esc(s.contactHours) + ")" : "") +
+      ' · <a href="' + link("contact/") + '">문의 안내 페이지</a></p>';
+  }
+  var POLICY_ADDENDUM = {
+    terms: function () {
+      return "<h3>제8조 (문의)</h3>" + contactLine();
+    },
+    privacy: function () {
+      return "<h3>9. Google 광고 쿠키 안내</h3>" +
+        "<p>Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 게재할 수 있습니다. " +
+        "Google은 광고 쿠키를 사용해 이용자에게 맞춤 광고를 제공합니다.</p>" +
+        "<p>이용자는 <a href=\"https://adssettings.google.com\" target=\"_blank\" rel=\"noopener\">Google 광고 설정</a>에서 맞춤 광고를 해제할 수 있으며, " +
+        "Google의 광고 쿠키 사용 방식은 <a href=\"https://policies.google.com/technologies/ads?hl=ko\" target=\"_blank\" rel=\"noopener\">Google 광고 정책</a>에서 확인할 수 있습니다. " +
+        "또한 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다.</p>" +
+        "<h3>10. 개인정보 보호 문의</h3>" +
+        "<p>개인정보 열람·정정·삭제, 업체 정보 게시 중단 요청은 아래 연락처로 접수하며, 접수 후 영업일 2일 이내에 처리 결과를 안내합니다.</p>" +
+        contactLine();
+    }
+  };
+  var DRAFT_MARK = "<p style='color:#7b8798;font-size:12.5px'>";
+  function policyFull(key) {
+    var p = POLICY[key];
+    if (!p) return null;
+    var add = POLICY_ADDENDUM[key] ? POLICY_ADDENDUM[key]() : "";
+    var i = p.body.lastIndexOf(DRAFT_MARK);
+    var body = i === -1 ? p.body + add : p.body.slice(0, i) + add + p.body.slice(i);
+    return { title: p.title, body: body };
+  }
+
+  /* ---------------- 화면: 약관·개인정보처리방침 (정적 페이지) ---------------- */
+  function renderPolicy(key) {
+    var p = policyFull(key);
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: p.title }]) +
+        '<article class="article">' +
+          '<header class="article-head"><h1>' + esc(p.title) + "</h1>" +
+            '<div class="article-meta"><span>시행일 ' + esc((window.SITE && window.SITE.updatedAt) || "") + "</span></div>" +
+          "</header>" +
+          '<div class="article-body policy-body">' + p.body + "</div>" +
+        "</article>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 사이트 소개 ---------------- */
+  function renderAbout() {
+    var b = esc(brand());
+    var stats = "<li>전국 17개 시·도, 6대 분류 25개 세부 공정</li>" +
+      "<li>공정 가이드 " + window.GUIDES.length + "편 (공정별 범위·견적 구성·체크리스트·주의사항·FAQ)</li>";
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "사이트 소개" }]) +
+        '<article class="article">' +
+          '<header class="article-head"><span class="eyebrow">About</span><h1>' + b + " 소개</h1></header>" +
+          '<div class="article-body">' +
+            "<p>" + b + "은 인테리어를 준비하는 사람이 공정 단위로 정보를 찾고, 그 공정을 맡을 업체를 지역별로 확인할 수 있도록 만든 정보 사이트입니다. " +
+              "집 전체 리모델링부터 욕실 하나, 싱크대 하나를 바꾸는 작은 공사까지, 공사는 결국 철거·목공·도배·타일·설비 같은 공정의 조합입니다. " +
+              "공정마다 무엇을 확인해야 하는지 알면 견적을 비교하기 쉬워지고, 공사 중 분쟁도 줄어듭니다.</p>" +
+            "<ul>" + stats + "</ul>" +
+
+            '<h2 id="principles">운영 원칙</h2>' +
+            '<ul class="check-list">' +
+              "<li>업체의 <strong>사전 동의</strong>를 받은 정보만 게시합니다. 동의 없이 상호·개인 연락처를 게시하지 않으며, 게시 중단 요청은 영업일 2일 이내에 반영합니다.</li>" +
+              "<li>업체에게 등록비·수수료를 받지 않습니다. 사이트 운영 비용은 광고 수익으로 충당합니다.</li>" +
+              "<li>" + b + "은 공사 계약의 당사자나 중개인이 아닙니다. 견적·계약·시공·하자 보수는 이용자와 업체 사이에서 이루어집니다.</li>" +
+              "<li>업체 소개 문구에는 과장·최상급 표현과 확인되지 않은 경력을 쓰지 않습니다.</li>" +
+            "</ul>" +
+
+            '<h2 id="content">가이드 작성 기준</h2>' +
+            "<p>공정 가이드는 공정의 범위, 앞뒤 공정과의 순서, 견적서에서 확인할 항목, 계약 전 체크리스트, 자주 생기는 문제를 중심으로 작성합니다. " +
+              "특정 업체나 제품을 홍보하는 글은 싣지 않습니다.</p>" +
+            "<p>비용은 지역·시점·현장 조건에 따라 차이가 크기 때문에, 금액 범위는 기준과 시점을 밝힌 예시로만 제시하고, 근거가 확인되지 않은 공정은 금액 대신 견적 구성 항목과 금액을 바꾸는 요인을 정리합니다. " +
+              "법령·제도와 관련된 내용은 일반적인 안내이며, 실제 적용은 관할 기관과 전문가에게 확인하시기 바랍니다.</p>" +
+            "<p>글마다 최종 수정일을 표시하고, 내용 오류나 바뀐 기준을 알려 주시면 확인 후 수정합니다.</p>" +
+
+            '<h2 id="ads">광고 운영</h2>' +
+            "<p>사이트에는 Google AdSense 등 제3자 광고가 게재될 수 있습니다. 광고 영역은 '광고' 표시로 본문·업체 정보와 구분하며, 광고는 업체 목록의 순서나 가이드 내용에 영향을 주지 않습니다. " +
+              '광고 쿠키에 관한 내용은 <a href="' + link("privacy/") + '">개인정보처리방침</a>에서 확인할 수 있습니다.</p>' +
+
+            '<h2 id="sample">현재 업체 정보에 대해</h2>' +
+            "<p>현재 업체 목록은 입점 동의 절차를 준비하는 단계라 모두 <strong>샘플</strong>로 표시되어 있습니다. 실제 업체 정보는 동의를 받은 뒤에만 게시합니다.</p>" +
+
+            '<div class="notice-box" style="margin-top:22px"><strong>문의</strong>' +
+              '이용 문의, 정보 오류 신고, 업체 입점·게시 중단 요청은 <a href="' + link("contact/") + '">문의 안내</a>를 참고해 주세요.</div>' +
+          "</div>" +
+        "</article>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 문의 ---------------- */
+  function renderContact() {
+    var s = window.SITE || {};
+    var email = esc(s.contactEmail || "");
+    var rows = [
+      { t: "이용 문의·정보 오류 신고", d: "가이드 내용 오류, 바뀐 기준, 사이트 이용 중 불편한 점을 알려 주세요. 해당 글의 주소를 함께 보내 주시면 빠르게 확인할 수 있습니다." },
+      { t: "업체 입점 문의", d: "업체명, 주력 공정, 서비스 지역을 적어 보내 주세요. 게시 동의 절차를 안내해 드립니다. 자세한 내용은 입점 안내를 참고하세요." },
+      { t: "게시 정보 수정·중단 요청", d: "게시된 업체 정보의 수정이나 게시 중단을 요청하시면 확인 후 영업일 2일 이내에 반영합니다." },
+      { t: "개인정보 관련 요청", d: "개인정보 열람·정정·삭제 요청은 개인정보처리방침의 절차에 따라 처리합니다." }
+    ].map(function (r) {
+      return '<div class="benefit"><strong>' + esc(r.t) + "</strong><p>" + esc(r.d) + "</p></div>";
+    }).join("");
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "문의" }]) +
+        '<div class="page-head"><h1>문의 안내</h1>' +
+          "<p>" + esc(brand()) + "은 공사 계약·시공의 당사자가 아니므로, 견적·시공·하자에 관한 문의는 해당 업체에 직접 해 주세요.</p></div>" +
+        '<div class="notice-box" style="margin-bottom:22px"><strong>이메일</strong>' +
+          '<a href="mailto:' + email + '">' + email + "</a>" +
+          (s.contactHours ? '<br><span style="font-size:13px;color:var(--ink-3)">답변 시간: ' + esc(s.contactHours) + "</span>" : "") +
+        "</div>" +
+        '<div class="benefit-grid">' + rows + "</div>" +
+        '<p style="margin-top:18px;font-size:13.5px;color:var(--ink-3)">관련 문서: ' +
+          '<a href="' + link("join/") + '">입점 안내</a> · <a href="' + link("privacy/") + '">개인정보처리방침</a> · <a href="' + link("terms/") + '">이용약관</a></p>' +
+      "</div>"
+    );
+  }
+
   /* ---------------- 404 ---------------- */
   function renderNotFound() {
     return notFound("페이지를 찾을 수 없습니다",
@@ -707,6 +873,10 @@
       case "guides": return renderGuides(state);
       case "guide": return renderGuide(route.id, state);
       case "join": return renderJoin(state);
+      case "about": return renderAbout();
+      case "contact": return renderContact();
+      case "privacy":
+      case "terms": return renderPolicy(route.name);
       case "404": return renderNotFound();
       default: return renderHome(state);
     }
@@ -721,7 +891,7 @@
   function navKey(route) {
     if (route.name === "guide" || route.name === "guides") return "guides";
     if (route.name === "join") return "join";
-    if (route.name === "404") return "";
+    if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
     return "home";
   }
 
@@ -789,6 +959,22 @@
       m.title = "업체 입점 안내 — 무수수료·사전 동의 게시 | " + b;
       m.description = "공정 하나를 전문으로 하는 인테리어 업체를 25개 세부 공정별 목록으로 소개합니다. 등록비·수수료 없이, 업체가 동의한 정보만 게시합니다.";
       m.crumbs = [{ label: "홈", path: "" }, { label: "입점 안내", path: "join/" }];
+    } else if (route.name === "about") {
+      m.title = b + " 소개 — 운영 원칙과 가이드 작성 기준";
+      m.description = b + "은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "사이트 소개", path: "about/" }];
+    } else if (route.name === "contact") {
+      m.title = "문의 안내 | " + b;
+      m.description = "이용 문의, 가이드 정보 오류 신고, 업체 입점·게시 중단 요청, 개인정보 관련 요청을 받는 연락처와 처리 기준을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "문의", path: "contact/" }];
+    } else if (route.name === "privacy") {
+      m.title = "개인정보처리방침 | " + b;
+      m.description = b + "의 개인정보 수집·이용, 업체 정보 게시 동의, 보유·파기, 광고 쿠키(Google AdSense) 사용과 거부 방법을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "개인정보처리방침", path: "privacy/" }];
+    } else if (route.name === "terms") {
+      m.title = "이용약관 | " + b;
+      m.description = b + " 정보 안내 서비스의 성격, 정보의 정확성, 게시 중단, 금지 행위, 광고 게재에 관한 이용 조건입니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "이용약관", path: "terms/" }];
     } else if (route.name === "404") {
       m.title = "페이지를 찾을 수 없습니다 — " + b;
     }
@@ -854,7 +1040,8 @@
 
   /* 정적 페이지로 만들 라우트 전체 (빌드·사이트맵용) */
   function allRoutes() {
-    var routes = [{ name: "home" }, { name: "vendors" }, { name: "guides" }, { name: "join" }];
+    var routes = [{ name: "home" }, { name: "vendors" }, { name: "guides" }, { name: "join" },
+      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }];
     window.CATEGORIES.forEach(function (c) {
       routes.push({ name: "category", id: c.id });
       c.processes.forEach(function (p) { routes.push({ name: "process", id: p.id }); });
@@ -870,7 +1057,8 @@
     var parts = hash.slice(2).split("/").filter(Boolean);
     if (!parts.length) return "";
     switch (parts[0]) {
-      case "vendors": case "guides": case "join": return parts[0] + "/";
+      case "vendors": case "guides": case "join":
+      case "about": case "contact": case "privacy": case "terms": return parts[0] + "/";
       case "category":
         return findCategory(parts[1]) ? "category/" + parts[1] + "/" : "";
       case "process":
@@ -893,6 +1081,8 @@
     pageMeta: pageMeta,
     structuredData: structuredData,
     allRoutes: allRoutes,
-    legacyHashPath: legacyHashPath
+    legacyHashPath: legacyHashPath,
+    POLICY: { terms: policyFull("terms"), privacy: policyFull("privacy") },
+    policyFull: policyFull
   };
 })(typeof window !== "undefined" ? window : this);

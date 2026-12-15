@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- 자동 생성 파일 — 직접 고치지 말고 scripts/page-template.html · data/*.js · views.js 를 고친 뒤 `node scripts/build.mjs` 실행 -->
+<title>셀프픽 소개 — 운영 원칙과 가이드 작성 기준</title>
+<meta name="description" content="셀프픽은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://hanjinback96-oss.github.io/selfpick/about/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="셀프픽" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="셀프픽 소개 — 운영 원칙과 가이드 작성 기준" />
+<meta property="og:description" content="셀프픽은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다." />
+<meta property="og:url" content="https://hanjinback96-oss.github.io/selfpick/about/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#12355b" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312355b'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../styles.css" />
+
+<!-- 애드센스: data/site.js 의 SITE.adsense.enabled 를 true 로 바꾸고 빌드하면 아래에 스크립트가 들어갑니다. -->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "홈",
+      "item": "https://hanjinback96-oss.github.io/selfpick/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "사이트 소개",
+      "item": "https://hanjinback96-oss.github.io/selfpick/about/"
+    }
+  ]
+}
+</script>
+</head>
+<body data-route="about" data-id="" data-root="../">
+
+<a class="skip-link" href="#app">본문으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="셀프픽 홈">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-text">
+        <strong id="brandName">셀프픽</strong>
+        <span id="brandTagline">전국 인테리어 공정별 업체 안내</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="../" data-nav="home">업체 찾기</a>
+      <a href="../guides/" data-nav="guides">공정 가이드</a>
+      <a href="../join/" data-nav="join">입점 안내</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 지역 필터 (목록 화면에서만 표시) -->
+<div class="filter-bar" id="filterBar" hidden>
+  <div class="wrap">
+    <div class="filter-line">
+      <span class="filter-label">지역</span>
+      <div class="chip-row" id="regionChips" role="group" aria-label="지역 선택"></div>
+    </div>
+    <div class="filter-line">
+      <span class="filter-label">검색</span>
+      <div class="search-line">
+        <input type="search" id="searchInput" placeholder="업체명·공정·지역으로 검색 (예: 욕실, 부산, 도배)" autocomplete="off" aria-label="업체 검색" />
+        <button type="button" class="ghost-btn" id="resetBtn">초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="app" tabindex="-1"><div class="wrap"><nav class="crumbs" aria-label="위치"><a href="../">홈</a><span>›</span>사이트 소개</nav><article class="article"><header class="article-head"><span class="eyebrow">About</span><h1>셀프픽 소개</h1></header><div class="article-body"><p>셀프픽은 인테리어를 준비하는 사람이 공정 단위로 정보를 찾고, 그 공정을 맡을 업체를 지역별로 확인할 수 있도록 만든 정보 사이트입니다. 집 전체 리모델링부터 욕실 하나, 싱크대 하나를 바꾸는 작은 공사까지, 공사는 결국 철거·목공·도배·타일·설비 같은 공정의 조합입니다. 공정마다 무엇을 확인해야 하는지 알면 견적을 비교하기 쉬워지고, 공사 중 분쟁도 줄어듭니다.</p><ul><li>전국 17개 시·도, 6대 분류 25개 세부 공정</li><li>공정 가이드 25편 (공정별 범위·견적 구성·체크리스트·주의사항·FAQ)</li></ul><h2 id="principles">운영 원칙</h2><ul class="check-list"><li>업체의 <strong>사전 동의</strong>를 받은 정보만 게시합니다. 동의 없이 상호·개인 연락처를 게시하지 않으며, 게시 중단 요청은 영업일 2일 이내에 반영합니다.</li><li>업체에게 등록비·수수료를 받지 않습니다. 사이트 운영 비용은 광고 수익으로 충당합니다.</li><li>셀프픽은 공사 계약의 당사자나 중개인이 아닙니다. 견적·계약·시공·하자 보수는 이용자와 업체 사이에서 이루어집니다.</li><li>업체 소개 문구에는 과장·최상급 표현과 확인되지 않은 경력을 쓰지 않습니다.</li></ul><h2 id="content">가이드 작성 기준</h2><p>공정 가이드는 공정의 범위, 앞뒤 공정과의 순서, 견적서에서 확인할 항목, 계약 전 체크리스트, 자주 생기는 문제를 중심으로 작성합니다. 특정 업체나 제품을 홍보하는 글은 싣지 않습니다.</p><p>비용은 지역·시점·현장 조건에 따라 차이가 크기 때문에, 금액 범위는 기준과 시점을 밝힌 예시로만 제시하고, 근거가 확인되지 않은 공정은 금액 대신 견적 구성 항목과 금액을 바꾸는 요인을 정리합니다. 법령·제도와 관련된 내용은 일반적인 안내이며, 실제 적용은 관할 기관과 전문가에게 확인하시기 바랍니다.</p><p>글마다 최종 수정일을 표시하고, 내용 오류나 바뀐 기준을 알려 주시면 확인 후 수정합니다.</p><h2 id="ads">광고 운영</h2><p>사이트에는 Google AdSense 등 제3자 광고가 게재될 수 있습니다. 광고 영역은 '광고' 표시로 본문·업체 정보와 구분하며, 광고는 업체 목록의 순서나 가이드 내용에 영향을 주지 않습니다. 광고 쿠키에 관한 내용은 <a href="../privacy/">개인정보처리방침</a>에서 확인할 수 있습니다.</p><h2 id="sample">현재 업체 정보에 대해</h2><p>현재 업체 목록은 입점 동의 절차를 준비하는 단계라 모두 <strong>샘플</strong>로 표시되어 있습니다. 실제 업체 정보는 동의를 받은 뒤에만 게시합니다.</p><div class="notice-box" style="margin-top:22px"><strong>문의</strong>이용 문의, 정보 오류 신고, 업체 입점·게시 중단 요청은 <a href="../contact/">문의 안내</a>를 참고해 주세요.</div></div></article></div></main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <strong>셀프픽</strong>
+          <p>전국 인테리어 공정별 업체 안내 · 정보 포털</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="../about/">사이트 소개</a>
+        <a href="../terms/" data-modal="terms">이용약관</a>
+        <a href="../privacy/" data-modal="privacy"><strong>개인정보처리방침</strong></a>
+        <a href="../contact/">문의</a>
+        <a href="../join/">입점 안내</a>
+        <a href="../guides/">공정 가이드</a>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <p class="disclaimer-title">면책 및 운영 안내</p>
+      <ul>
+        <li>본 사이트는 인테리어 업체 정보를 <strong>안내</strong>하는 정보 제공 사이트이며, 공사 계약의 당사자가 아닙니다. 견적·계약·시공·하자 보수에 대한 책임은 이용자와 해당 업체에 있습니다.</li>
+        <li>게시된 업체 정보는 <strong>업체가 직접 확인·동의한 내용</strong>만 게시합니다. 동의 없이 상호·개인 연락처를 게시하지 않으며, 게시 중단 요청 시 즉시 반영합니다.</li>
+        <li>본 페이지의 업체 정보와 비용 예시는 <strong>시안용 샘플</strong>입니다. 실제 업체·실제 금액이 아니며, 전화번호는 모두 010-0000-0000 으로 표시됩니다.</li>
+        <li>사이트 운영 비용 충당을 위해 광고(Google AdSense 등)가 게재될 수 있으며, 광고 영역은 '광고'로 구분해 표시합니다.</li>
+      </ul>
+      <p class="disclaimer-meta">
+        <span>운영: 셀프픽 (시안)</span>
+        <span>문의: <a href="../contact/">help@example.com</a></span>
+        <span>최종 수정: <span id="updatedAt">2026-12-15</span></span>
+      </p>
+    </div>
+
+    <p class="copyright">© 2026 셀프픽. 본 사이트는 시안(데모) 버전이며 등록된 업체 정보는 전부 샘플입니다.</p>
+  </div>
+</footer>
+
+<!-- ─────────── 모달: 이용약관 / 개인정보처리방침 ─────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">약관</h2>
+      <button type="button" class="modal-close" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="../data/site.js"></script>
+<script src="../data/categories.js"></script>
+<script src="../data/banners.js"></script>
+<script src="../data/guides.js"></script>
+<script src="../views.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

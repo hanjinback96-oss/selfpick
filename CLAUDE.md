@@ -26,6 +26,8 @@
   | `/guides/` | `guides/index.html` |
   | `/guide/<slug>/` | `guide/<slug>/index.html` |
   | `/join/` | `join/index.html` |
+  | `/about/` · `/contact/` | 사이트 소개 · 문의 안내 |
+  | `/privacy/` · `/terms/` | 개인정보처리방침 · 이용약관 전문 (푸터 링크는 클릭 시 모달, 크롤러는 페이지로) |
   | (없는 주소) | `404.html` |
   | — | `sitemap.xml` |
 
@@ -36,10 +38,10 @@
 | --- | --- |
 | `scripts/page-template.html` | 모든 페이지의 셸(헤더·필터바·푸터·면책 문구·모달), SEO 메타 자리, AdSense 스크립트 자리 |
 | `scripts/build.mjs` | 정적 페이지·404·sitemap 생성 + 데이터 점검. `--check`는 생성물이 최신인지 확인만 |
-| `views.js` | 화면 렌더러(순수 함수, `window.SP`). 페이지 제목·설명·구조화 데이터(`pageMeta`, `structuredData`)도 여기 |
-| `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달(`POLICY`), 문구 복사, 예전 주소 이동 |
+| `views.js` | 화면 렌더러(순수 함수, `window.SP`). 페이지 제목·설명·구조화 데이터(`pageMeta`, `structuredData`), 약관 원문 `POLICY`와 보강 항목 `POLICY_ADDENDUM`도 여기 |
+| `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달, 실제 광고 칸 채우기, 문구 복사, 예전 주소 이동 |
 | `styles.css` | 전체 스타일. 색·간격은 `:root` 변수 |
-| `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스 ID, 광고 자리 기본값 |
+| `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스(`adsense.enabled`·`client`·`slots`), 광고 자리 시안 표시 여부 |
 | `data/categories.js` | `REGIONS`(17개 시·도), `CATEGORIES`(6대 분류·25개 세부 공정), `PROCESS_INDEX` |
 | `data/banners.js` | `VENDORS`(샘플 업체), `JOIN_FIELDS`, `JOIN_PROPOSAL`, `BANNER_SPECS`, `SAMPLE_PHONE` |
 | `data/guides.js` | `GUIDES`(공정 가이드 25편, 공정당 1편), `COST_NOTE`, `COST_FACTOR_NOTE` |
@@ -56,10 +58,11 @@
 3. 세부 공정 `id`는 영문 소문자·하이픈. URL과 `VENDORS[].processes`, `GUIDES[].processId`가 이 id로 연결된다.
 4. 가이드 `slug`는 URL(`/guide/<slug>/`)이 되므로 한 번 정하면 바꾸지 않는다. 바꾸면 빌드가 옛 폴더를 지우므로 검색 유입이 끊긴다.
 5. **면책 문구**(`scripts/page-template.html` 푸터 + `/join/` 운영 원칙)와 **이용약관·개인정보처리방침 모달**(`app.js`의 `POLICY`)을
-   삭제하거나 약화하지 않는다.
+   삭제하거나 약화하지 않는다. 약관 원문은 `views.js`의 `POLICY`에 있고, 덧붙일 내용은 `POLICY_ADDENDUM`에 추가한다.
 6. 비용 수치는 예시값이다. 근거 없이 숫자를 새로 만들지 말고, 바꿀 때는 출처·기준 시점을 함께 남긴다.
    근거 있는 금액이 없는 가이드는 `costs` 대신 `costFactors`(견적 항목·단위·변동 요인)만 쓴다.
 7. 광고 영역은 반드시 `광고` 표시가 있는 `adSlot()`을 통해 넣는다(광고와 콘텐츠 구분).
+   실제 광고는 `SITE.adsense.enabled`·`client`·`slots`로만 켠다. 켜면 빌드가 `<head>` 스크립트와 `ads.txt`를 만든다.
 
 ## 4. 디자인 톤
 
@@ -73,7 +76,9 @@
    새 17편의 `costFactors`(금액 없는 견적 구성표)를 출처·기준 시점이 있는 `costs`로 바꿀지 결정
 2. 가이드에 목차(anchor), 관련 가이드, 지역별 페이지(`/region/<code>/`) 추가 — 새 라우트는 `views.js`의 `pathOf`·`allRoutes`·`renderRoute`·`pageMeta`에 함께 추가
 3. ~~sitemap 자동 생성~~ → `scripts/build.mjs`로 완료
-4. 실제 애드센스 코드 삽입 후 광고 자리 → 실제 광고로 교체
+4. ~~애드센스 코드 자리 준비~~ 완료 — 남은 일: 실제 게시자 ID·문의 이메일 입력, 자체 도메인 연결(아래 메모), 승인 후 광고 단위 ID 입력
+   - 메모: 애드센스 사이트 등록과 `ads.txt`는 직접 소유한 도메인 루트 기준이라 `github.io/selfpick/` 하위 경로로는 어렵다.
+     도메인을 연결하면 `SITE.siteUrl`을 바꾸고, GitHub Pages 설정에 도메인을 넣은 뒤 빌드한다.
 5. 업체 입점 신청 폼(외부 폼 서비스 또는 정적 폼) 연결
 6. 브랜드명을 다시 바꿀 때는 `data/site.js`의 `SITE.brand`·`brandEn`을 먼저 교체하고, 하드코딩된 "셀프픽" 문자열(`app.js` 약관, `data/banners.js` 제안 문구)을 함께 검색해 교체한 뒤 빌드한다. 템플릿·메타는 `SITE.brand`를 따른다.
 

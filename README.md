@@ -24,7 +24,8 @@ data/guides.js              공정 가이드 25편 (본문·목차·체크리스
 robots.txt, .nojekyll
 
 ── 아래는 자동 생성물 (직접 고치지 말 것) ──
-index.html, 404.html, sitemap.xml
+index.html, 404.html, sitemap.xml, (애드센스 활성 시) ads.txt
+about/  contact/  privacy/  terms/
 vendors/  category/<id>/  process/<id>/  guides/  guide/<slug>/  join/
 ```
 
@@ -39,6 +40,8 @@ vendors/  category/<id>/  process/<id>/  guides/  guide/<slug>/  join/
 | `/guides/` | 공정 가이드 목록 |
 | `/guide/<slug>/` | 가이드 본문 (비용표·체크리스트·FAQ + 하단 업체 배너) |
 | `/join/` | 입점 안내 (제안 문구 복사·배너 규격·신청 항목·절차) |
+| `/about/` · `/contact/` | 사이트 소개 · 문의 안내 |
+| `/privacy/` · `/terms/` | 개인정보처리방침 · 이용약관 (푸터에서 누르면 모달로 열림) |
 
 예전 주소(`#/guide/<slug>` 등)로 들어오면 새 주소로 자동 이동합니다.
 
@@ -66,11 +69,15 @@ node scripts/build.mjs
 
 ## 4. 애드센스
 
-1. `scripts/page-template.html` 상단의 AdSense 스크립트 주석을 해제하고 `ca-pub-…` 값을 실제 값으로 교체한 뒤 빌드
-2. `data/site.js`의 `SITE.adsense.slots`에 광고 단위 ID 입력
-3. 광고 자리 시안은 `views.js`의 `adSlot()`이 그립니다. 실제 광고를 넣을 때는 이 함수가 반환하는
-   `<div class="ad-slot">` 안에 `<ins class="adsbygoogle">` 코드를 넣으면 됩니다.
-4. 헤더의 `광고 자리 숨기기` 버튼은 확인용 토글입니다 (기본 켜짐).
+준비된 것: 사이트 소개(`/about/`), 문의(`/contact/`), 개인정보처리방침(`/privacy/`, 광고 쿠키·거부 방법 포함), 이용약관(`/terms/`).
+광고 자리 시안 상자는 기본으로 숨겨져 있습니다(`SITE.showAdPlaceholders: false`, 켜면 배치 확인용 상자와 토글 버튼이 나타남).
+
+심사 신청 순서
+1. `data/site.js`의 `contactEmail`을 실제 문의 주소로 바꾸기 (빌드 시 예시 주소면 경고)
+2. 자체 도메인 연결 권장 — 애드센스 사이트 등록과 `ads.txt`는 소유한 도메인 루트 기준입니다. 연결 후 `SITE.siteUrl` 변경
+3. `SITE.adsense.enabled: true`, `client: "ca-pub-실제번호"`로 바꾸고 `node scripts/build.mjs`
+   → 모든 페이지 `<head>`에 AdSense 스크립트, 루트에 `ads.txt` 생성
+4. 승인 후 광고 단위를 만들고 `SITE.adsense.slots`에 단위 ID 입력 → 빌드하면 `adSlot()` 자리에 '광고' 표시와 함께 게재
 
 ## 5. ⚠️ 운영 전 반드시 지켜야 할 규칙
 

@@ -19,10 +19,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312355b'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="../styles.css" />
 
-<!-- ▼ 애드센스 승인 후 아래 주석을 해제하고 data/site.js 의 adsense 값을 실제 값으로 바꾸세요.
-     (scripts/page-template.html 에서 고친 뒤 `node scripts/build.mjs` 로 전체 페이지에 반영)
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script>
--->
+<!-- 애드센스: data/site.js 의 SITE.adsense.enabled 를 true 로 바꾸고 빌드하면 아래에 스크립트가 들어갑니다. -->
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -62,7 +60,6 @@
       <a href="../" data-nav="home">업체 찾기</a>
       <a href="../guides/" data-nav="guides">공정 가이드</a>
       <a href="../join/" data-nav="join" class="is-active" aria-current="page">입점 안내</a>
-      <button type="button" class="ghost-btn" id="adToggle" aria-pressed="true">광고 자리 숨기기</button>
     </nav>
   </div>
 </header>
@@ -102,7 +99,7 @@
 ① 업체명/대표자명 ② 사업자등록번호 ③ 주력 공정(최대 5개) ④ 서비스 지역 ⑤ 대표 연락처 ⑥ 한 줄 소개(30자 이내) ⑦ 배너 이미지(선택)
 
 문의: 셀프픽 입점 담당 (평일 10:00~18:00)
-* 본 문구는 시안용 예시입니다. 실제 발송 전 사업자 정보·연락처를 확인해 주세요.</textarea><p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-3)">※ 발송 전 사업자 정보·연락처·수수료 조건을 확인하세요. 수수료를 받는 구조로 바꾸면 사업자등록·세금계산서 발급 의무가 생깁니다.</p></div></section><section class="section"><div class="section-head"><h2>배너 규격</h2><p>권장 규격이며, 비율만 맞으면 조정 가능합니다</p></div><div class="table-wrap"><table class="data"><thead><tr><th>구분</th><th>권장 규격</th><th>비율</th><th>용량</th><th>노출 위치</th></tr></thead><tbody><tr><td data-label="구분">프리미엄 상단 배너</td><td data-label="권장 규격" class="price">1200 × 300 px</td><td data-label="비율">4:1</td><td data-label="용량">300KB 이하</td><td data-label="노출 위치">공정·지역 목록 최상단</td></tr><tr><td data-label="구분">일반 업체 카드</td><td data-label="권장 규격" class="price">640 × 360 px</td><td data-label="비율">16:9</td><td data-label="용량">200KB 이하</td><td data-label="노출 위치">목록 카드 상단 이미지</td></tr><tr><td data-label="구분">가이드 하단 배너</td><td data-label="권장 규격" class="price">970 × 250 px</td><td data-label="비율">약 3.9:1</td><td data-label="용량">250KB 이하</td><td data-label="노출 위치">공정 가이드 본문 하단</td></tr><tr><td data-label="구분">모바일 카드</td><td data-label="권장 규격" class="price">640 × 360 px</td><td data-label="비율">16:9</td><td data-label="용량">200KB 이하</td><td data-label="노출 위치">모바일 목록 (자동 축소)</td></tr></tbody></table></div></section><section class="section"><div class="section-head"><h2>신청 항목</h2><p>최소 항목만 받습니다</p></div><div class="table-wrap"><table class="data"><thead><tr><th>항목</th><th>안내</th></tr></thead><tbody><tr><td data-label="항목">업체명 / 대표자명</td><td data-label="안내">사업자등록증상 상호와 동일하게</td></tr><tr><td data-label="항목">사업자등록번호</td><td data-label="안내">개인사업자·법인 모두 가능</td></tr><tr><td data-label="항목">주력 공정</td><td data-label="안내">25개 세부 공정 중 최대 5개까지</td></tr><tr><td data-label="항목">서비스 지역</td><td data-label="안내">17개 시·도 중 선택, 시·군·구 표기 가능</td></tr><tr><td data-label="항목">연락처</td><td data-label="안내">게시에 동의한 대표 번호 1개</td></tr><tr><td data-label="항목">한 줄 소개</td><td data-label="안내">30자 이내, 과장·최상급 표현은 사용하지 않음</td></tr><tr><td data-label="항목">배너 이미지</td><td data-label="안내">프리미엄 1200×300px / 카드 640×360px (JPG·PNG)</td></tr><tr><td data-label="항목">개인정보 게시 동의</td><td data-label="안내">동의서(서면·전자) 확인 후 게시</td></tr></tbody></table></div></section><section class="section"><div class="section-head"><h2>진행 순서</h2><p>영업일 기준 2~3일</p></div><div class="steps"><div class="step"><strong>신청</strong><p>아래 항목을 회신하거나 문의 채널로 연락</p></div><div class="step"><strong>확인</strong><p>담당자 확인 후 개인정보 게시 동의서 안내</p></div><div class="step"><strong>확정</strong><p>소개 문구·배너 이미지 확정</p></div><div class="step"><strong>게시</strong><p>해당 공정·지역 목록에 게시 (영업일 2일 내)</p></div></div></section><section class="section"><div class="notice-box"><strong>운영 원칙</strong>① 업체의 사전 동의 없이 상호·개인 연락처를 게시하지 않습니다. ② 동의는 서면 또는 전자 방식으로 받고, 철회 요청 시 즉시 게시를 중단합니다. ③ 시공·계약의 당사자는 업체와 이용자이며, 사이트는 정보 안내만 담당합니다. ④ 과장·최상급 표현, 허위 경력은 게시하지 않습니다.</div></section><div class="ad-slot" data-ad="sidebar"><div class="ad-title">애드센스 광고 영역 · 입점 안내 하단</div><div class="ad-meta">300×250 · 사이드 · 승인 후 실제 광고가 게재됩니다</div></div></div></main>
+* 본 문구는 시안용 예시입니다. 실제 발송 전 사업자 정보·연락처를 확인해 주세요.</textarea><p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-3)">※ 발송 전 사업자 정보·연락처·수수료 조건을 확인하세요. 수수료를 받는 구조로 바꾸면 사업자등록·세금계산서 발급 의무가 생깁니다.</p></div></section><section class="section"><div class="section-head"><h2>배너 규격</h2><p>권장 규격이며, 비율만 맞으면 조정 가능합니다</p></div><div class="table-wrap"><table class="data"><thead><tr><th>구분</th><th>권장 규격</th><th>비율</th><th>용량</th><th>노출 위치</th></tr></thead><tbody><tr><td data-label="구분">프리미엄 상단 배너</td><td data-label="권장 규격" class="price">1200 × 300 px</td><td data-label="비율">4:1</td><td data-label="용량">300KB 이하</td><td data-label="노출 위치">공정·지역 목록 최상단</td></tr><tr><td data-label="구분">일반 업체 카드</td><td data-label="권장 규격" class="price">640 × 360 px</td><td data-label="비율">16:9</td><td data-label="용량">200KB 이하</td><td data-label="노출 위치">목록 카드 상단 이미지</td></tr><tr><td data-label="구분">가이드 하단 배너</td><td data-label="권장 규격" class="price">970 × 250 px</td><td data-label="비율">약 3.9:1</td><td data-label="용량">250KB 이하</td><td data-label="노출 위치">공정 가이드 본문 하단</td></tr><tr><td data-label="구분">모바일 카드</td><td data-label="권장 규격" class="price">640 × 360 px</td><td data-label="비율">16:9</td><td data-label="용량">200KB 이하</td><td data-label="노출 위치">모바일 목록 (자동 축소)</td></tr></tbody></table></div></section><section class="section"><div class="section-head"><h2>신청 항목</h2><p>최소 항목만 받습니다</p></div><div class="table-wrap"><table class="data"><thead><tr><th>항목</th><th>안내</th></tr></thead><tbody><tr><td data-label="항목">업체명 / 대표자명</td><td data-label="안내">사업자등록증상 상호와 동일하게</td></tr><tr><td data-label="항목">사업자등록번호</td><td data-label="안내">개인사업자·법인 모두 가능</td></tr><tr><td data-label="항목">주력 공정</td><td data-label="안내">25개 세부 공정 중 최대 5개까지</td></tr><tr><td data-label="항목">서비스 지역</td><td data-label="안내">17개 시·도 중 선택, 시·군·구 표기 가능</td></tr><tr><td data-label="항목">연락처</td><td data-label="안내">게시에 동의한 대표 번호 1개</td></tr><tr><td data-label="항목">한 줄 소개</td><td data-label="안내">30자 이내, 과장·최상급 표현은 사용하지 않음</td></tr><tr><td data-label="항목">배너 이미지</td><td data-label="안내">프리미엄 1200×300px / 카드 640×360px (JPG·PNG)</td></tr><tr><td data-label="항목">개인정보 게시 동의</td><td data-label="안내">동의서(서면·전자) 확인 후 게시</td></tr></tbody></table></div></section><section class="section"><div class="section-head"><h2>진행 순서</h2><p>영업일 기준 2~3일</p></div><div class="steps"><div class="step"><strong>신청</strong><p>아래 항목을 회신하거나 문의 채널로 연락</p></div><div class="step"><strong>확인</strong><p>담당자 확인 후 개인정보 게시 동의서 안내</p></div><div class="step"><strong>확정</strong><p>소개 문구·배너 이미지 확정</p></div><div class="step"><strong>게시</strong><p>해당 공정·지역 목록에 게시 (영업일 2일 내)</p></div></div></section><section class="section"><div class="notice-box"><strong>운영 원칙</strong>① 업체의 사전 동의 없이 상호·개인 연락처를 게시하지 않습니다. ② 동의는 서면 또는 전자 방식으로 받고, 철회 요청 시 즉시 게시를 중단합니다. ③ 시공·계약의 당사자는 업체와 이용자이며, 사이트는 정보 안내만 담당합니다. ④ 과장·최상급 표현, 허위 경력은 게시하지 않습니다.</div></section></div></main>
 
 <footer class="site-footer">
   <div class="wrap">
@@ -115,8 +112,10 @@
         </div>
       </div>
       <div class="footer-links">
-        <button type="button" class="link-btn" data-modal="terms">이용약관</button>
-        <button type="button" class="link-btn" data-modal="privacy">개인정보처리방침</button>
+        <a href="../about/">사이트 소개</a>
+        <a href="../terms/" data-modal="terms">이용약관</a>
+        <a href="../privacy/" data-modal="privacy"><strong>개인정보처리방침</strong></a>
+        <a href="../contact/">문의</a>
         <a href="../join/">입점 안내</a>
         <a href="../guides/">공정 가이드</a>
       </div>
@@ -132,7 +131,7 @@
       </ul>
       <p class="disclaimer-meta">
         <span>운영: 셀프픽 (시안)</span>
-        <span>문의: <a href="../join/">입점·제휴 문의</a></span>
+        <span>문의: <a href="../contact/">help@example.com</a></span>
         <span>최종 수정: <span id="updatedAt">2026-12-15</span></span>
       </p>
     </div>

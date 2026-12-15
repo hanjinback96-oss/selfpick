@@ -45,37 +45,9 @@
 
   var esc = SP.esc;
 
-  /* ---------------- 약관·정책 ---------------- */
-  var POLICY = {
-    terms: {
-      title: "이용약관",
-      body:
-        "<h3>제1조 (목적)</h3><p>본 약관은 셀프픽(이하 '사이트')가 제공하는 인테리어 공정별 업체 정보 안내 서비스의 이용 조건과 절차를 정하는 것을 목적으로 합니다.</p>" +
-        "<h3>제2조 (서비스의 성격)</h3><p>사이트는 업체 정보를 소개하는 <strong>정보 제공 서비스</strong>입니다. 사이트는 통신판매중개 또는 공사 계약의 당사자가 아니며, 이용자와 업체 간에 체결된 견적·계약·시공에 관여하지 않습니다.</p>" +
-        "<h3>제3조 (정보의 정확성)</h3><p>게시된 업체 정보는 업체가 제공하고 확인한 내용을 바탕으로 하며, 사이트는 그 정확성·최신성을 보증하지 않습니다. 이용자는 계약 전 업체에 직접 확인해야 합니다.</p>" +
-        "<h3>제4조 (게시 중단)</h3><p>업체는 언제든지 자신의 정보 게시 중단을 요청할 수 있고, 사이트는 요청을 받은 날부터 영업일 2일 이내에 게시를 중단합니다.</p>" +
-        "<h3>제5조 (금지 행위)</h3><p>이용자는 다음 행위를 해서는 안 됩니다. ① 게시된 정보를 무단으로 수집·복제하는 행위 ② 허위 정보를 게시하도록 요청하는 행위 ③ 사이트의 운영을 방해하는 행위</p>" +
-        "<h3>제6조 (광고)</h3><p>사이트는 운영 비용 충당을 위해 제3자 광고를 게재할 수 있으며, 광고 영역은 '광고' 표시로 구분합니다.</p>" +
-        "<h3>제7조 (준거법)</h3><p>본 약관은 대한민국 법령에 따릅니다.</p>" +
-        "<p style='color:#7b8798;font-size:12.5px'>※ 본 문서는 시안용 초안입니다. 실제 운영 전 법률 검토가 필요합니다.</p>"
-    },
-    privacy: {
-      title: "개인정보처리방침",
-      body:
-        "<h3>1. 수집하는 개인정보</h3><p>사이트는 회원가입 기능을 운영하지 않으며, 이용자의 개인정보를 직접 수집하지 않습니다. 다만 입점 문의 과정에서 업체 담당자의 이름·연락처·사업자 정보를 받을 수 있습니다.</p>" +
-        "<h3>2. 업체 정보 게시와 동의</h3><p>업체의 상호·연락처·서비스 지역 등은 <strong>업체의 사전 동의를 받은 경우에만</strong> 게시합니다. 동의는 서면 또는 전자 방식으로 받으며, 동의 철회 시 지체 없이 게시를 중단하고 해당 정보를 삭제합니다.</p>" +
-        "<h3>3. 개인정보의 이용 목적</h3><p>입점 문의 응대, 게시 정보의 확인·수정, 게시 중단 요청 처리에만 이용합니다.</p>" +
-        "<h3>4. 보유 및 파기</h3><p>입점 문의 기록은 처리 완료 후 1년간 보관 뒤 파기하며, 게시 중단 요청이 있으면 즉시 파기합니다.</p>" +
-        "<h3>5. 제3자 제공</h3><p>이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 광고 게재를 위해 Google 등 제3자 광고 사업자가 쿠키를 사용할 수 있습니다.</p>" +
-        "<h3>6. 쿠키 및 광고</h3><p>사이트는 화면 설정(광고 자리 표시 여부 등)을 브라우저에 저장할 수 있습니다. Google AdSense 등 제3자 광고 사업자는 이용자의 관심에 기반한 광고를 위해 쿠키를 사용할 수 있으며, 이는 브라우저 설정에서 거부할 수 있습니다.</p>" +
-        "<h3>7. 이용자의 권리</h3><p>이용자 및 업체는 언제든지 자신의 정보 열람·정정·삭제·게시 중단을 요청할 수 있습니다.</p>" +
-        "<h3>8. 문의처</h3><p>개인정보 관련 문의는 사이트의 입점·제휴 문의 채널로 접수해 주세요.</p>" +
-        "<p style='color:#7b8798;font-size:12.5px'>※ 본 문서는 시안용 초안입니다. 실제 운영 전 법률 검토가 필요합니다.</p>"
-    }
-  };
-
   function openModal(key) {
-    var p = POLICY[key];
+    // 약관 원문은 views.js 의 POLICY (정적 페이지 /terms/ · /privacy/ 와 공용)
+    var p = SP.policyFull(key);
     if (!p) return;
     $modalTitle.textContent = p.title;
     $modalBody.innerHTML = p.body;
@@ -112,12 +84,21 @@
     $app.innerHTML = SP.renderRoute(route, state);
     renderFilterBar();
     applyAdVisibility();
+    loadLiveAds();
+  }
+
+  /* 실제 광고(SITE.adsense.enabled)일 때 새로 그려진 광고 칸을 채웁니다 */
+  function loadLiveAds() {
+    document.querySelectorAll("ins.adsbygoogle:not([data-adsbygoogle-status])").forEach(function () {
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (err) { /* 광고 차단 등 무시 */ }
+    });
   }
 
   function applyAdVisibility() {
     document.querySelectorAll("[data-ad]").forEach(function (el) {
       el.hidden = !state.ad;
     });
+    if (!$adToggle) return;   // 광고 자리 시안을 끈 배포에서는 토글 버튼이 없습니다
     $adToggle.setAttribute("aria-pressed", state.ad ? "true" : "false");
     $adToggle.textContent = state.ad ? "광고 자리 숨기기" : "광고 자리 보기";
   }
@@ -137,6 +118,9 @@
 
     // 모달 열기/닫기
     if (t.closest("[data-modal]")) {
+      // 푸터 링크는 실제 페이지(/terms/, /privacy/)로도 연결되지만, 클릭하면 모달로 바로 보여 줍니다.
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
       openModal(t.closest("[data-modal]").getAttribute("data-modal"));
       return;
     }
@@ -170,10 +154,12 @@
     ta.setSelectionRange(0, 0);
   }
 
-  $adToggle.addEventListener("click", function () {
-    state.ad = !state.ad;
-    applyAdVisibility();
-  });
+  if ($adToggle) {
+    $adToggle.addEventListener("click", function () {
+      state.ad = !state.ad;
+      applyAdVisibility();
+    });
+  }
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$modal.hidden) closeModal();
@@ -212,7 +198,7 @@
     // 페이지 HTML은 이미 기본 상태(전체 지역·검색 없음)로 그려져 있습니다.
     // 주소에 필터가 있을 때만 다시 그립니다.
     if (state.region !== "all" || state.q) render();
-    else { renderFilterBar(); applyAdVisibility(); }
+    else { renderFilterBar(); applyAdVisibility(); loadLiveAds(); }
     syncHeaderHeight();
   }
 
