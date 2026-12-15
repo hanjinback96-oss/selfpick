@@ -14,6 +14,13 @@ window.SITE = {
   siteUrl: "https://hanjinback96-oss.github.io/selfpick/",
   // 실제 운영 시 바꿀 값 (시안에서는 예시 주소)
   contactEmail: "help@example.com",
+  // 입점 신청 폼 수신 방법
+  // - endpoint: 외부 폼 수신 서비스 주소(예: Formspree 등). 비워 두면 '메일 앱으로 보내기'로 동작합니다.
+  // - provider: 그 서비스 이름. 개인정보처리방침의 '위탁' 문구에 그대로 표시됩니다.
+  joinForm: {
+    endpoint: "",
+    provider: ""
+  },
   contactHours: "평일 10:00 ~ 18:00 (점심 12:00 ~ 13:00)",
   kakaoChannel: "@셀프픽 (예시)",
   // 하단 표기

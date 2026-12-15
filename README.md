@@ -56,6 +56,7 @@ node scripts/build.mjs
 ```
 
 - **브랜드명·연락처·배포 주소**: `data/site.js`의 `SITE.brand`, `SITE.contactEmail`, `SITE.siteUrl`
+- **입점 신청 폼 수신처**: `data/site.js`의 `SITE.joinForm.endpoint` (비우면 `contactEmail`로 메일 신청, 폼 서비스 주소를 넣으면 그곳으로 전송) · `SITE.joinForm.provider`(위탁 업체명, 개인정보처리방침에 표시)
 - **지역 추가/변경**: `data/categories.js`의 `REGIONS` (`full` 정식 명칭, `tips` 지역 페이지 안내 문구)
 - **공정 추가**: `CATEGORIES[].processes`에 객체 추가 (`id`는 영문 소문자·하이픈) → 빌드하면 `/process/<id>/` 생성
 - **업체 추가**: `data/banners.js`의 `VENDORS` (`processes`에 공정 id 연결)

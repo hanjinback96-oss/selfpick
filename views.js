@@ -197,7 +197,7 @@
         '<p class="vendor-tagline">' + esc(v.tagline) + "</p>" +
         '<div class="vendor-foot">' +
           '<span class="phone">' + esc(window.SAMPLE_PHONE) + "</span>" +
-          '<a class="mini-btn" href="' + link("join/") + '">입점·정보 문의</a>' +
+          '<a class="mini-btn" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
         "</div>" +
       "</article>"
     );
@@ -214,7 +214,7 @@
             return "<i>" + esc(procName(p)) + "</i>";
           }).join("") + "<i>" + esc(v.area) + "</i></div>" +
         "</div>" +
-        '<a class="premium-cta" href="' + link("join/") + '">배너 자리 입점 문의</a>' +
+        '<a class="premium-cta" href="' + link("join/") + '#apply">배너 자리 입점 문의</a>' +
       "</div>"
     );
   }
@@ -226,7 +226,7 @@
         '<div class="empty-state">' +
           '<strong>조건에 맞는 업체가 아직 없습니다</strong>' +
           "<p>이 지역·공정은 아직 입점 업체가 없습니다. 입점 문의를 남겨 주시면 순차적으로 안내드립니다.</p>" +
-          '<a class="mini-btn" href="' + link("join/") + '">입점 안내 보기</a>' +
+          '<a class="mini-btn" href="' + link("join/") + '#apply">입점 신청하기</a>' +
         "</div>"
       );
     }
@@ -723,6 +723,83 @@
   }
 
   /* ---------------- 화면: 입점 안내 ---------------- */
+  /* ---------------- 입점 신청 폼 ---------------- */
+  // 제출 방식: SITE.joinForm.endpoint 가 있으면 그 주소로 전송(외부 폼 수신 서비스),
+  //           비어 있으면 메일 앱으로 보내기(mailto) + 내용 복사.
+  // 신청서는 '입점 문의'일 뿐이며, 게시 동의서는 접수 후 별도로 받습니다.
+  var JOIN_MAX_PROCESSES = 5;
+  var JOIN_INTRO_MAX = 30;
+
+  function joinFormHTML() {
+    var s = window.SITE || {};
+    var jf = s.joinForm || {};
+    var action = jf.endpoint ? esc(jf.endpoint) : "mailto:" + esc(s.contactEmail || "");
+    var enc = jf.endpoint ? "" : ' enctype="text/plain"';
+
+    var procGroups = window.CATEGORIES.map(function (c) {
+      return '<fieldset class="check-group"><legend>' + esc(c.name) + "</legend>" +
+        c.processes.map(function (p) {
+          return '<label class="check"><input type="checkbox" name="processes" value="' + esc(p.name) + '" /> ' + esc(p.name) + "</label>";
+        }).join("") + "</fieldset>";
+    }).join("");
+
+    var regionChecks = realRegions().map(function (r) {
+      return '<label class="check"><input type="checkbox" name="regions" value="' + esc(r.name) + '" /> ' + esc(r.name) + "</label>";
+    }).join("");
+
+    return (
+      '<form class="join-form" id="joinForm" action="' + action + '" method="post"' + enc + " novalidate>" +
+        '<div class="form-grid">' +
+          field("company", "업체명", '<input id="f-company" name="company" type="text" autocomplete="organization" required maxlength="40" />', "사업자등록증상 상호와 같게 적어 주세요.") +
+          field("owner", "대표자명", '<input id="f-owner" name="owner" type="text" autocomplete="name" required maxlength="20" />') +
+          field("bizno", "사업자등록번호", '<input id="f-bizno" name="bizno" type="text" inputmode="numeric" placeholder="000-00-00000" required maxlength="12" />', "개인사업자·법인 모두 가능합니다.") +
+          field("phone", "게시용 대표 연락처", '<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required maxlength="13" />', "게시에 동의할 번호 1개. 실제 게시는 동의서 확인 후에만 합니다.") +
+          field("email", "회신 받을 이메일 (선택)", '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="60" />') +
+          field("intro", "한 줄 소개", '<input id="f-intro" name="intro" type="text" required maxlength="' + JOIN_INTRO_MAX + '" />' +
+            '<span class="counter" data-count-for="f-intro">0/' + JOIN_INTRO_MAX + "</span>", "30자 이내. 과장·최상급 표현(최고, 1위 등)은 쓰지 않습니다.") +
+        "</div>" +
+
+        '<div class="field"><span class="field-label">주력 공정 <em>(최대 ' + JOIN_MAX_PROCESSES + '개)</em></span>' +
+          '<div class="check-groups" id="f-processes">' + procGroups + "</div></div>" +
+
+        '<div class="field"><span class="field-label">서비스 지역 <em>(복수 선택)</em></span>' +
+          '<div class="check-row" id="f-regions">' + regionChecks + "</div>" +
+          field("area", "세부 지역 (선택)", '<input id="f-area" name="area" type="text" placeholder="예: 서울 강서·양천, 경기 부천" maxlength="60" />') +
+        "</div>" +
+
+        field("message", "추가 문의 (선택)", '<textarea id="f-message" name="message" rows="4" maxlength="800"></textarea>', "배너 이미지는 접수 후 안내드리는 메일로 받습니다.") +
+
+        // 스팸 방지 (사람에게는 보이지 않음)
+        '<div class="hp" aria-hidden="true"><label>비워 두세요 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>' +
+
+        '<div class="consent-box">' +
+          "<strong>개인정보 수집·이용 동의 (필수)</strong>" +
+          "<ul>" +
+            "<li>수집 항목: 업체명, 대표자명, 사업자등록번호, 연락처, 이메일(선택), 서비스 지역·공정, 소개 문구, 문의 내용</li>" +
+            "<li>이용 목적: 입점 신청 확인, 게시 동의 절차 안내, 문의 회신</li>" +
+            "<li>보유 기간: 처리 완료 후 1년 보관 뒤 파기, 삭제 요청 시 즉시 파기</li>" +
+            "<li>동의를 거부할 수 있으며, 거부 시 입점 신청을 접수할 수 없습니다.</li>" +
+          "</ul>" +
+          '<label class="check"><input type="checkbox" id="f-consent" name="consent" value="동의함" required /> 위 내용에 동의합니다.</label>' +
+          '<p class="consent-note">신청서만으로는 게시되지 않습니다. 접수 후 담당자가 내용을 확인하고 <strong>게시 동의서</strong>를 별도로 안내드리며, 동의서 확인 뒤에만 게시합니다. ' +
+            '자세한 내용은 <a href="' + link("privacy/") + '">개인정보처리방침</a>을 확인하세요.</p>' +
+        "</div>" +
+
+        '<div class="form-msg" id="joinMsg" role="status" aria-live="polite"></div>' +
+        '<div class="form-actions">' +
+          '<button type="submit" class="submit-btn">' + (jf.endpoint ? "입점 신청 보내기" : "메일로 신청하기") + "</button>" +
+          '<span class="form-hint">' + (jf.endpoint ? "제출 후 영업일 2일 안에 연락드립니다." :
+            "메일 앱이 열리며 작성한 내용이 채워집니다. 메일 앱이 없으면 내용을 복사해 " + esc(s.contactEmail || "") + " 로 보내 주세요.") + "</span>" +
+        "</div>" +
+      "</form>"
+    );
+
+    function field(id, label, control, hint) {
+      return '<div class="field"><label class="field-label" for="f-' + id + '">' + esc(label) + "</label>" + control +
+        (hint ? '<span class="field-hint">' + esc(hint) + "</span>" : "") + "</div>";
+    }
+  }
+
   function renderJoin(state) {
     var benefits = [
       { icon: "💰", title: "등록비 0원", body: "시범 운영 기간에는 등록비·수수료 없이 소개합니다." },
@@ -768,6 +845,11 @@
         "</section>" +
 
         '<div class="benefit-grid">' + benefits + "</div>" +
+
+        '<section class="section" id="apply">' +
+          '<div class="section-head"><h2>입점 신청</h2><p>필수 항목만 적어도 됩니다 · 영업일 2일 안에 연락</p></div>' +
+          joinFormHTML() +
+        "</section>" +
 
         '<section class="section">' +
           '<div class="section-head"><h2>업체에 보낼 제안 문구</h2><p>그대로 복사해 문자·메일로 보낼 수 있습니다</p></div>' +
@@ -858,7 +940,13 @@
         "<p>이용자는 <a href=\"https://adssettings.google.com\" target=\"_blank\" rel=\"noopener\">Google 광고 설정</a>에서 맞춤 광고를 해제할 수 있으며, " +
         "Google의 광고 쿠키 사용 방식은 <a href=\"https://policies.google.com/technologies/ads?hl=ko\" target=\"_blank\" rel=\"noopener\">Google 광고 정책</a>에서 확인할 수 있습니다. " +
         "또한 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다.</p>" +
-        "<h3>10. 개인정보 보호 문의</h3>" +
+        "<h3>10. 입점 신청서 처리</h3>" +
+        "<p>입점 신청 화면에서는 업체명, 대표자명, 사업자등록번호, 연락처, 이메일(선택), 서비스 지역·공정, 소개 문구, 문의 내용을 받으며, 입점 확인·게시 동의 절차 안내·회신에만 이용합니다. " +
+        "신청서 제출만으로 업체 정보가 게시되지 않으며, 게시는 별도의 게시 동의서를 확인한 뒤에만 합니다." +
+        ((window.SITE && window.SITE.joinForm && window.SITE.joinForm.provider)
+          ? " 신청서 수신을 위해 " + esc(window.SITE.joinForm.provider) + "의 폼 수신 서비스를 이용하며, 해당 업체에 신청서 보관을 위탁합니다."
+          : " 신청서는 이메일로 접수됩니다.") + "</p>" +
+        "<h3>11. 개인정보 보호 문의</h3>" +
         "<p>개인정보 열람·정정·삭제, 업체 정보 게시 중단 요청은 아래 연락처로 접수하며, 접수 후 영업일 2일 이내에 처리 결과를 안내합니다.</p>" +
         contactLine();
     }
@@ -1209,6 +1297,7 @@
     structuredData: structuredData,
     allRoutes: allRoutes,
     legacyHashPath: legacyHashPath,
+    JOIN_MAX_PROCESSES: JOIN_MAX_PROCESSES,
     POLICY: { terms: policyFull("terms"), privacy: policyFull("privacy") },
     policyFull: policyFull
   };

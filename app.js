@@ -188,6 +188,160 @@
 
   // 히어로 검색은 일반 폼 제출(GET vendors/?q=…)로 동작하므로 별도 처리 없음
 
+  /* ---------------- 입점 신청 폼 ---------------- */
+  var joinForm = document.getElementById("joinForm");
+  if (joinForm) setupJoinForm(joinForm);
+
+  function setupJoinForm(form) {
+    var max = SP.JOIN_MAX_PROCESSES || 5;
+    var msg = document.getElementById("joinMsg");
+    var site = window.SITE || {};
+    var jf = site.joinForm || {};
+
+    // 공정 최대 개수 제한
+    form.addEventListener("change", function (e) {
+      if (e.target.name !== "processes") return;
+      var checked = form.querySelectorAll('input[name="processes"]:checked');
+      if (checked.length > max) {
+        e.target.checked = false;
+        showMsg("주력 공정은 최대 " + max + "개까지 고를 수 있습니다.", "error");
+      }
+    });
+
+    // 글자 수
+    form.querySelectorAll("[data-count-for]").forEach(function (c) {
+      var input = document.getElementById(c.getAttribute("data-count-for"));
+      var update = function () { c.textContent = input.value.length + "/" + input.maxLength; };
+      input.addEventListener("input", update);
+      update();
+    });
+
+    // 사업자등록번호·전화번호 자동 하이픈
+    var bizno = form.querySelector("#f-bizno");
+    bizno.addEventListener("input", function () {
+      var d = bizno.value.replace(/\D/g, "").slice(0, 10);
+      bizno.value = d.length > 5 ? d.slice(0, 3) + "-" + d.slice(3, 5) + "-" + d.slice(5)
+        : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d;
+    });
+    var phone = form.querySelector("#f-phone");
+    phone.addEventListener("input", function () {
+      var d = phone.value.replace(/\D/g, "").slice(0, 11);
+      if (/^02/.test(d)) {
+        phone.value = d.length > 6 ? d.slice(0, 2) + "-" + d.slice(2, d.length - 4) + "-" + d.slice(-4)
+          : d.length > 2 ? d.slice(0, 2) + "-" + d.slice(2) : d;
+      } else {
+        phone.value = d.length > 7 ? d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4)
+          : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d;
+      }
+    });
+
+    function showMsg(text, kind, extraHTML) {
+      msg.className = "form-msg" + (kind ? " is-" + kind : "");
+      msg.innerHTML = esc(text) + (extraHTML || "");
+    }
+
+    function values(name) {
+      return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; });
+    }
+
+    function validate() {
+      form.querySelectorAll(".is-invalid").forEach(function (el) { el.classList.remove("is-invalid"); });
+      var v = function (id) { return form.querySelector("#" + id).value.trim(); };
+      var errors = [];
+      var mark = function (id, text) { errors.push({ id: id, text: text }); };
+      if (!v("f-company")) mark("f-company", "업체명을 적어 주세요.");
+      if (!v("f-owner")) mark("f-owner", "대표자명을 적어 주세요.");
+      if (!/^\d{3}-\d{2}-\d{5}$/.test(v("f-bizno"))) mark("f-bizno", "사업자등록번호 10자리를 확인해 주세요.");
+      if (!/^0\d{1,2}-\d{3,4}-\d{4}$/.test(v("f-phone"))) mark("f-phone", "연락처 형식을 확인해 주세요. (예: 010-1234-5678)");
+      if (v("f-email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("f-email"))) mark("f-email", "이메일 형식을 확인해 주세요.");
+      if (!v("f-intro")) mark("f-intro", "한 줄 소개를 적어 주세요.");
+      if (!values("processes").length) mark("f-processes", "주력 공정을 1개 이상 골라 주세요.");
+      if (!values("regions").length) mark("f-regions", "서비스 지역을 1곳 이상 골라 주세요.");
+      if (!form.querySelector("#f-consent").checked) mark("f-consent", "개인정보 수집·이용에 동의해야 신청할 수 있습니다.");
+      errors.forEach(function (er) {
+        var el = form.querySelector("#" + er.id);
+        (el.closest(".field") || el.closest(".consent-box") || el).classList.add("is-invalid");
+      });
+      return errors;
+    }
+
+    function summary() {
+      var v = function (id) { return form.querySelector("#" + id).value.trim(); };
+      return [
+        "[셀프픽 입점 신청]",
+        "업체명: " + v("f-company"),
+        "대표자명: " + v("f-owner"),
+        "사업자등록번호: " + v("f-bizno"),
+        "게시용 대표 연락처: " + v("f-phone"),
+        "회신 이메일: " + (v("f-email") || "-"),
+        "한 줄 소개: " + v("f-intro"),
+        "주력 공정: " + values("processes").join(", "),
+        "서비스 지역: " + values("regions").join(", ") + (v("f-area") ? " (" + v("f-area") + ")" : ""),
+        "추가 문의: " + (v("f-message") || "-"),
+        "개인정보 수집·이용 동의: 동의함",
+        "",
+        "※ 신청서만으로는 게시되지 않으며, 게시 동의서 확인 후 게시됩니다."
+      ].join("\n");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var errors = validate();
+      if (errors.length) {
+        showMsg(errors[0].text + (errors.length > 1 ? " 외 " + (errors.length - 1) + "개 항목을 확인해 주세요." : ""), "error");
+        var first = form.querySelector("#" + errors[0].id);
+        var focusable = first.matches("input,textarea") ? first : first.querySelector("input");
+        if (focusable) focusable.focus();
+        return;
+      }
+      if (form.querySelector('input[name="_gotcha"]').value) return;   // 스팸 봇
+
+      var text = summary();
+      if (jf.endpoint) {
+        var btn = form.querySelector(".submit-btn");
+        btn.disabled = true;
+        showMsg("보내는 중입니다…", "");
+        var data = new FormData(form);
+        data.set("processes", values("processes").join(", "));
+        data.set("regions", values("regions").join(", "));
+        data.set("_subject", "[셀프픽] 입점 신청 — " + form.querySelector("#f-company").value.trim());
+        fetch(jf.endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.status);
+            form.reset();
+            form.querySelectorAll("[data-count-for]").forEach(function (c) { c.textContent = "0/" + JOIN_INTRO_MAX(); });
+            showMsg("신청이 접수되었습니다. 영업일 2일 안에 연락드리고, 게시 동의서를 안내해 드립니다.", "ok");
+          })
+          .catch(function () {
+            showMsg("전송에 실패했습니다. 아래 내용을 복사해 " + (site.contactEmail || "") + " 로 보내 주세요.", "error", copyBlock(text));
+          })
+          .then(function () { btn.disabled = false; });
+      } else {
+        var to = site.contactEmail || "";
+        var href = "mailto:" + to + "?subject=" + encodeURIComponent("[셀프픽] 입점 신청 — " + form.querySelector("#f-company").value.trim()) +
+          "&body=" + encodeURIComponent(text);
+        showMsg("메일 앱에서 내용을 확인하고 보내 주세요. 메일 앱이 열리지 않으면 아래 내용을 복사해 " + to + " 로 보내 주세요.", "ok", copyBlock(text));
+        location.href = href;
+      }
+    });
+
+    function JOIN_INTRO_MAX() { return form.querySelector("#f-intro").maxLength; }
+
+    function copyBlock(text) {
+      return '<textarea class="proposal-text form-copy" id="joinCopy" readonly>' + esc(text) + "</textarea>" +
+        '<button type="button" class="copy-btn" id="joinCopyBtn">내용 복사</button>';
+    }
+
+    msg.addEventListener("click", function (e) {
+      if (!e.target.closest("#joinCopyBtn")) return;
+      var ta = document.getElementById("joinCopy");
+      var btn = e.target.closest("#joinCopyBtn");
+      var done = function () { btn.textContent = "복사됨 ✓"; setTimeout(function () { btn.textContent = "내용 복사"; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); });
+      else { ta.select(); try { document.execCommand("copy"); done(); } catch (err) { /* 무시 */ } }
+    });
+  }
+
   /* ---------------- 시작 ---------------- */
   function syncHeaderHeight() {
     var h = document.querySelector(".site-header").offsetHeight;
