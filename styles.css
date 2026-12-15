@@ -694,6 +694,20 @@ table.data td.price { font-weight: 700; color: var(--navy); white-space: nowrap;
   place-items: center;
 }
 
+/* 가이드 목차 */
+.toc {
+  background: #f6f9fc;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 4px 0 26px;
+}
+.toc strong { display: block; font-size: 14px; color: var(--navy); margin-bottom: 6px; }
+.toc ol { margin: 0; padding-left: 20px; }
+.article-body .toc li { margin: 0; font-size: 14px; line-height: 1.9; }
+.toc a { color: var(--ink-2); }
+.article-body h2[id] { scroll-margin-top: calc(var(--header-h, 64px) + 12px); }
+
 .faq { margin: 0; }
 .faq dt { font-weight: 700; font-size: 15px; margin-top: 16px; color: var(--navy); }
 .faq dd { margin: 6px 0 0; font-size: 14.5px; color: #2c3644; line-height: 1.75; }

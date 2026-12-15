@@ -232,6 +232,15 @@
     return html;
   }
 
+  /* 읽는 시간: 값이 없으면 본문 글자 수로 계산 (분당 약 500자) */
+  function readMinutes(g) {
+    if (g.readMinutes) return g.readMinutes;
+    var text = [].concat(g.intro || [], (g.sections || []).map(function (s) {
+      return (s.paragraphs || []).join("") + (s.list || []).join("");
+    }), g.checklist || [], g.cautions || [], (g.faq || []).map(function (f) { return f.q + f.a; })).join("");
+    return Math.max(3, Math.round(text.replace(/\s+/g, "").length / 500));
+  }
+
   function guideCard(g) {
     var cat = findCategory(g.categoryId);
     return (
@@ -240,7 +249,7 @@
         "<h3>" + esc(g.title) + "</h3>" +
         "<p>" + esc(g.summary) + "</p>" +
         '<div class="g-meta">' + esc(cat ? cat.name : "") + " · " + esc(procName(g.processId)) +
-          " · 읽는 시간 " + esc(g.readMinutes) + "분</div>" +
+          " · 읽는 시간 " + esc(readMinutes(g)) + "분</div>" +
       "</a>"
     );
   }
@@ -502,6 +511,18 @@
         '<p class="cost-note">' + esc(window.COST_NOTE) + "</p>"
       : "";
 
+    // 금액 범위 대신 견적 구성 항목을 정리한 글 (근거 있는 금액이 확보되기 전까지)
+    var factorRows = (g.costFactors || []).map(function (c) {
+      return '<tr><td data-label="견적 항목">' + esc(c.item) + '</td><td data-label="견적 단위" class="price">' + esc(c.unit) +
+        '</td><td data-label="변동 요인">' + esc(c.note) + "</td></tr>";
+    }).join("");
+    if (!costRows && factorRows) {
+      costTable = '<h2 id="cost">견적 구성과 비용 요인</h2>' +
+        '<div class="table-wrap"><table class="data"><thead><tr><th>견적 항목</th><th>견적 단위</th><th>금액을 바꾸는 요인</th></tr></thead>' +
+        "<tbody>" + factorRows + "</tbody></table></div>" +
+        '<p class="cost-note">' + esc(window.COST_FACTOR_NOTE || "") + "</p>";
+    }
+
     var checklist = (g.checklist || []).length
       ? '<h2 id="checklist">계약 전 체크리스트</h2><ul class="check-list">' +
         g.checklist.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>"
@@ -530,7 +551,22 @@
         "</div>"
       : "";
 
-    var moreGuides = window.GUIDES.filter(function (x) { return x.slug !== g.slug; }).slice(0, 3);
+    // 목차 (본문 섹션 + 비용·체크리스트·주의·FAQ)
+    var tocItems = g.sections.map(function (s) { return { id: s.id, label: s.heading }; });
+    if (costTable) tocItems.push({ id: "cost", label: costRows ? "비용 기준 (개략)" : "견적 구성과 비용 요인" });
+    if (checklist) tocItems.push({ id: "checklist", label: "계약 전 체크리스트" });
+    if (cautions) tocItems.push({ id: "caution", label: "주의할 점" });
+    if (faq) tocItems.push({ id: "faq", label: "자주 묻는 질문" });
+    var toc = '<nav class="toc" aria-label="목차"><strong>목차</strong><ol>' +
+      tocItems.map(function (t) {
+        return '<li><a href="#' + esc(t.id) + '">' + esc(t.label.replace(/^\d+\.\s*/, "")) + "</a></li>";
+      }).join("") + "</ol></nav>";
+
+    // 다른 가이드: 같은 대분류 글을 먼저
+    var others = window.GUIDES.filter(function (x) { return x.slug !== g.slug; });
+    var moreGuides = others.filter(function (x) { return x.categoryId === g.categoryId; })
+      .concat(others.filter(function (x) { return x.categoryId !== g.categoryId; }))
+      .slice(0, 3);
 
     return (
       '<div class="wrap">' +
@@ -545,12 +581,12 @@
             "<h1>" + esc(g.title) + "</h1>" +
             '<div class="article-meta">' +
               "<span>공정: " + esc(proc ? proc.name : "-") + "</span>" +
-              "<span>읽는 시간 " + esc(g.readMinutes) + "분</span>" +
+              "<span>읽는 시간 " + esc(readMinutes(g)) + "분</span>" +
               '<span>최종 수정 <time datetime="' + esc(g.updated) + '">' + esc(g.updated) + "</time></span>" +
             "</div>" +
           "</header>" +
           '<div class="article-body">' +
-            intro + sections + costTable +
+            intro + toc + sections + costTable +
             adSlot(state, "guideBottom", "가이드 본문 중간") +
             checklist + cautions + faq +
             relatedHTML +

@@ -42,7 +42,7 @@
 | `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스 ID, 광고 자리 기본값 |
 | `data/categories.js` | `REGIONS`(17개 시·도), `CATEGORIES`(6대 분류·25개 세부 공정), `PROCESS_INDEX` |
 | `data/banners.js` | `VENDORS`(샘플 업체), `JOIN_FIELDS`, `JOIN_PROPOSAL`, `BANNER_SPECS`, `SAMPLE_PHONE` |
-| `data/guides.js` | `GUIDES`(공정 가이드 8편), `COST_NOTE` |
+| `data/guides.js` | `GUIDES`(공정 가이드 25편, 공정당 1편), `COST_NOTE`, `COST_FACTOR_NOTE` |
 
 > ⚠️ `index.html`, `404.html`, `sitemap.xml`, `vendors/ category/ process/ guides/ guide/ join/` 폴더는 **자동 생성물**이다.
 > 직접 고치지 말고 템플릿·데이터·`views.js`를 고친 뒤 `node scripts/build.mjs`를 실행해 함께 커밋한다.
@@ -58,6 +58,7 @@
 5. **면책 문구**(`scripts/page-template.html` 푸터 + `/join/` 운영 원칙)와 **이용약관·개인정보처리방침 모달**(`app.js`의 `POLICY`)을
    삭제하거나 약화하지 않는다.
 6. 비용 수치는 예시값이다. 근거 없이 숫자를 새로 만들지 말고, 바꿀 때는 출처·기준 시점을 함께 남긴다.
+   근거 있는 금액이 없는 가이드는 `costs` 대신 `costFactors`(견적 항목·단위·변동 요인)만 쓴다.
 7. 광고 영역은 반드시 `광고` 표시가 있는 `adSlot()`을 통해 넣는다(광고와 콘텐츠 구분).
 
 ## 4. 디자인 톤
@@ -68,7 +69,8 @@
 
 ## 5. 앞으로 할 일 (우선순위 제안)
 
-1. 애드센스 승인용 콘텐츠 보강 — 가이드 8편 → 공정 25개 전부(각 800자 이상)로 확장
+1. 애드센스 승인용 콘텐츠 보강 — ~~공정 25개 전부 가이드 작성~~ 완료. 남은 일: 초기 8편(철거·도배·마루·욕실·전기·샷시·주방·청소)을 새 17편 수준(섹션 4개·FAQ 4개 이상)으로 보강,
+   새 17편의 `costFactors`(금액 없는 견적 구성표)를 출처·기준 시점이 있는 `costs`로 바꿀지 결정
 2. 가이드에 목차(anchor), 관련 가이드, 지역별 페이지(`/region/<code>/`) 추가 — 새 라우트는 `views.js`의 `pathOf`·`allRoutes`·`renderRoute`·`pageMeta`에 함께 추가
 3. ~~sitemap 자동 생성~~ → `scripts/build.mjs`로 완료
 4. 실제 애드센스 코드 삽입 후 광고 자리 → 실제 광고로 교체

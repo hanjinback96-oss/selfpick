@@ -20,7 +20,7 @@ styles.css                  전체 스타일 (:root 변수로 색·간격 조정
 data/site.js                브랜드명·배포 주소(siteUrl)·연락처·애드센스 설정
 data/categories.js          지역 17개 + 6대 분류 25개 세부 공정
 data/banners.js             업체 배너(샘플) · 입점 신청 항목 · 제안 문구 · 배너 규격
-data/guides.js              공정 가이드 8편 (본문·체크리스트·비용표·FAQ)
+data/guides.js              공정 가이드 25편 (본문·목차·체크리스트·비용표 또는 견적 구성표·FAQ)
 robots.txt, .nojekyll
 
 ── 아래는 자동 생성물 (직접 고치지 말 것) ──
