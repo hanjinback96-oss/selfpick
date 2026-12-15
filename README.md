@@ -25,7 +25,7 @@ robots.txt, .nojekyll
 
 ── 아래는 자동 생성물 (직접 고치지 말 것) ──
 index.html, 404.html, sitemap.xml, (애드센스 활성 시) ads.txt
-about/  contact/  privacy/  terms/
+about/  contact/  privacy/  terms/  regions/  region/<code>/
 vendors/  category/<id>/  process/<id>/  guides/  guide/<slug>/  join/
 ```
 
@@ -40,6 +40,7 @@ vendors/  category/<id>/  process/<id>/  guides/  guide/<slug>/  join/
 | `/guides/` | 공정 가이드 목록 |
 | `/guide/<slug>/` | 가이드 본문 (비용표·체크리스트·FAQ + 하단 업체 배너) |
 | `/join/` | 입점 안내 (제안 문구 복사·배너 규격·신청 항목·절차) |
+| `/regions/` · `/region/<code>/` | 지역 목록 · 시·도별 페이지 (공정별 업체 수 → `/process/<id>/?region=<code>`) |
 | `/about/` · `/contact/` | 사이트 소개 · 문의 안내 |
 | `/privacy/` · `/terms/` | 개인정보처리방침 · 이용약관 (푸터에서 누르면 모달로 열림) |
 
@@ -55,7 +56,7 @@ node scripts/build.mjs
 ```
 
 - **브랜드명·연락처·배포 주소**: `data/site.js`의 `SITE.brand`, `SITE.contactEmail`, `SITE.siteUrl`
-- **지역 추가/변경**: `data/categories.js`의 `REGIONS`
+- **지역 추가/변경**: `data/categories.js`의 `REGIONS` (`full` 정식 명칭, `tips` 지역 페이지 안내 문구)
 - **공정 추가**: `CATEGORIES[].processes`에 객체 추가 (`id`는 영문 소문자·하이픈) → 빌드하면 `/process/<id>/` 생성
 - **업체 추가**: `data/banners.js`의 `VENDORS` (`processes`에 공정 id 연결)
 - **가이드 추가**: `data/guides.js`의 `GUIDES` (`slug`만 정하면 `/guide/<slug>/` 생성, sitemap 자동 반영)

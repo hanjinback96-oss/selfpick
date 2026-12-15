@@ -26,6 +26,7 @@
   | `/guides/` | `guides/index.html` |
   | `/guide/<slug>/` | `guide/<slug>/index.html` |
   | `/join/` | `join/index.html` |
+  | `/regions/` · `/region/<code>/` | 지역 목록 · 17개 시·도별 페이지 (공정별 업체 수, 업체 목록, 공사 전 확인할 점) |
   | `/about/` · `/contact/` | 사이트 소개 · 문의 안내 |
   | `/privacy/` · `/terms/` | 개인정보처리방침 · 이용약관 전문 (푸터 링크는 클릭 시 모달, 크롤러는 페이지로) |
   | (없는 주소) | `404.html` |
@@ -42,7 +43,7 @@
 | `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달, 실제 광고 칸 채우기, 문구 복사, 예전 주소 이동 |
 | `styles.css` | 전체 스타일. 색·간격은 `:root` 변수 |
 | `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스(`adsense.enabled`·`client`·`slots`), 광고 자리 시안 표시 여부 |
-| `data/categories.js` | `REGIONS`(17개 시·도), `CATEGORIES`(6대 분류·25개 세부 공정), `PROCESS_INDEX` |
+| `data/categories.js` | `REGIONS`(17개 시·도 + 정식 명칭 `full`·지역 안내 `tips`), `CATEGORIES`(6대 분류·25개 세부 공정), `PROCESS_INDEX` |
 | `data/banners.js` | `VENDORS`(샘플 업체), `JOIN_FIELDS`, `JOIN_PROPOSAL`, `BANNER_SPECS`, `SAMPLE_PHONE` |
 | `data/guides.js` | `GUIDES`(공정 가이드 25편, 공정당 1편), `COST_NOTE`, `COST_FACTOR_NOTE` |
 
@@ -76,7 +77,8 @@
 
 1. 애드센스 승인용 콘텐츠 보강 — ~~공정 25개 전부 가이드 작성~~, ~~초기 8편 보강(섹션 4·체크리스트 8·FAQ 4)~~ 완료. 남은 일:
    새 17편의 `costFactors`(금액 없는 견적 구성표)를 출처·기준 시점이 있는 `costs`로 바꿀지 결정
-2. 가이드에 목차(anchor), 관련 가이드, 지역별 페이지(`/region/<code>/`) 추가 — 새 라우트는 `views.js`의 `pathOf`·`allRoutes`·`renderRoute`·`pageMeta`에 함께 추가
+2. ~~가이드 목차·관련 가이드, 지역별 페이지(`/region/<code>/`)~~ 완료 — 새 라우트를 더할 때는 `views.js`의 `pathOf`·`allRoutes`·`renderRoute`·`pageMeta`에 함께 추가.
+   지역 `tips`에는 통계·숫자를 넣지 않는다(규칙 6과 같은 이유).
 3. ~~sitemap 자동 생성~~ → `scripts/build.mjs`로 완료
 4. ~~애드센스 코드 자리 준비~~ 완료 — 남은 일: 실제 게시자 ID·문의 이메일 입력, 자체 도메인 연결(아래 메모), 승인 후 광고 단위 ID 입력
    - 메모: 애드센스 사이트 등록과 `ads.txt`는 직접 소유한 도메인 루트 기준이라 `github.io/selfpick/` 하위 경로로는 어렵다.

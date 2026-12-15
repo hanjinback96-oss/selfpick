@@ -323,6 +323,35 @@ main { display: block; padding: 26px 0 60px; }
   letter-spacing: -.5px;
 }
 
+/* ───────────── 지역 ───────────── */
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.region-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.region-card:hover { border-color: var(--blue); text-decoration: none; }
+.region-card strong { display: block; font-size: 15.5px; letter-spacing: -.3px; }
+.region-card span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.region-card.is-active { background: var(--black); border-color: var(--black); color: #fff; }
+.region-card.is-active span { color: rgba(255, 255, 255, .7); }
+
+.region-procs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 28px; }
+.region-proc h3 { font-size: 14.5px; margin: 0 0 8px; color: var(--black); }
+.proc-tag .cnt { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--blue); }
+.proc-tag.is-empty { color: var(--ink-3); }
+.proc-tag.is-empty .cnt { color: var(--ink-3); font-weight: 600; }
+.proc-tag.is-active .cnt { color: #fff; }
+.region-tips li { font-size: 14.5px; }
+
 /* ───────────── 대분류 카드 ───────────── */
 .cat-grid {
   display: grid;
@@ -954,11 +983,14 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 
 /* ───────────── 반응형 ───────────── */
 @media (max-width: 900px) {
+  .region-grid { grid-template-columns: repeat(4, 1fr); }
   .cat-grid, .vendor-grid, .guide-grid { grid-template-columns: repeat(2, 1fr); }
   .benefit-grid, .steps { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 720px) {
+  .region-grid { grid-template-columns: repeat(3, 1fr); }
+  .region-procs { grid-template-columns: 1fr; }
   body { font-size: 15.5px; }
   .header-inner { min-height: 60px; }
   .brand-text span { display: none; }

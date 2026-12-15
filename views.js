@@ -40,6 +40,8 @@
       case "guides": return "guides/";
       case "guide": return "guide/" + route.id + "/";
       case "join": return "join/";
+      case "regions": return "regions/";
+      case "region": return "region/" + route.id + "/";
       case "about": return "about/";
       case "contact": return "contact/";
       case "privacy": return "privacy/";
@@ -285,6 +287,105 @@
     );
   }
 
+  /* ---------------- 지역 공통 ---------------- */
+  function realRegions() {
+    return window.REGIONS.filter(function (r) { return r.code !== "all"; });
+  }
+
+  function regionVendorCount(code) {
+    return window.VENDORS.filter(function (v) { return v.region === code; }).length;
+  }
+
+  function regionCards(currentCode) {
+    return '<div class="region-grid">' + realRegions().map(function (r) {
+      var n = regionVendorCount(r.code);
+      return '<a class="region-card' + (r.code === currentCode ? " is-active" : "") + '" href="' + link("region/" + r.code + "/") + '"' +
+        (r.code === currentCode ? ' aria-current="page"' : "") + ">" +
+        "<strong>" + esc(r.name) + "</strong>" +
+        "<span>" + esc(r.full || r.name) + " · 업체 " + n + "곳</span></a>";
+    }).join("") + "</div>";
+  }
+
+  /* ---------------- 화면: 지역 목록 ---------------- */
+  function renderRegions() {
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "지역별 업체" }]) +
+        '<div class="page-head"><h1>지역별 인테리어 업체</h1>' +
+          "<p>전국 17개 시·도별로 공정 업체와 공사 전 확인할 점을 정리했습니다. 지역을 고르면 그 지역의 공정별 업체 수와 목록을 볼 수 있습니다.</p></div>" +
+        regionCards("") +
+        '<div class="notice-box" style="margin-top:22px"><strong>업체 정보 안내</strong>' +
+          "현재 게시된 업체는 모두 시안용 샘플입니다. 실제 업체는 사전 동의를 받은 뒤에만 게시합니다. " +
+          '<a href="' + link("join/") + '">입점 안내 보기 ›</a></div>' +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 지역 상세 ---------------- */
+  function renderRegion(code, state) {
+    var r = window.REGION_INDEX[code];
+    if (!r || code === "all") return notFound("페이지를 찾을 수 없습니다", "주소가 올바른지 확인해 주세요.", "regions/", "지역 목록으로");
+
+    var regionState = { region: code, q: "", ad: state.ad };
+    var list = filteredVendors({ name: "region" }, regionState);
+    var premiumCount = list.filter(function (x) { return x.premium; }).length;
+
+    // 공정별 업체 수 (대분류별 묶음)
+    var procBlocks = window.CATEGORIES.map(function (c) {
+      var tags = c.processes.map(function (p) {
+        var n = list.filter(function (x) { return x.processes.indexOf(p.id) !== -1; }).length;
+        return '<a class="proc-tag' + (n ? "" : " is-empty") + '" href="' + link("process/" + p.id + "/") + "?region=" + esc(code) + '">' +
+          esc(p.name) + '<span class="cnt">' + n + "</span></a>";
+      }).join("");
+      return '<div class="region-proc"><h3>' + c.icon + " " + esc(c.name) + '</h3><div class="proc-tags">' + tags + "</div></div>";
+    }).join("");
+
+    var tips = (r.tips || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") +
+      "<li>업체마다 출장 범위가 다르므로, 시·군·구 단위로 시공 가능한지 먼저 확인하세요.</li>";
+
+    // 대분류마다 가이드 1편
+    var guides = window.CATEGORIES.map(function (c) { return guidesForCategory(c.id)[0]; }).filter(Boolean);
+
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "지역별 업체", path: "regions/" }, { label: r.name }]) +
+        '<div class="page-head"><h1>' + esc(r.name) + " 인테리어 업체 찾기</h1>" +
+          "<p>" + esc(r.full || r.name) + "의 공정별 인테리어 업체와 공사 전 확인할 점을 모았습니다. 공정을 누르면 " + esc(r.name) + " 업체만 걸러서 볼 수 있습니다.</p></div>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + esc(r.name) + " 공정별 업체</h2><p>숫자는 게시된 업체 수 (샘플)</p></div>" +
+          '<div class="region-procs">' + procBlocks + "</div>" +
+        "</section>" +
+
+        adSlot(state, "listTop", "목록 상단") +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + esc(r.name) + " 업체 목록</h2></div>" +
+          '<p class="count-line">총 <strong>' + list.length + "</strong>개 업체" +
+            (premiumCount ? " (프리미엄 " + premiumCount + " 포함)" : "") + " · 샘플 데이터</p>" +
+          vendorListHTML(list) +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + esc(r.name) + " 공사 전 확인할 점</h2></div>" +
+          '<ul class="check-list region-tips">' + tips + "</ul>" +
+        "</section>" +
+
+        adSlot(state, "listMiddle", "목록 중간") +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>견적 전에 읽어 볼 공정 가이드</h2><a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
+          '<div class="guide-grid">' + guides.map(guideCard).join("") + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>다른 지역</h2></div>' +
+          regionCards(code) +
+        "</section>" +
+      "</div>"
+    );
+  }
+
   /* ---------------- 화면: 홈 ---------------- */
   function renderHome(state) {
     var list = filteredVendors({ name: "home" }, state);
@@ -341,6 +442,11 @@
         '<section class="section">' +
           '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
           '<div class="proc-tags">' + procTags + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>지역으로 찾기</h2><a class="more" href="' + link("regions/") + '">지역 전체 보기 ›</a></div>' +
+          regionCards("") +
         "</section>" +
 
         adSlot(state, "listTop", "목록 상단") +
@@ -873,6 +979,8 @@
       case "guides": return renderGuides(state);
       case "guide": return renderGuide(route.id, state);
       case "join": return renderJoin(state);
+      case "regions": return renderRegions();
+      case "region": return renderRegion(route.id, state);
       case "about": return renderAbout();
       case "contact": return renderContact();
       case "privacy":
@@ -959,6 +1067,22 @@
       m.title = "업체 입점 안내 — 무수수료·사전 동의 게시 | " + b;
       m.description = "공정 하나를 전문으로 하는 인테리어 업체를 25개 세부 공정별 목록으로 소개합니다. 등록비·수수료 없이, 업체가 동의한 정보만 게시합니다.";
       m.crumbs = [{ label: "홈", path: "" }, { label: "입점 안내", path: "join/" }];
+    } else if (route.name === "regions") {
+      m.title = "지역별 인테리어 업체 — 전국 17개 시·도 | " + b;
+      m.description = "서울·경기·인천·부산 등 전국 17개 시·도별로 철거·도배·마루·욕실·주방 등 공정별 인테리어 업체와 공사 전 확인할 점을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "지역별 업체", path: "regions/" }];
+    } else if (route.name === "region") {
+      var rg = window.REGION_INDEX[route.id];
+      if (rg) {
+        m.title = rg.name + " 인테리어 업체 찾기 — 공정별 목록·공사 전 체크 | " + b;
+        m.description = clip(rg.full + " 인테리어 업체를 철거·도배·마루·타일·욕실·주방 등 25개 공정별로 확인하세요. " +
+          ((rg.tips && rg.tips[0]) || ""), 155);
+        m.crumbs = [
+          { label: "홈", path: "" },
+          { label: "지역별 업체", path: "regions/" },
+          { label: rg.name, path: "region/" + rg.code + "/" }
+        ];
+      }
     } else if (route.name === "about") {
       m.title = b + " 소개 — 운영 원칙과 가이드 작성 기준";
       m.description = b + "은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다.";
@@ -1041,7 +1165,8 @@
   /* 정적 페이지로 만들 라우트 전체 (빌드·사이트맵용) */
   function allRoutes() {
     var routes = [{ name: "home" }, { name: "vendors" }, { name: "guides" }, { name: "join" },
-      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }];
+      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }, { name: "regions" }];
+    realRegions().forEach(function (r) { routes.push({ name: "region", id: r.code }); });
     window.CATEGORIES.forEach(function (c) {
       routes.push({ name: "category", id: c.id });
       c.processes.forEach(function (p) { routes.push({ name: "process", id: p.id }); });
@@ -1058,7 +1183,9 @@
     if (!parts.length) return "";
     switch (parts[0]) {
       case "vendors": case "guides": case "join":
-      case "about": case "contact": case "privacy": case "terms": return parts[0] + "/";
+      case "about": case "contact": case "privacy": case "terms": case "regions": return parts[0] + "/";
+      case "region":
+        return window.REGION_INDEX[parts[1]] && parts[1] !== "all" ? "region/" + parts[1] + "/" : "regions/";
       case "category":
         return findCategory(parts[1]) ? "category/" + parts[1] + "/" : "";
       case "process":

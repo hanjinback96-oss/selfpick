@@ -147,7 +147,7 @@ for (const r of routes) outputs.set(SP.pathOf(r) + "index.html", buildPage(r));
 outputs.set("404.html", buildPage({ name: "404" }, { is404: true }));
 
 /* ---------- 4. sitemap.xml ---------- */
-const PRIORITY = { home: "1.0", guides: "0.8", guide: "0.8", category: "0.7", process: "0.7", vendors: "0.6", join: "0.4", about: "0.4", contact: "0.3", privacy: "0.2", terms: "0.2" };
+const PRIORITY = { home: "1.0", guides: "0.8", guide: "0.8", category: "0.7", process: "0.7", vendors: "0.6", join: "0.4", regions: "0.6", region: "0.6", about: "0.4", contact: "0.3", privacy: "0.2", terms: "0.2" };
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   "<!-- 자동 생성 — node scripts/build.mjs (주소는 data/site.js 의 SITE.siteUrl 기준) -->\n" +
