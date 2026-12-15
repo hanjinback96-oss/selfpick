@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- 자동 생성 파일 — 직접 고치지 말고 scripts/page-template.html · data/*.js · views.js 를 고친 뒤 `node scripts/build.mjs` 실행 -->
+<title>전기·조명 공정 — 배선 용량과 조명 계획 세우기 | 셀프픽</title>
+<meta name="description" content="콘센트 위치와 조명 계획은 도배·마감 전에 끝내야 합니다. 전기 용량 확인, 매입등과 간접조명 시공, 비용 기준을 정리했습니다." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://hanjinback96-oss.github.io/selfpick/guide/electric-light/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="셀프픽" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="전기·조명 공정 — 배선 용량과 조명 계획 세우기 | 셀프픽" />
+<meta property="og:description" content="콘센트 위치와 조명 계획은 도배·마감 전에 끝내야 합니다. 전기 용량 확인, 매입등과 간접조명 시공, 비용 기준을 정리했습니다." />
+<meta property="og:url" content="https://hanjinback96-oss.github.io/selfpick/guide/electric-light/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#12355b" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312355b'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../../styles.css" />
+
+<!-- ▼ 애드센스 승인 후 아래 주석을 해제하고 data/site.js 의 adsense 값을 실제 값으로 바꾸세요.
+     (scripts/page-template.html 에서 고친 뒤 `node scripts/build.mjs` 로 전체 페이지에 반영)
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000" crossorigin="anonymous"></script>
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "홈",
+      "item": "https://hanjinback96-oss.github.io/selfpick/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "공정 가이드",
+      "item": "https://hanjinback96-oss.github.io/selfpick/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "전기·조명(배선·매입등)",
+      "item": "https://hanjinback96-oss.github.io/selfpick/guide/electric-light/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "전기·조명 공정 — 배선 용량과 조명 계획 세우기",
+  "description": "콘센트 위치와 조명 계획은 도배·마감 전에 끝내야 합니다. 전기 용량 확인, 매입등과 간접조명 시공, 비용 기준을 정리했습니다.",
+  "inLanguage": "ko",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "mainEntityOfPage": "https://hanjinback96-oss.github.io/selfpick/guide/electric-light/",
+  "author": {
+    "@type": "Organization",
+    "name": "셀프픽",
+    "url": "https://hanjinback96-oss.github.io/selfpick/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "셀프픽",
+    "url": "https://hanjinback96-oss.github.io/selfpick/"
+  },
+  "articleSection": "전기·조명(배선·매입등)"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "콘센트만 몇 개 추가할 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "가능합니다. 다만 벽체를 열어야 하는 경우 도배·페인트 복구가 함께 필요합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "조명은 어디서 사는 게 좋나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "등기구는 온라인 구매가 저렴한 편이지만, 시공 업체가 가져오는 제품과 호환성을 확인해야 합니다. 색온도·밝기(루멘)를 숫자로 비교하세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "전기 공사 후 확인서를 받아야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "정식 전기안전점검을 받으면 기록이 남습니다. 최소한 절연저항과 누전차단기 작동 테스트 결과를 받아 두세요."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body data-route="guide" data-id="electric-light" data-root="../../">
+
+<a class="skip-link" href="#app">본문으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../" aria-label="셀프픽 홈">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-text">
+        <strong id="brandName">셀프픽</strong>
+        <span id="brandTagline">전국 인테리어 공정별 업체 안내</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="../../" data-nav="home">업체 찾기</a>
+      <a href="../../guides/" data-nav="guides" class="is-active" aria-current="page">공정 가이드</a>
+      <a href="../../join/" data-nav="join">입점 안내</a>
+      <button type="button" class="ghost-btn" id="adToggle" aria-pressed="true">광고 자리 숨기기</button>
+    </nav>
+  </div>
+</header>
+
+<!-- 지역 필터 (목록 화면에서만 표시) -->
+<div class="filter-bar" id="filterBar" hidden>
+  <div class="wrap">
+    <div class="filter-line">
+      <span class="filter-label">지역</span>
+      <div class="chip-row" id="regionChips" role="group" aria-label="지역 선택"></div>
+    </div>
+    <div class="filter-line">
+      <span class="filter-label">검색</span>
+      <div class="search-line">
+        <input type="search" id="searchInput" placeholder="업체명·공정·지역으로 검색 (예: 욕실, 부산, 도배)" autocomplete="off" aria-label="업체 검색" />
+        <button type="button" class="ghost-btn" id="resetBtn">초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="app" tabindex="-1"><div class="wrap"><nav class="crumbs" aria-label="위치"><a href="../../">홈</a><span>›</span><a href="../../guides/">공정 가이드</a><span>›</span>전기·조명(배선·매입등)</nav><article class="article"><header class="article-head"><span class="eyebrow">설비·전기·조명</span><h1>전기·조명 공정 — 배선 용량과 조명 계획 세우기</h1><div class="article-meta"><span>공정: 전기·조명(배선·매입등)</span><span>읽는 시간 5분</span><span>최종 수정 <time datetime="2026-12-15">2026-12-15</time></span></div></header><div class="article-body"><p>전기 공사는 눈에 보이지 않지만, 마감이 끝난 뒤에는 손대기 어려운 공정입니다. 콘센트 하나를 옮기는 데도 벽지를 다시 붙여야 하기 때문입니다. 그래서 인테리어 초반에 생활 동선을 그려 보고 콘센트·스위치·조명 위치를 확정해야 합니다.</p><p>이 글에서는 전기 용량 확인, 조명 계획, 매입등·간접조명 시공 시 확인할 항목을 정리합니다.</p><h2 id="capacity">1. 먼저 용량을 확인합니다</h2><p>오래된 아파트나 빌라는 분전반 용량이 작아 에어컨·인덕션·건조기를 동시에 쓰면 차단기가 내려가는 경우가 있습니다. 인테리어하면서 가전을 늘릴 계획이라면 분전반 용량과 회로 수를 먼저 점검해야 합니다.</p><p>용량 증설은 한국전력 승인과 관리사무소 협의가 필요한 경우가 있어 시간이 걸립니다. 공사 일정 초반에 확인하지 않으면 마감 후 문제가 드러납니다.</p><ul><li>분전반 용량(계약 전력)과 회로별 차단기 확인</li><li>에어컨·인덕션·건조기 등 고전력 가전 회로 분리</li><li>누전차단기 정상 작동 여부 점검</li><li>접지 상태 확인 (욕실·주방 특히 중요)</li></ul><h2 id="outlet">2. 콘센트·스위치는 생활 동선으로 정합니다</h2><p>콘센트 위치는 가구 배치가 확정된 뒤에 정해야 합니다. 침대 옆, 소파 옆, 주방 상판 위, 청소기 보관 위치 등을 실제로 걸어 보면서 표시하면 나중에 연장선을 쓰는 일이 줄어듭니다.</p><p>스위치는 3로 스위치(두 곳에서 같은 등을 켜고 끄는 방식)를 침실·거실에 적용하면 편리합니다. 다만 배선이 추가되므로 사전에 비용을 확인하세요.</p><ul><li>가구 배치도 기준으로 콘센트 위치 표시</li><li>주방 상판 위 2~3구, 후드 전원 별도</li><li>침실 3로 스위치, 현관·거실 이중 스위치</li><li>인터넷·TV 배선 위치와 단자함 정리</li></ul><h2 id="lighting">3. 매입등과 간접조명</h2><p>매입등은 천장에 구멍을 내고 설치하는 등기구로, 마감 후에는 위치 변경이 어렵습니다. 조명 색온도는 3000K(따뜻한 빛)·4000K(중간)·5700K(차가운 빛)로 나뉘며, 같은 집에서도 공간별로 다르게 쓰면 분위기가 달라집니다.</p><p>간접조명(코브 조명)은 천장 몰딩 안쪽에 LED 바를 넣는 방식입니다. 천장 목공이 함께 필요한 공정이라 목공 일정과 맞물려 진행해야 합니다.</p><h2 id="cost">비용 기준 (개략)</h2><div class="table-wrap"><table class="data"><thead><tr><th>항목</th><th>개략 금액</th><th>비고</th></tr></thead><tbody><tr><td data-label="항목">콘센트 1구 증설</td><td data-label="개략 금액" class="price">3만 ~ 6만원</td><td data-label="비고">배선 길이·마감 복구 포함 여부 확인</td></tr><tr><td data-label="항목">매입등 1개 설치</td><td data-label="개략 금액" class="price">5만 ~ 10만원</td><td data-label="비고">등기구 가격 별도</td></tr><tr><td data-label="항목">전체 배선 교체 (25평)</td><td data-label="개략 금액" class="price">100만 ~ 250만원</td><td data-label="비고">노후 배선·분전반 교체 포함 시 상단</td></tr><tr><td data-label="항목">간접조명 시공 (10m 기준)</td><td data-label="개략 금액" class="price">30만 ~ 80만원</td><td data-label="비고">천장 목공 별도</td></tr><tr><td data-label="항목">분전반 교체</td><td data-label="개략 금액" class="price">30만 ~ 80만원</td><td data-label="비고">용량 증설 시 한국전력 승인 필요</td></tr></tbody></table></div><p class="cost-note">위 금액은 2026년 기준으로 흔히 이야기되는 개략 범위이며, 시안 작성을 위해 정리한 예시값입니다. 실제 견적은 면적, 자재 등급, 철거 범위, 층수·엘리베이터 유무, 지역에 따라 크게 달라지므로 반드시 현장 확인 후 받은 견적을 기준으로 판단하세요.</p><div class="ad-slot" data-ad="guideBottom"><div class="ad-title">애드센스 광고 영역 · 가이드 본문 중간</div><div class="ad-meta">970×250 · 가이드 본문 하단 · 승인 후 실제 광고가 게재됩니다</div></div><h2 id="checklist">계약 전 체크리스트</h2><ul class="check-list"><li>분전반 용량과 회로 구성을 확인했는가</li><li>가전 목록을 기준으로 고전력 회로를 분리했는가</li><li>가구 배치도를 기준으로 콘센트 위치를 정했는가</li><li>조명 색온도와 개수를 공간별로 정했는가</li><li>공사 후 절연·누전 테스트를 받기로 했는가</li><li>전기 공사업 등록 업체인지 확인했는가</li></ul><h2 id="caution">주의할 점</h2><ul class="caution-list"><li>전기 공사는 자격이 필요한 작업입니다. 전기공사업 등록 여부를 확인하고, 무자격 시공은 화재·감전 위험이 있습니다.</li><li>노후 배선은 피복이 벗겨져 있는 경우가 많습니다. 마감 전에 교체 여부를 판단하세요.</li><li>욕실·주방은 물이 닿는 공간이라 접지와 방수형 콘센트가 필요합니다.</li></ul><h2 id="faq">자주 묻는 질문</h2><dl class="faq"><dt>Q. 콘센트만 몇 개 추가할 수 있나요?</dt><dd>가능합니다. 다만 벽체를 열어야 하는 경우 도배·페인트 복구가 함께 필요합니다.</dd><dt>Q. 조명은 어디서 사는 게 좋나요?</dt><dd>등기구는 온라인 구매가 저렴한 편이지만, 시공 업체가 가져오는 제품과 호환성을 확인해야 합니다. 색온도·밝기(루멘)를 숫자로 비교하세요.</dd><dt>Q. 전기 공사 후 확인서를 받아야 하나요?</dt><dd>정식 전기안전점검을 받으면 기록이 남습니다. 최소한 절연저항과 누전차단기 작동 테스트 결과를 받아 두세요.</dd></dl><div class="related-vendors"><h2>전기·조명(배선·매입등) 업체</h2><p class="sub">이 공정을 전문으로 하는 업체입니다. 모두 시안용 샘플이며, 입점 문의로 연결됩니다.</p><div class="vendor-grid"><article class="vendor-card"><div class="vendor-thumb">💡 이미지 영역 (샘플)</div><div class="vendor-top"><h3 class="vendor-name">샘플 전기설비 A</h3><span class="tag status-sample">[샘플]</span></div><div class="tag-row"><span class="tag region">인천·부천</span><span class="tag proc">전기·조명(배선·매입등)</span><span class="tag proc">설비·배관·누수</span></div><p class="vendor-tagline">배선 정리와 누수 탐지를 함께 보는 설비팀 (샘플)</p><div class="vendor-foot"><span class="phone">010-0000-0000</span><a class="mini-btn" href="../../join/">입점·정보 문의</a></div></article><article class="vendor-card"><div class="vendor-thumb">💡 이미지 영역 (샘플)</div><div class="vendor-top"><h3 class="vendor-name">샘플전기 1호</h3><span class="tag status-sample">[샘플]</span></div><div class="tag-row"><span class="tag region">서울 동작</span><span class="tag proc">전기·조명(배선·매입등)</span></div><p class="vendor-tagline">매입등·간접조명 배선 정리</p><div class="vendor-foot"><span class="phone">010-0000-0000</span><a class="mini-btn" href="../../join/">입점·정보 문의</a></div></article><article class="vendor-card"><div class="vendor-thumb">💡 이미지 영역 (샘플)</div><div class="vendor-top"><h3 class="vendor-name">샘플전기 2호</h3><span class="tag status-sample">[샘플]</span></div><div class="tag-row"><span class="tag region">인천 부평</span><span class="tag proc">전기·조명(배선·매입등)</span></div><p class="vendor-tagline">콘센트·스위치 증설, 분전반 점검</p><div class="vendor-foot"><span class="phone">010-0000-0000</span><a class="mini-btn" href="../../join/">입점·정보 문의</a></div></article></div><div style="margin-top:14px"><a class="ghost-btn" href="../../process/electric-light/">전기·조명(배선·매입등) 업체 전체 보기 ›</a></div></div><div class="ad-slot" data-ad="guideBottom"><div class="ad-title">애드센스 광고 영역 · 가이드 본문 하단</div><div class="ad-meta">970×250 · 가이드 본문 하단 · 승인 후 실제 광고가 게재됩니다</div></div></div></article><section class="section" style="margin-top:26px"><div class="section-head"><h2>다른 공정 가이드</h2><a class="more" href="../../guides/">전체 보기 ›</a></div><div class="guide-grid"><a class="guide-card" href="../../guide/demolition/"><span class="g-emoji">🧱</span><h3>철거 공정 완전 정리 — 범위 정하는 법과 비용 기준</h3><p>인테리어 첫 단추인 철거. 어디까지 걷어낼지 정하는 순간 전체 공정과 예산이 결정됩니다. 범위별 기준과 폐기물 처리, 현장에서 꼭 확인할 항목을 정리했습니다.</p><div class="g-meta">철거·기초 · 일반철거 · 읽는 시간 6분</div></a><a class="guide-card" href="../../guide/wallpaper/"><span class="g-emoji">🎨</span><h3>도배 비용과 자재 선택 — 실크와 합지, 무엇이 다를까</h3><p>같은 25평이라도 실크와 합지, 천장 포함 여부, 벽지 등급에 따라 견적이 두 배 차이 납니다. 도배 공정의 자재 구분과 현장 확인 포인트를 정리했습니다.</p><div class="g-meta">바닥·벽면·도장 · 도배(실크·합지) · 읽는 시간 5분</div></a><a class="guide-card" href="../../guide/flooring/"><span class="g-emoji">🪵</span><h3>마루 선택 가이드 — 강마루·원목·장판 차이와 비용</h3><p>바닥은 매일 밟는 곳이라 자재 선택이 오래 갑니다. 강마루, 원목마루, 장판의 특성과 시공 조건, 비용 범위를 비교했습니다.</p><div class="g-meta">바닥·벽면·도장 · 마루(강마루·원목·장판) · 읽는 시간 5분</div></a></div></section></div></main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <strong>셀프픽</strong>
+          <p>전국 인테리어 공정별 업체 안내 · 정보 포털</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-modal="terms">이용약관</button>
+        <button type="button" class="link-btn" data-modal="privacy">개인정보처리방침</button>
+        <a href="../../join/">입점 안내</a>
+        <a href="../../guides/">공정 가이드</a>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <p class="disclaimer-title">면책 및 운영 안내</p>
+      <ul>
+        <li>본 사이트는 인테리어 업체 정보를 <strong>안내</strong>하는 정보 제공 사이트이며, 공사 계약의 당사자가 아닙니다. 견적·계약·시공·하자 보수에 대한 책임은 이용자와 해당 업체에 있습니다.</li>
+        <li>게시된 업체 정보는 <strong>업체가 직접 확인·동의한 내용</strong>만 게시합니다. 동의 없이 상호·개인 연락처를 게시하지 않으며, 게시 중단 요청 시 즉시 반영합니다.</li>
+        <li>본 페이지의 업체 정보와 비용 예시는 <strong>시안용 샘플</strong>입니다. 실제 업체·실제 금액이 아니며, 전화번호는 모두 010-0000-0000 으로 표시됩니다.</li>
+        <li>사이트 운영 비용 충당을 위해 광고(Google AdSense 등)가 게재될 수 있으며, 광고 영역은 '광고'로 구분해 표시합니다.</li>
+      </ul>
+      <p class="disclaimer-meta">
+        <span>운영: 셀프픽 (시안)</span>
+        <span>문의: <a href="../../join/">입점·제휴 문의</a></span>
+        <span>최종 수정: <span id="updatedAt">2026-12-15</span></span>
+      </p>
+    </div>
+
+    <p class="copyright">© 2026 셀프픽. 본 사이트는 시안(데모) 버전이며 등록된 업체 정보는 전부 샘플입니다.</p>
+  </div>
+</footer>
+
+<!-- ─────────── 모달: 이용약관 / 개인정보처리방침 ─────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">약관</h2>
+      <button type="button" class="modal-close" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="../../data/site.js"></script>
+<script src="../../data/categories.js"></script>
+<script src="../../data/banners.js"></script>
+<script src="../../data/guides.js"></script>
+<script src="../../views.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

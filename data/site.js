@@ -9,6 +9,9 @@ window.SITE = {
   tagline: "전국 인테리어 공정별 업체 안내",
   description:
     "철거부터 입주청소까지, 공정별로 업체를 찾고 비교하는 전국 인테리어 정보 포털입니다.",
+  // 배포 주소 (끝에 / 포함). canonical·sitemap·구조화 데이터의 절대 주소에 쓰입니다.
+  // 자체 도메인으로 옮기면 이 값만 바꾸고 `node scripts/build.mjs` 를 다시 실행하세요.
+  siteUrl: "https://hanjinback96-oss.github.io/selfpick/",
   // 실제 운영 시 바꿀 값 (시안에서는 예시 주소)
   contactEmail: "help@example.com",
   contactHours: "평일 10:00 ~ 18:00 (점심 12:00 ~ 13:00)",

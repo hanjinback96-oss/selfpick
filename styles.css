@@ -523,6 +523,8 @@ main { display: block; padding: 26px 0 60px; }
   cursor: pointer;
 }
 .mini-btn:hover { background: #e7f0fa; }
+/* 버튼 모양 링크 (검색엔진이 따라갈 수 있도록 <a> 사용) */
+a.mini-btn, a.ghost-btn { display: inline-block; text-decoration: none; }
 
 .empty-state {
   background: #fff;

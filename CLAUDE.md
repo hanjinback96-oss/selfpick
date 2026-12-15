@@ -11,22 +11,42 @@
 - 수익은 **애드센스 광고**에서만 나온다. 업체에게 배너비·수수료를 받는 구조가 아니다.
   (수수료를 받는 구조로 바꾸면 사업자등록·세금계산서 의무가 생기므로, 그 변경은 사용자 결정 사항이다.)
 
-## 2. 구조 (빌드 도구 없음)
+## 2. 구조 (번들러 없음 · 정적 페이지 생성)
 
-- 정적 HTML/CSS/JS. `index.html`을 열면 바로 동작하고, GitHub Pages(`main` 브랜치 루트)에 그대로 배포된다.
-- 라우팅: `app.js`의 해시 라우터 (`#/`, `#/vendors`, `#/category/<id>`, `#/process/<id>`, `#/guides`, `#/guide/<slug>`, `#/join`).
-  서버 사이드 라우팅이나 404 설정이 필요 없다.
-- 데이터는 전부 `data/*.js`의 전역 변수. 새 의존성·번들러를 추가하지 말 것.
+- 정적 HTML/CSS/JS. GitHub Pages(`main` 브랜치 루트)에 커밋된 파일 그대로 배포된다.
+- **페이지마다 실제 주소가 있는 정적 HTML**이다 (검색엔진 색인용). `scripts/build.mjs`가 `data/*.js`와
+  `views.js`로 본문을 미리 그려 아래 파일을 만든다. 생성물도 커밋한다.
+
+  | 주소 | 생성 파일 |
+  | --- | --- |
+  | `/` | `index.html` |
+  | `/vendors/` | `vendors/index.html` |
+  | `/category/<id>/` | `category/<id>/index.html` (6개) |
+  | `/process/<id>/` | `process/<id>/index.html` (25개) |
+  | `/guides/` | `guides/index.html` |
+  | `/guide/<slug>/` | `guide/<slug>/index.html` |
+  | `/join/` | `join/index.html` |
+  | (없는 주소) | `404.html` |
+  | — | `sitemap.xml` |
+
+- 예전 해시 주소(`#/guide/<slug>` 등)로 들어오면 `app.js`가 새 주소로 `location.replace` 한다.
+- 데이터는 전부 `data/*.js`의 전역 변수. 새 의존성·번들러를 추가하지 말 것 (빌드 스크립트도 Node 기본 모듈만 사용).
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 셸(헤더·필터바·푸터·모달), SEO 메타, AdSense 스크립트 자리 |
+| `scripts/page-template.html` | 모든 페이지의 셸(헤더·필터바·푸터·면책 문구·모달), SEO 메타 자리, AdSense 스크립트 자리 |
+| `scripts/build.mjs` | 정적 페이지·404·sitemap 생성 + 데이터 점검. `--check`는 생성물이 최신인지 확인만 |
+| `views.js` | 화면 렌더러(순수 함수, `window.SP`). 페이지 제목·설명·구조화 데이터(`pageMeta`, `structuredData`)도 여기 |
+| `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달(`POLICY`), 문구 복사, 예전 주소 이동 |
 | `styles.css` | 전체 스타일. 색·간격은 `:root` 변수 |
-| `app.js` | 라우터 + 화면 렌더러 + 필터/검색/복사/모달 동작 |
-| `data/site.js` | `SITE` — 브랜드명, 문의처, 애드센스 ID, 광고 자리 기본값 |
+| `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스 ID, 광고 자리 기본값 |
 | `data/categories.js` | `REGIONS`(17개 시·도), `CATEGORIES`(6대 분류·25개 세부 공정), `PROCESS_INDEX` |
 | `data/banners.js` | `VENDORS`(샘플 업체), `JOIN_FIELDS`, `JOIN_PROPOSAL`, `BANNER_SPECS`, `SAMPLE_PHONE` |
 | `data/guides.js` | `GUIDES`(공정 가이드 8편), `COST_NOTE` |
+
+> ⚠️ `index.html`, `404.html`, `sitemap.xml`, `vendors/ category/ process/ guides/ guide/ join/` 폴더는 **자동 생성물**이다.
+> 직접 고치지 말고 템플릿·데이터·`views.js`를 고친 뒤 `node scripts/build.mjs`를 실행해 함께 커밋한다.
+> 링크는 항상 `views.js`의 `link("guide/x/")`로 만든다 (페이지 깊이에 맞는 상대 경로가 붙는다).
 
 ## 3. 데이터 규칙 (깨면 안 됨)
 
@@ -34,8 +54,8 @@
    실제 업체 상호·개인 전화번호·주소를 **동의 없이** 넣지 않는다 (개인정보보호법).
 2. 실제 업체 데이터를 넣을 때도 **사전 동의 확인 절차**를 거친 뒤에만 넣는다.
 3. 세부 공정 `id`는 영문 소문자·하이픈. URL과 `VENDORS[].processes`, `GUIDES[].processId`가 이 id로 연결된다.
-4. 가이드 `slug`는 URL이 되므로 한 번 정하면 바꾸지 않는다(바꾸면 리다이렉트 고려).
-5. **면책 문구**(`index.html` 푸터 + `#/join` 운영 원칙)와 **이용약관·개인정보처리방침 모달**(`app.js`의 `POLICY`)을
+4. 가이드 `slug`는 URL(`/guide/<slug>/`)이 되므로 한 번 정하면 바꾸지 않는다. 바꾸면 빌드가 옛 폴더를 지우므로 검색 유입이 끊긴다.
+5. **면책 문구**(`scripts/page-template.html` 푸터 + `/join/` 운영 원칙)와 **이용약관·개인정보처리방침 모달**(`app.js`의 `POLICY`)을
    삭제하거나 약화하지 않는다.
 6. 비용 수치는 예시값이다. 근거 없이 숫자를 새로 만들지 말고, 바꿀 때는 출처·기준 시점을 함께 남긴다.
 7. 광고 영역은 반드시 `광고` 표시가 있는 `adSlot()`을 통해 넣는다(광고와 콘텐츠 구분).
@@ -49,16 +69,19 @@
 ## 5. 앞으로 할 일 (우선순위 제안)
 
 1. 애드센스 승인용 콘텐츠 보강 — 가이드 8편 → 공정 25개 전부(각 800자 이상)로 확장
-2. 가이드에 목차(anchor), 관련 가이드, 지역별 페이지(`#/region/<code>`) 추가
-3. `sitemap.xml`을 가이드 추가 시 자동 생성하는 스크립트(`scripts/build-sitemap.mjs`) 등 선택적 도구 추가
+2. 가이드에 목차(anchor), 관련 가이드, 지역별 페이지(`/region/<code>/`) 추가 — 새 라우트는 `views.js`의 `pathOf`·`allRoutes`·`renderRoute`·`pageMeta`에 함께 추가
+3. ~~sitemap 자동 생성~~ → `scripts/build.mjs`로 완료
 4. 실제 애드센스 코드 삽입 후 광고 자리 → 실제 광고로 교체
 5. 업체 입점 신청 폼(외부 폼 서비스 또는 정적 폼) 연결
-6. 브랜드명을 다시 바꿀 때는 `data/site.js`의 `SITE.brand`·`brandEn`을 먼저 교체하고, 하드코딩된 "셀프픽" 문자열(`index.html` 헤더·푸터·메타, `app.js` 제목·약관, `data/banners.js` 제안 문구)을 함께 검색해 교체한다.
+6. 브랜드명을 다시 바꿀 때는 `data/site.js`의 `SITE.brand`·`brandEn`을 먼저 교체하고, 하드코딩된 "셀프픽" 문자열(`app.js` 약관, `data/banners.js` 제안 문구)을 함께 검색해 교체한 뒤 빌드한다. 템플릿·메타는 `SITE.brand`를 따른다.
 
 ## 6. 검증 방법
 
 ```bash
-python3 -m http.server 8000     # 로컬 확인
+node scripts/build.mjs            # 데이터·템플릿 수정 후 항상 실행 (데이터 규칙 위반 시 빌드 실패)
+node scripts/build.mjs --check    # 커밋 전: 생성물이 최신인지 확인
+python3 -m http.server 8000       # 로컬 확인 (file:// 로 열면 폴더 링크가 동작하지 않음)
 ```
-브라우저에서 `http://localhost:8000` → 홈, `#/process/bathroom`, `#/guide/bathroom-tile`, `#/join` 순으로 확인.
+브라우저에서 `http://localhost:8000` → 홈, `/process/bathroom/`, `/guide/bathroom-tile/`, `/join/` 순으로 확인.
+예전 주소 `/#/guide/bathroom-tile`이 `/guide/bathroom-tile/`로 이동하는지도 본다.
 콘솔 에러가 없어야 하고, 모바일 폭(390px)에서 필터·카드가 1열로 정상 표시되어야 한다.

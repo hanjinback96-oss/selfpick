@@ -1,8 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 배포 후 실제 도메인(예: https://hanjinback96-oss.github.io/selfpick/)에 맞춰 URL을 바꾸세요. -->
+<!-- 자동 생성 — node scripts/build.mjs (주소는 data/site.js 의 SITE.siteUrl 기준) -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hanjinback96-oss.github.io/selfpick/</loc><lastmod>2026-12-15</lastmod><priority>1.0</priority></url>
-  <url><loc>https://hanjinback96-oss.github.io/selfpick/#/guides</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
-  <url><loc>https://hanjinback96-oss.github.io/selfpick/#/join</loc><lastmod>2026-12-15</lastmod><priority>0.5</priority></url>
-  <url><loc>https://hanjinback96-oss.github.io/selfpick/#/vendors</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/vendors/</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guides/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/join/</loc><lastmod>2026-12-15</lastmod><priority>0.4</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/category/demolition/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/general-demolition/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/floor-demolition/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/partial-demolition/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/waterproofing/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/category/wood-metal/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/carpentry/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/window-frame/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/partition-door/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/door-frame/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/metal-glass/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/category/surface/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/wallpaper/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/flooring/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/tile/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/interior-film/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/paint/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/category/facility/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/electric-light/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/plumbing/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/hvac/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/ventilation/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/category/kitchen-bath/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/kitchen/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/bathroom/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/fixture/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/builtin/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/category/finish/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/cleaning/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/grout-coating/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/process/turnkey/</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/demolition/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/wallpaper/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/flooring/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/bathroom-tile/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/electric-light/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/window-frame/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/kitchen/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://hanjinback96-oss.github.io/selfpick/guide/cleaning/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
 </urlset>
