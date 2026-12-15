@@ -214,12 +214,14 @@
   }
 
   function guideCard(g) {
+    var cat = window.CATEGORIES.filter(function (c) { return c.id === g.categoryId; })[0];
     return (
       '<a class="guide-card" href="#/guide/' + esc(g.slug) + '">' +
         '<span class="g-emoji">' + esc(g.thumbnailEmoji || "📘") + "</span>" +
         "<h3>" + esc(g.title) + "</h3>" +
         "<p>" + esc(g.summary) + "</p>" +
-        '<div class="g-meta">' + esc(procName(g.processId)) + " · 읽는 시간 " + esc(g.readMinutes) + "분</div>" +
+        '<div class="g-meta">' + esc(cat ? cat.name : "") + " · " + esc(procName(g.processId)) +
+          " · 읽는 시간 " + esc(g.readMinutes) + "분</div>" +
       "</a>"
     );
   }
@@ -419,14 +421,15 @@
 
   /* ---------------- 화면: 가이드 목록 ---------------- */
   function renderGuides() {
-    var byCat = window.CATEGORIES.map(function (c) {
-      var gs = guidesForCategory(c.id);
-      if (!gs.length) return "";
-      return '<section class="section">' +
-        '<div class="section-head"><h2>' + c.icon + " " + esc(c.name) + "</h2>" +
-        '<a class="more" href="#/category/' + esc(c.id) + '">업체 보기 ›</a></div>' +
-        '<div class="guide-grid">' + gs.map(guideCard).join("") + "</div></section>";
+    var catTags = window.CATEGORIES.map(function (c) {
+      return '<a class="proc-tag" href="#/category/' + esc(c.id) + '">' + c.icon + " " + esc(c.name) + "</a>";
     }).join("");
+
+    var cards = window.GUIDES.slice().sort(function (a, b) {
+      var ai = window.CATEGORIES.findIndex(function (c) { return c.id === a.categoryId; });
+      var bi = window.CATEGORIES.findIndex(function (c) { return c.id === b.categoryId; });
+      return ai - bi;
+    }).map(guideCard).join("");
 
     return (
       '<div class="wrap">' +
@@ -434,7 +437,14 @@
         '<div class="page-head"><h1>공정 가이드</h1>' +
         "<p>공정별 범위·비용 기준·현장 확인 항목을 정리했습니다. 견적을 받기 전에 읽어 두면 비교가 쉬워집니다.</p></div>" +
         adSlot("top", "가이드 목록 상단") +
-        byCat +
+        '<section class="section">' +
+          '<div class="section-head"><h2>대분류로 업체 보기</h2><p>가이드를 읽은 뒤 해당 공정 업체를 확인하세요</p></div>' +
+          '<div class="proc-tags">' + catTags + "</div>" +
+        "</section>" +
+        '<section class="section">' +
+          '<div class="section-head"><h2>전체 가이드</h2><p>' + window.GUIDES.length + "편</p></div>" +
+          '<div class="guide-grid">' + cards + "</div>" +
+        "</section>" +
       "</div>"
     );
   }
