@@ -457,6 +457,12 @@
         adSlot(state, "top", "홈 상단") +
 
         '<section class="section">' +
+          '<div class="section-head"><h2>지역으로 찾기</h2><a class="more" href="' + link("regions/") + '">지역 전체 보기 ›</a></div>' +
+          regionCards("") +
+        "</section>" +
+
+
+        '<section class="section">' +
           '<div class="section-head"><h2>공정 대분류</h2><p>6개 분류 · 25개 세부 공정</p></div>' +
           '<div class="cat-grid">' + catCards + "</div>" +
         "</section>" +
@@ -464,11 +470,6 @@
         '<section class="section">' +
           '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
           '<div class="proc-groups">' + procGroups + "</div>" +
-        "</section>" +
-
-        '<section class="section">' +
-          '<div class="section-head"><h2>지역으로 찾기</h2><a class="more" href="' + link("regions/") + '">지역 전체 보기 ›</a></div>' +
-          regionCards("") +
         "</section>" +
 
         adSlot(state, "listTop", "목록 상단") +
@@ -1213,7 +1214,7 @@
   function navKey(route) {
     if (route.name === "guide" || route.name === "guides") return "guides";
     if (route.name === "join") return "join";
-    if (route.name === "regions" || route.name === "region") return "regions";
+    if (route.name === "regions" || route.name === "region") return "home";
     if (route.name === "schedule") return "schedule";
     if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
     return "home";
