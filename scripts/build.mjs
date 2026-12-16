@@ -126,6 +126,7 @@ function buildPage(route, opts = {}) {
     ROOT: root,
     HOME: SP.link(""),
     NAV_HOME: nav === "home" ? active : "",
+    NAV_REGIONS: nav === "regions" ? active : "",
     NAV_GUIDES: nav === "guides" ? active : "",
     NAV_JOIN: nav === "join" ? active : "",
     FILTER_HIDDEN: hasFilter ? "" : " hidden",
