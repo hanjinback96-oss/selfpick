@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- 자동 생성 파일 — 직접 고치지 말고 scripts/page-template.html · data/*.js · views.js 를 고친 뒤 `node scripts/build.mjs` 실행 -->
+<title>설비·배관·누수 — 배관 교체 시기와 누수 탐지, 책임 범위 | 셀프픽</title>
+<meta name="description" content="배관은 벽과 바닥 속에 숨어 있어 문제가 생긴 뒤에야 알게 됩니다. 배관 교체를 검토할 신호, 누수 탐지 방법, 아래층 누수 시 책임 범위와 공사 전후 확인할 점을 정리했습니다." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://hanjinback96-oss.github.io/selfpick/guide/plumbing/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="셀프픽" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="설비·배관·누수 — 배관 교체 시기와 누수 탐지, 책임 범위 | 셀프픽" />
+<meta property="og:description" content="배관은 벽과 바닥 속에 숨어 있어 문제가 생긴 뒤에야 알게 됩니다. 배관 교체를 검토할 신호, 누수 탐지 방법, 아래층 누수 시 책임 범위와 공사 전후 확인할 점을 정리했습니다." />
+<meta property="og:url" content="https://hanjinback96-oss.github.io/selfpick/guide/plumbing/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a56db'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="../../styles.css" />
+
+<!-- 애드센스: data/site.js 의 SITE.adsense.enabled 를 true 로 바꾸고 빌드하면 아래에 스크립트가 들어갑니다. -->
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "홈",
+      "item": "https://hanjinback96-oss.github.io/selfpick/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "공정 가이드",
+      "item": "https://hanjinback96-oss.github.io/selfpick/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "설비·배관·누수",
+      "item": "https://hanjinback96-oss.github.io/selfpick/guide/plumbing/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "설비·배관·누수 — 배관 교체 시기와 누수 탐지, 책임 범위",
+  "description": "배관은 벽과 바닥 속에 숨어 있어 문제가 생긴 뒤에야 알게 됩니다. 배관 교체를 검토할 신호, 누수 탐지 방법, 아래층 누수 시 책임 범위와 공사 전후 확인할 점을 정리했습니다.",
+  "inLanguage": "ko",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "mainEntityOfPage": "https://hanjinback96-oss.github.io/selfpick/guide/plumbing/",
+  "author": {
+    "@type": "Organization",
+    "name": "셀프픽",
+    "url": "https://hanjinback96-oss.github.io/selfpick/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "셀프픽",
+    "url": "https://hanjinback96-oss.github.io/selfpick/"
+  },
+  "articleSection": "설비·배관·누수"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "배관은 몇 년마다 교체해야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "재질과 사용 환경에 따라 달라 일률적인 기준은 없습니다. 녹물·누수·수압 저하 같은 증상과, 철거 시 확인한 실제 상태를 기준으로 판단하는 것이 현실적입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "누수 탐지는 꼭 전문 업체가 해야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "계량기 확인처럼 간단한 점검은 직접 할 수 있지만, 정확한 위치를 찾으려면 장비가 필요합니다. 범위가 넓을수록 전문 탐지가 시간과 비용을 줄여 줍니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "인테리어 공사 중 배관을 다 바꿔야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "꼭 그렇지는 않습니다. 철거로 드러나는 구간을 보고 상태가 나쁜 부분 위주로 교체하는 경우가 많습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "난방이 한 방만 약한데 배관 문제인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "분배기 밸브 조절, 배관 내부 공기, 이물질 등 원인이 다양합니다. 분배기 점검과 배관 청소로 해결되는 경우도 있으니 먼저 점검을 받아 보세요."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body data-route="guide" data-id="plumbing" data-root="../../">
+
+<a class="skip-link" href="#app">본문으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../" aria-label="셀프픽 홈">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-text">
+        <strong id="brandName">셀프픽</strong>
+        <span id="brandTagline">전국 인테리어 공정별 업체 안내</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="../../" data-nav="home">업체 찾기</a>
+      <a href="../../guides/" data-nav="guides" class="is-active" aria-current="page">공정 가이드</a>
+      <a href="../../join/" data-nav="join">입점 안내</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 지역 필터 (목록 화면에서만 표시) -->
+<div class="filter-bar" id="filterBar" hidden>
+  <div class="wrap">
+    <div class="filter-line">
+      <span class="filter-label">지역</span>
+      <div class="chip-row" id="regionChips" role="group" aria-label="지역 선택"></div>
+    </div>
+    <div class="filter-line">
+      <span class="filter-label">검색</span>
+      <div class="search-line">
+        <input type="search" id="searchInput" placeholder="업체명·공정·지역으로 검색 (예: 욕실, 부산, 도배)" autocomplete="off" aria-label="업체 검색" />
+        <button type="button" class="ghost-btn" id="resetBtn">초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="app" tabindex="-1"><div class="wrap"><nav class="crumbs" aria-label="위치"><a href="../../">홈</a><span>›</span><a href="../../guides/">공정 가이드</a><span>›</span>설비·배관·누수</nav><article class="article"><header class="article-head"><span class="eyebrow">설비·전기·조명</span><h1>설비·배관·누수 — 배관 교체 시기와 누수 탐지, 책임 범위</h1><div class="article-meta"><span>공정: 설비·배관·누수</span><span>읽는 시간 3분</span><span>최종 수정 <time datetime="2026-12-15">2026-12-15</time></span></div></header><div class="article-body"><p>인테리어를 하면서 가장 아쉬움이 남는 결정 중 하나가 &#39;배관은 그냥 두자&#39;입니다. 새로 마감한 욕실 타일과 주방 벽을 몇 년 만에 다시 뜯는 일은 대부분 배관 문제에서 시작됩니다. 반대로 멀쩡한 배관을 불필요하게 교체하면 예산을 낭비하게 됩니다.</p><p>이 글에서는 급수·배수·난방 배관의 차이, 교체를 검토해야 하는 신호, 누수가 의심될 때 탐지하는 방법, 그리고 공동주택에서 누수가 났을 때의 책임 범위를 정리합니다.</p><nav class="toc" aria-label="목차"><strong>목차</strong><ol><li><a href="#types">집 안 배관은 세 종류로 나뉩니다</a></li><li><a href="#signs">배관 교체를 검토해야 하는 신호</a></li><li><a href="#detect">누수 탐지는 원인을 좁혀 가는 과정입니다</a></li><li><a href="#liability">아래층 누수는 원인에 따라 책임이 갈립니다</a></li><li><a href="#cost">견적 구성과 비용 요인</a></li><li><a href="#checklist">계약 전 체크리스트</a></li><li><a href="#caution">주의할 점</a></li><li><a href="#faq">자주 묻는 질문</a></li></ol></nav><h2 id="types">1. 집 안 배관은 세 종류로 나뉩니다</h2><p>급수 배관은 수돗물(냉수·온수)을 각 수전으로 보내는 관이고, 배수 배관은 사용한 물을 내보내는 관입니다. 바닥 난방이 있는 집에는 바닥 속을 지나는 난방 배관과 이를 각 방으로 나누는 분배기가 따로 있습니다. 문제가 생기는 위치와 증상, 보수 방법이 각각 다릅니다.</p><p>공동주택에서는 세대 안의 배관(전유부분)과 여러 세대가 함께 쓰는 수직 배관(공용부분)을 구분해야 합니다. 공용 배관 문제는 관리사무소나 관리 주체와 협의해야 하므로, 공사 전에 어디까지가 세대 배관인지 확인하세요.</p><ul><li>급수(냉·온수): 수압 저하, 녹물, 수전 연결부 누수</li><li>배수: 물 내려감 불량, 역류, 냄새</li><li>난방: 방마다 온도 차, 분배기 누수, 바닥 습기</li><li>공용 배관: 관리사무소와 협의 대상</li></ul><h2 id="signs">2. 배관 교체를 검토해야 하는 신호</h2><p>오래된 집에서 녹물이 나오거나, 수압이 눈에 띄게 약해졌거나, 수전을 교체해도 연결부에서 계속 물이 샌다면 배관 자체의 노후를 의심할 수 있습니다. 배수가 자주 막히거나 하수 냄새가 올라온다면 배수관 구배(기울기)나 트랩에 문제가 있을 수 있습니다.</p><p>욕실·주방을 철거하는 공사라면 배관이 드러나는 지금이 상태를 확인하고 교체를 결정하기 가장 좋은 시점입니다. 마감 후에 교체하려면 새 타일을 다시 깨야 하므로, 철거 직후 설비 업체와 함께 배관 상태를 확인하세요.</p><ul><li>녹물, 수압 저하, 연결부 반복 누수</li><li>배수 지연, 역류, 하수 냄새</li><li>난방이 일부 방만 약함</li><li>철거 후 드러난 배관의 부식·변형</li></ul><h2 id="detect">3. 누수 탐지는 원인을 좁혀 가는 과정입니다</h2><p>누수가 의심되면 먼저 집 안 모든 수전을 잠근 상태에서 수도 계량기가 돌아가는지 확인해 보세요. 계량기가 움직인다면 급수 배관 어딘가에서 물이 새고 있을 가능성이 큽니다. 아래층 천장에 물자국이 있다면 위층 욕실 방수, 배수관, 급수관, 난방관 중 어디가 원인인지 좁혀 가야 합니다.</p><p>전문 업체는 소리를 듣는 장비, 배관에 가스를 넣어 새는 곳을 찾는 방법, 열화상 카메라 등을 상황에 맞게 사용합니다. 탐지 결과와 보수 범위를 사진과 함께 받아 두면, 이후 보험 처리나 이웃과의 협의에 도움이 됩니다.</p><h2 id="liability">4. 아래층 누수는 원인에 따라 책임이 갈립니다</h2><p>공동주택에서 아래층으로 물이 샐 때는 원인이 어느 세대의 전유부분에 있는지, 공용부분에 있는지에 따라 책임과 보수 주체가 달라집니다. 원인을 정확히 확인하기 전에 책임을 단정하면 분쟁이 커지기 쉬우므로, 탐지 결과를 근거로 협의하는 것이 좋습니다.</p><p>가입한 보험 중 일상생활 중 타인에게 끼친 손해를 보상하는 특약이 있는 경우 누수 피해 배상에 활용할 수 있는 경우가 있습니다. 보상 범위와 조건은 약관마다 다르므로 보험사에 먼저 확인하세요. 인테리어 공사 중 생긴 누수라면 시공 업체의 하자 책임 범위를 계약서에서 확인해야 합니다.</p><h2 id="cost">견적 구성과 비용 요인</h2><div class="table-wrap"><table class="data"><thead><tr><th>견적 항목</th><th>견적 단위</th><th>금액을 바꾸는 요인</th></tr></thead><tbody><tr><td data-label="견적 항목">누수 탐지</td><td data-label="견적 단위" class="price">1회(현장) 단위</td><td data-label="변동 요인">탐지 방법, 의심 범위, 재방문 여부</td></tr><tr><td data-label="견적 항목">급수·급탕 배관 교체</td><td data-label="견적 단위" class="price">공간 단위 또는 길이(m)</td><td data-label="변동 요인">교체 범위, 배관 재질, 벽·바닥 해체 범위</td></tr><tr><td data-label="견적 항목">배수 배관 교체</td><td data-label="견적 단위" class="price">공간 또는 개소 단위</td><td data-label="변동 요인">구배 조정 필요 여부, 연결 위치 변경</td></tr><tr><td data-label="견적 항목">난방 배관·분배기</td><td data-label="견적 단위" class="price">개수 또는 1식</td><td data-label="변동 요인">분배기 교체, 배관 청소, 부분 보수 범위</td></tr><tr><td data-label="견적 항목">해체·복구</td><td data-label="견적 단위" class="price">부위 단위</td><td data-label="변동 요인">타일·바닥재 해체 및 원상 복구 범위</td></tr></tbody></table></div><p class="cost-note">이 공정은 현장 조건·자재 등급·지역에 따라 금액 편차가 커서, 근거가 확인된 금액 범위 대신 견적서에서 확인할 항목과 금액을 바꾸는 요인을 정리했습니다. 두세 곳 이상에서 같은 항목 기준으로 견적을 받아 비교하세요.</p><h2 id="checklist">계약 전 체크리스트</h2><ul class="check-list"><li>세대 배관과 공용 배관의 경계를 확인했는가</li><li>철거 후 배관 상태를 함께 확인하기로 했는가</li><li>배관 교체 범위와 재질이 견적에 적혀 있는가</li><li>배수 위치를 옮길 경우 구배가 확보되는가</li><li>누수 탐지 결과를 사진·보고서로 받기로 했는가</li><li>해체 후 원상 복구 범위가 포함되어 있는가</li><li>관련 보험의 보상 범위를 확인했는가</li><li>배관 공사 후 누수 점검(수압 확인)을 하는가</li></ul><h2 id="caution">주의할 점</h2><ul class="caution-list"><li>배관 문제를 덮고 마감하면 몇 년 안에 새 마감을 다시 뜯을 수 있습니다.</li><li>배수 위치를 크게 옮기면 기울기가 부족해 물이 잘 빠지지 않을 수 있습니다.</li><li>아래층 누수는 원인 확인 전 책임을 단정하지 말고 탐지 결과를 근거로 협의하세요.</li><li>공용 배관에 임의로 손대지 말고 관리사무소와 먼저 협의하세요.</li></ul><h2 id="faq">자주 묻는 질문</h2><dl class="faq"><dt>Q. 배관은 몇 년마다 교체해야 하나요?</dt><dd>재질과 사용 환경에 따라 달라 일률적인 기준은 없습니다. 녹물·누수·수압 저하 같은 증상과, 철거 시 확인한 실제 상태를 기준으로 판단하는 것이 현실적입니다.</dd><dt>Q. 누수 탐지는 꼭 전문 업체가 해야 하나요?</dt><dd>계량기 확인처럼 간단한 점검은 직접 할 수 있지만, 정확한 위치를 찾으려면 장비가 필요합니다. 범위가 넓을수록 전문 탐지가 시간과 비용을 줄여 줍니다.</dd><dt>Q. 인테리어 공사 중 배관을 다 바꿔야 하나요?</dt><dd>꼭 그렇지는 않습니다. 철거로 드러나는 구간을 보고 상태가 나쁜 부분 위주로 교체하는 경우가 많습니다.</dd><dt>Q. 난방이 한 방만 약한데 배관 문제인가요?</dt><dd>분배기 밸브 조절, 배관 내부 공기, 이물질 등 원인이 다양합니다. 분배기 점검과 배관 청소로 해결되는 경우도 있으니 먼저 점검을 받아 보세요.</dd></dl><div class="related-vendors"><h2>설비·배관·누수 업체</h2><p class="sub">이 공정을 전문으로 하는 업체입니다. 모두 시안용 샘플이며, 입점 문의로 연결됩니다.</p><div class="vendor-grid"><article class="vendor-card"><div class="vendor-thumb">💡 이미지 영역 (샘플)</div><div class="vendor-top"><h3 class="vendor-name">샘플 전기설비 A</h3><span class="tag status-sample">[샘플]</span></div><div class="tag-row"><span class="tag region">인천·부천</span><span class="tag proc">전기·조명(배선·매입등)</span><span class="tag proc">설비·배관·누수</span></div><p class="vendor-tagline">배선 정리와 누수 탐지를 함께 보는 설비팀 (샘플)</p><div class="vendor-foot"><span class="phone">010-0000-0000</span><a class="mini-btn" href="../../join/#apply">입점·정보 문의</a></div></article><article class="vendor-card"><div class="vendor-thumb">💡 이미지 영역 (샘플)</div><div class="vendor-top"><h3 class="vendor-name">샘플설비 1호</h3><span class="tag status-sample">[샘플]</span></div><div class="tag-row"><span class="tag region">부산 동래</span><span class="tag proc">설비·배관·누수</span></div><p class="vendor-tagline">급수·배수관 교체와 누수 탐지</p><div class="vendor-foot"><span class="phone">010-0000-0000</span><a class="mini-btn" href="../../join/#apply">입점·정보 문의</a></div></article><article class="vendor-card"><div class="vendor-thumb">💡 이미지 영역 (샘플)</div><div class="vendor-top"><h3 class="vendor-name">샘플설비 2호</h3><span class="tag status-sample">[샘플]</span></div><div class="tag-row"><span class="tag region">경기 부천</span><span class="tag proc">설비·배관·누수</span><span class="tag proc">수전·위생기구 교체</span></div><p class="vendor-tagline">욕실 배관·수전 교체</p><div class="vendor-foot"><span class="phone">010-0000-0000</span><a class="mini-btn" href="../../join/#apply">입점·정보 문의</a></div></article></div><div style="margin-top:14px"><a class="ghost-btn" href="../../process/plumbing/">설비·배관·누수 업체 전체 보기 ›</a></div></div></div></article><section class="section" style="margin-top:26px"><div class="section-head"><h2>다른 공정 가이드</h2><a class="more" href="../../guides/">전체 보기 ›</a></div><div class="guide-grid"><a class="guide-card" href="../../guide/electric-light/"><span class="g-emoji">💡</span><h3>전기·조명 공정 — 배선 용량과 조명 계획 세우기</h3><p>콘센트 위치와 조명 계획은 도배·마감 전에 끝내야 합니다. 전기 용량 확인, 매입등과 간접조명 시공, 비용 기준을 정리했습니다.</p><div class="g-meta">설비·전기·조명 · 전기·조명(배선·매입등) · 읽는 시간 3분</div></a><a class="guide-card" href="../../guide/hvac/"><span class="g-emoji">❄️</span><h3>시스템에어컨 설치 — 배관 매립 시점과 실내기 위치 정하는 법</h3><p>시스템에어컨은 천장 속 배관과 배수, 실외기 위치까지 함께 설계해야 하는 공정입니다. 인테리어 공정 중 설치 시점, 실내기 위치, 배수·전기 용량, 유지 관리까지 확인할 점을 정리했습니다.</p><div class="g-meta">설비·전기·조명 · 시스템에어컨·냉난방 · 읽는 시간 3분</div></a><a class="guide-card" href="../../guide/ventilation/"><span class="g-emoji">🌬️</span><h3>환기·주방후드 — 냄새 역류를 막는 덕트와 후드 선택 기준</h3><p>주방 냄새가 거실로 퍼지거나 욕실에 남의 집 담배 냄새가 들어온다면 환기 계통을 점검할 때입니다. 주방후드 선택과 덕트 연결, 역류 방지, 욕실 환풍기와 세대 환기 설비까지 정리했습니다.</p><div class="g-meta">설비·전기·조명 · 환기·주방후드 · 읽는 시간 3분</div></a></div></section></div></main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <div>
+          <strong>셀프픽</strong>
+          <p>전국 인테리어 공정별 업체 안내 · 정보 포털</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="../../about/">사이트 소개</a>
+        <a href="../../terms/" data-modal="terms">이용약관</a>
+        <a href="../../privacy/" data-modal="privacy"><strong>개인정보처리방침</strong></a>
+        <a href="../../contact/">문의</a>
+        <a href="../../join/">입점 안내</a>
+        <a href="../../guides/">공정 가이드</a>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <p class="disclaimer-title">면책 및 운영 안내</p>
+      <ul>
+        <li>본 사이트는 인테리어 업체 정보를 <strong>안내</strong>하는 정보 제공 사이트이며, 공사 계약의 당사자가 아닙니다. 견적·계약·시공·하자 보수에 대한 책임은 이용자와 해당 업체에 있습니다.</li>
+        <li>게시된 업체 정보는 <strong>업체가 직접 확인·동의한 내용</strong>만 게시합니다. 동의 없이 상호·개인 연락처를 게시하지 않으며, 게시 중단 요청 시 즉시 반영합니다.</li>
+        <li>본 페이지의 업체 정보와 비용 예시는 <strong>시안용 샘플</strong>입니다. 실제 업체·실제 금액이 아니며, 전화번호는 모두 010-0000-0000 으로 표시됩니다.</li>
+        <li>사이트 운영 비용 충당을 위해 광고(Google AdSense 등)가 게재될 수 있으며, 광고 영역은 '광고'로 구분해 표시합니다.</li>
+      </ul>
+      <p class="disclaimer-meta">
+        <span>운영: 셀프픽 (시안)</span>
+        <span>문의: <a href="../../contact/">help@example.com</a></span>
+        <span>최종 수정: <span id="updatedAt">2026-12-15</span></span>
+      </p>
+    </div>
+
+    <p class="copyright">© 2026 셀프픽. 본 사이트는 시안(데모) 버전이며 등록된 업체 정보는 전부 샘플입니다.</p>
+  </div>
+</footer>
+
+<!-- ─────────── 모달: 이용약관 / 개인정보처리방침 ─────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">약관</h2>
+      <button type="button" class="modal-close" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="../../data/site.js"></script>
+<script src="../../data/categories.js"></script>
+<script src="../../data/banners.js"></script>
+<script src="../../data/guides.js"></script>
+<script src="../../views.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

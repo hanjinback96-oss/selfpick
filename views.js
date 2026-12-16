@@ -1,0 +1,1331 @@
+/* =========================================================
+   셀프픽 — 화면 렌더러 (브라우저 · 빌드 스크립트 공용)
+   ---------------------------------------------------------
+   · DOM에 손대지 않는 순수 함수만 둡니다. 문자열(HTML)을 돌려줍니다.
+   · 브라우저: app.js 가 window.SP 를 호출해 화면을 다시 그립니다.
+   · 빌드:    scripts/build.mjs 가 같은 함수로 정적 HTML을 미리 만듭니다.
+   · 주소 체계(정적 페이지)
+       /                    홈
+       /vendors/            업체 전체
+       /category/<id>/      대분류
+       /process/<id>/       세부 공정
+       /guides/             가이드 목록
+       /guide/<slug>/       가이드 본문
+       /join/               입점 안내
+   · 링크는 전부 link() 로 만듭니다. 페이지 깊이에 맞는 상대 경로(ROOT)를
+     앞에 붙이므로 GitHub Pages 하위 경로(/selfpick/)에서도 그대로 동작합니다.
+   ========================================================= */
+(function (window) {
+  "use strict";
+
+  var ROOT = "";          // 현재 페이지에서 사이트 루트까지의 상대 경로 (예: "../../")
+
+  /* ---------------- 유틸 ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function link(path) {
+    return (ROOT + (path || "")) || "./";
+  }
+
+  /* 라우트 → 사이트 루트 기준 경로 ("" 는 홈) */
+  function pathOf(route) {
+    switch (route.name) {
+      case "vendors": return "vendors/";
+      case "category": return "category/" + route.id + "/";
+      case "process": return "process/" + route.id + "/";
+      case "guides": return "guides/";
+      case "guide": return "guide/" + route.id + "/";
+      case "join": return "join/";
+      case "regions": return "regions/";
+      case "region": return "region/" + route.id + "/";
+      case "about": return "about/";
+      case "contact": return "contact/";
+      case "privacy": return "privacy/";
+      case "terms": return "terms/";
+      default: return "";
+    }
+  }
+
+  function brand() { return (window.SITE && window.SITE.brand) || "셀프픽"; }
+
+  function regionName(code) {
+    var r = window.REGION_INDEX[code];
+    return r ? r.name : "";
+  }
+
+  function procName(id) {
+    var p = window.PROCESS_INDEX[id];
+    return p ? p.name : "";
+  }
+
+  function findCategory(id) {
+    return window.CATEGORIES.filter(function (c) { return c.id === id; })[0] || null;
+  }
+
+  function findGuide(slug) {
+    return window.GUIDES.filter(function (g) { return g.slug === slug; })[0] || null;
+  }
+
+  function catOf(processId) {
+    var p = window.PROCESS_INDEX[processId];
+    return p ? findCategory(p.categoryId) : null;
+  }
+
+  function guideForProcess(processId) {
+    return window.GUIDES.filter(function (g) { return g.processId === processId; })[0] || null;
+  }
+
+  function guidesForCategory(catId) {
+    return window.GUIDES.filter(function (g) { return g.categoryId === catId; });
+  }
+
+  function categoryVendorCount(catId) {
+    return window.VENDORS.filter(function (v) {
+      return v.processes.some(function (p) {
+        var info = window.PROCESS_INDEX[p];
+        return info && info.categoryId === catId;
+      });
+    }).length;
+  }
+
+  /* ---------------- 업체 필터 ---------------- */
+  function currentScope(route) {
+    if (route.name === "category") return { catId: route.id };
+    if (route.name === "process") return { procId: route.id };
+    return {};
+  }
+
+  function inScope(v, scope) {
+    if (scope.procId) return v.processes.indexOf(scope.procId) !== -1;
+    if (scope.catId) {
+      return v.processes.some(function (p) {
+        var info = window.PROCESS_INDEX[p];
+        return info && info.categoryId === scope.catId;
+      });
+    }
+    return true;
+  }
+
+  function inQuery(v, q) {
+    if (!q) return true;
+    var needle = q.toLowerCase().replace(/\s+/g, "");
+    var hay = [
+      v.name, v.area, v.tagline, regionName(v.region),
+      v.processes.map(procName).join(" ")
+    ].join(" ").toLowerCase().replace(/\s+/g, "");
+    return hay.indexOf(needle) !== -1;
+  }
+
+  function filteredVendors(route, state) {
+    var scope = currentScope(route);
+    return window.VENDORS.filter(function (v) {
+      if (state.region !== "all" && v.region !== state.region) return false;
+      if (!inScope(v, scope)) return false;
+      if (!inQuery(v, state.q)) return false;
+      return true;
+    });
+  }
+
+  function regionChipsHTML(route, state) {
+    var scope = currentScope(route);
+    return window.REGIONS.map(function (r) {
+      var count = window.VENDORS.filter(function (v) {
+        if (r.code !== "all" && v.region !== r.code) return false;
+        return inScope(v, scope) && inQuery(v, state.q);
+      }).length;
+      return '<button type="button" class="chip' + (state.region === r.code ? " is-active" : "") +
+        '" data-region="' + esc(r.code) + '">' + esc(r.name) +
+        '<span class="chip-count">' + count + "</span></button>";
+    }).join("");
+  }
+
+  /* ---------------- 공통 컴포넌트 ---------------- */
+  var AD_META = {
+    top: "728×90 (PC) · 320×100 (모바일)",
+    listTop: "728×90 · 목록 상단",
+    listMiddle: "336×280 · 목록 중간",
+    guideBottom: "970×250 · 가이드 본문 하단",
+    sidebar: "300×250 · 사이드"
+  };
+
+  /* 광고는 반드시 이 함수로 넣습니다 ('광고' 표시로 콘텐츠와 구분) */
+  function adSlot(state, kind, note) {
+    var ads = (window.SITE && window.SITE.adsense) || {};
+    if (ads.enabled && ads.client && ads.slots && ads.slots[kind]) {
+      // 실제 광고: '광고' 표시는 .ad-slot::before 가 붙입니다.
+      return (
+        '<div class="ad-slot is-live" data-ad-live="' + esc(kind) + '">' +
+        '<ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(ads.client) +
+        '" data-ad-slot="' + esc(ads.slots[kind]) + '" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
+        "</div>"
+      );
+    }
+    if (!(window.SITE && window.SITE.showAdPlaceholders)) return "";
+    return (
+      '<div class="ad-slot" data-ad="' + kind + '"' + (state.ad ? "" : " hidden") + ">" +
+      '<div class="ad-title">애드센스 광고 영역 · ' + esc(note || kind) + "</div>" +
+      '<div class="ad-meta">' + esc(AD_META[kind] || "") + " · 승인 후 실제 광고가 게재됩니다</div>" +
+      "</div>"
+    );
+  }
+
+  function vendorCard(v) {
+    var cat = catOf(v.processes[0]);
+    var statusTag = v.status === "pending"
+      ? '<span class="tag status-pending">입점 대기</span>'
+      : '<span class="tag status-sample">[샘플]</span>';
+    var procTags = v.processes.slice(0, 2).map(function (p) {
+      return '<span class="tag proc">' + esc(procName(p)) + "</span>";
+    }).join("");
+    if (v.processes.length > 2) {
+      procTags += '<span class="tag proc">+' + (v.processes.length - 2) + "</span>";
+    }
+
+    return (
+      '<article class="vendor-card">' +
+        '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 영역 (샘플)</div>" +
+        '<div class="vendor-top">' +
+          "<h3 class=\"vendor-name\">" + esc(v.name) + "</h3>" + statusTag +
+        "</div>" +
+        '<div class="tag-row">' +
+          '<span class="tag region">' + esc(v.area || regionName(v.region)) + "</span>" + procTags +
+        "</div>" +
+        '<p class="vendor-tagline">' + esc(v.tagline) + "</p>" +
+        '<div class="vendor-foot">' +
+          '<span class="phone">' + esc(window.SAMPLE_PHONE) + "</span>" +
+          '<a class="mini-btn" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function premiumCard(v) {
+    return (
+      '<div class="premium-card">' +
+        '<span class="premium-badge">프리미엄</span>' +
+        '<div class="premium-body">' +
+          "<strong>" + esc(v.name) + " <small style=\"font-weight:600;opacity:.7\">[샘플]</small></strong>" +
+          "<span>" + esc(v.tagline) + "</span>" +
+          '<div class="premium-tags">' + v.processes.map(function (p) {
+            return "<i>" + esc(procName(p)) + "</i>";
+          }).join("") + "<i>" + esc(v.area) + "</i></div>" +
+        "</div>" +
+        '<a class="premium-cta" href="' + link("join/") + '#apply">배너 자리 입점 문의</a>' +
+      "</div>"
+    );
+  }
+
+  function vendorListHTML(list, opts) {
+    opts = opts || {};
+    if (!list.length) {
+      return (
+        '<div class="empty-state">' +
+          '<strong>조건에 맞는 업체가 아직 없습니다</strong>' +
+          "<p>이 지역·공정은 아직 입점 업체가 없습니다. 입점 문의를 남겨 주시면 순차적으로 안내드립니다.</p>" +
+          '<a class="mini-btn" href="' + link("join/") + '#apply">입점 신청하기</a>' +
+        "</div>"
+      );
+    }
+
+    var premium = list.filter(function (v) { return v.premium; });
+    var normal = list.filter(function (v) { return !v.premium; });
+    var limit = opts.limit || normal.length;
+    var shown = normal.slice(0, limit);
+
+    var html = "";
+    if (premium.length && opts.showPremium !== false) {
+      html += '<div class="premium-list">' + premium.slice(0, 2).map(premiumCard).join("") + "</div>";
+    }
+    html += '<div class="vendor-grid">' + shown.map(vendorCard).join("") + "</div>";
+    if (normal.length > shown.length) {
+      html += '<div style="margin-top:16px;text-align:center">' +
+        '<a class="ghost-btn" href="' + link("vendors/") + '">업체 ' +
+        (normal.length - shown.length) + "개 더 보기</a></div>";
+    }
+    return html;
+  }
+
+  /* 읽는 시간: 값이 없으면 본문 글자 수로 계산 (분당 약 500자) */
+  function readMinutes(g) {
+    if (g.readMinutes) return g.readMinutes;
+    var text = [].concat(g.intro || [], (g.sections || []).map(function (s) {
+      return (s.paragraphs || []).join("") + (s.list || []).join("");
+    }), g.checklist || [], g.cautions || [], (g.faq || []).map(function (f) { return f.q + f.a; })).join("");
+    return Math.max(3, Math.round(text.replace(/\s+/g, "").length / 500));
+  }
+
+  function guideCard(g) {
+    var cat = findCategory(g.categoryId);
+    return (
+      '<a class="guide-card" href="' + link("guide/" + g.slug + "/") + '">' +
+        '<span class="g-emoji">' + esc(g.thumbnailEmoji || "📘") + "</span>" +
+        "<h3>" + esc(g.title) + "</h3>" +
+        "<p>" + esc(g.summary) + "</p>" +
+        '<div class="g-meta">' + esc(cat ? cat.name : "") + " · " + esc(procName(g.processId)) +
+          " · 읽는 시간 " + esc(readMinutes(g)) + "분</div>" +
+      "</a>"
+    );
+  }
+
+  function crumbs(items) {
+    return '<nav class="crumbs" aria-label="위치">' +
+      items.map(function (it, i) {
+        var sep = i ? "<span>›</span>" : "";
+        return sep + (it.path != null ? '<a href="' + esc(link(it.path)) + '">' + esc(it.label) + "</a>" : esc(it.label));
+      }).join("") + "</nav>";
+  }
+
+  function notFound(title, body, path, label) {
+    return (
+      '<div class="wrap"><div class="empty-state"><strong>' + esc(title) + "</strong>" +
+      "<p>" + esc(body) + "</p>" +
+      '<a class="mini-btn" href="' + link(path) + '">' + esc(label) + "</a></div></div>"
+    );
+  }
+
+  /* ---------------- 지역 공통 ---------------- */
+  function realRegions() {
+    return window.REGIONS.filter(function (r) { return r.code !== "all"; });
+  }
+
+  function regionVendorCount(code) {
+    return window.VENDORS.filter(function (v) { return v.region === code; }).length;
+  }
+
+  function regionCards(currentCode) {
+    return '<div class="region-grid">' + realRegions().map(function (r) {
+      var n = regionVendorCount(r.code);
+      return '<a class="region-card' + (r.code === currentCode ? " is-active" : "") + '" href="' + link("region/" + r.code + "/") + '"' +
+        (r.code === currentCode ? ' aria-current="page"' : "") + ">" +
+        "<strong>" + esc(r.name) + "</strong>" +
+        "<span>" + esc(r.full || r.name) + " · 업체 " + n + "곳</span></a>";
+    }).join("") + "</div>";
+  }
+
+  /* ---------------- 화면: 지역 목록 ---------------- */
+  function renderRegions() {
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "지역별 업체" }]) +
+        '<div class="page-head"><h1>지역별 인테리어 업체</h1>' +
+          "<p>전국 17개 시·도별로 공정 업체와 공사 전 확인할 점을 정리했습니다. 지역을 고르면 그 지역의 공정별 업체 수와 목록을 볼 수 있습니다.</p></div>" +
+        regionCards("") +
+        '<div class="notice-box" style="margin-top:22px"><strong>업체 정보 안내</strong>' +
+          "현재 게시된 업체는 모두 시안용 샘플입니다. 실제 업체는 사전 동의를 받은 뒤에만 게시합니다. " +
+          '<a href="' + link("join/") + '">입점 안내 보기 ›</a></div>' +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 지역 상세 ---------------- */
+  function renderRegion(code, state) {
+    var r = window.REGION_INDEX[code];
+    if (!r || code === "all") return notFound("페이지를 찾을 수 없습니다", "주소가 올바른지 확인해 주세요.", "regions/", "지역 목록으로");
+
+    var regionState = { region: code, q: "", ad: state.ad };
+    var list = filteredVendors({ name: "region" }, regionState);
+    var premiumCount = list.filter(function (x) { return x.premium; }).length;
+
+    // 공정별 업체 수 (대분류별 묶음)
+    var procBlocks = window.CATEGORIES.map(function (c) {
+      var tags = c.processes.map(function (p) {
+        var n = list.filter(function (x) { return x.processes.indexOf(p.id) !== -1; }).length;
+        return '<a class="proc-tag' + (n ? "" : " is-empty") + '" href="' + link("process/" + p.id + "/") + "?region=" + esc(code) + '">' +
+          esc(p.name) + '<span class="cnt">' + n + "</span></a>";
+      }).join("");
+      return '<div class="region-proc"><h3>' + c.icon + " " + esc(c.name) + '</h3><div class="proc-tags">' + tags + "</div></div>";
+    }).join("");
+
+    var tips = (r.tips || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") +
+      "<li>업체마다 출장 범위가 다르므로, 시·군·구 단위로 시공 가능한지 먼저 확인하세요.</li>";
+
+    // 대분류마다 가이드 1편
+    var guides = window.CATEGORIES.map(function (c) { return guidesForCategory(c.id)[0]; }).filter(Boolean);
+
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "지역별 업체", path: "regions/" }, { label: r.name }]) +
+        '<div class="page-head"><h1>' + esc(r.name) + " 인테리어 업체 찾기</h1>" +
+          "<p>" + esc(r.full || r.name) + "의 공정별 인테리어 업체와 공사 전 확인할 점을 모았습니다. 공정을 누르면 " + esc(r.name) + " 업체만 걸러서 볼 수 있습니다.</p></div>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + esc(r.name) + " 공정별 업체</h2><p>숫자는 게시된 업체 수 (샘플)</p></div>" +
+          '<div class="region-procs">' + procBlocks + "</div>" +
+        "</section>" +
+
+        adSlot(state, "listTop", "목록 상단") +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + esc(r.name) + " 업체 목록</h2></div>" +
+          '<p class="count-line">총 <strong>' + list.length + "</strong>개 업체" +
+            (premiumCount ? " (프리미엄 " + premiumCount + " 포함)" : "") + " · 샘플 데이터</p>" +
+          vendorListHTML(list) +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>' + esc(r.name) + " 공사 전 확인할 점</h2></div>" +
+          '<ul class="check-list region-tips">' + tips + "</ul>" +
+        "</section>" +
+
+        adSlot(state, "listMiddle", "목록 중간") +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>견적 전에 읽어 볼 공정 가이드</h2><a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
+          '<div class="guide-grid">' + guides.map(guideCard).join("") + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>다른 지역</h2></div>' +
+          regionCards(code) +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 홈 ---------------- */
+  function renderHome(state) {
+    var list = filteredVendors({ name: "home" }, state);
+    var premiumCount = list.filter(function (v) { return v.premium; }).length;
+    var countLabel = "총 <strong>" + list.length + "</strong>개 업체" +
+      (premiumCount ? " (프리미엄 " + premiumCount + " 포함)" : "") + " · 샘플 데이터" +
+      (state.region !== "all" ? " · " + esc(regionName(state.region)) : "") +
+      (state.q ? ' · 검색 "' + esc(state.q) + '"' : "");
+
+    var catCards = window.CATEGORIES.map(function (c, i) {
+      return (
+        '<a class="cat-card" href="' + link("category/" + c.id + "/") + '">' +
+          '<span class="cat-top"><span class="cat-icon">' + c.icon + "</span>" +
+            '<span class="cat-no">' + (i < 9 ? "0" : "") + (i + 1) + "</span></span>" +
+          "<h3>" + esc(c.name) + "</h3>" +
+          "<p>" + esc(c.summary) + "</p>" +
+          '<span class="cat-meta">세부 공정 ' + c.processes.length + "개 · 업체 " + categoryVendorCount(c.id) + '곳<span class="cat-go" aria-hidden="true">›</span></span>' +
+        "</a>"
+      );
+    }).join("");
+
+    var procGroups = window.CATEGORIES.map(function (c) {
+      return (
+        '<div class="proc-group">' +
+          '<a class="proc-group-name" href="' + link("category/" + c.id + "/") + '"><span aria-hidden="true">' + c.icon + "</span>" + esc(c.name) + "</a>" +
+          '<div class="proc-tags">' +
+            c.processes.map(function (p) {
+              return '<a class="proc-tag" href="' + link("process/" + p.id + "/") + '">' + esc(p.name) + "</a>";
+            }).join("") +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    return (
+      '<div class="wrap">' +
+
+        '<section class="hero">' +
+         '<div class="hero-main">' +
+          '<span class="eyebrow">전국 17개 시·도 · 6대 분류 25개 공정</span>' +
+          "<h1>집수리 업체, <em>공정별로</em> 찾으세요</h1>" +
+          '<p class="lead">철거부터 입주청소까지. 원하는 공정과 지역을 고르면 해당 업체 목록이 바로 나옵니다. ' +
+            "공정 가이드에서 견적 기준과 확인 항목도 함께 확인하세요.</p>" +
+          '<form class="hero-search" id="heroSearch" action="' + link("vendors/") + '" method="get" role="search">' +
+            '<input type="search" id="heroInput" name="q" placeholder="예: 욕실, 도배, 부산" value="' + esc(state.q) + '" autocomplete="off" aria-label="업체 검색" />' +
+            "<button type=\"submit\">업체 찾기</button>" +
+          "</form>" +
+          '<div class="hero-stats">' +
+            "<div><strong>25</strong>세부 공정</div>" +
+            "<div><strong>17</strong>시·도</div>" +
+            "<div><strong>" + window.VENDORS.length + "</strong>샘플 업체</div>" +
+            "<div><strong>" + window.GUIDES.length + "</strong>공정 가이드</div>" +
+          "</div>" +
+         "</div>" +
+          '<ol class="hero-steps" aria-label="이용 방법">' +
+            '<li><span class="step-no">01</span><div><strong>공정 고르기</strong><p>철거·목공·욕실처럼 필요한 공사를 고릅니다.</p></div></li>' +
+            '<li><span class="step-no">02</span><div><strong>지역 고르기</strong><p>17개 시·도 중 공사할 곳을 고르면 목록이 좁혀집니다.</p></div></li>' +
+            '<li><span class="step-no">03</span><div><strong>가이드로 확인하기</strong><p>견적 항목·체크리스트를 보고 업체에 직접 문의합니다.</p></div></li>' +
+          "</ol>" +
+        "</section>" +
+
+        '<ul class="trust-strip">' +
+          '<li><span class="trust-ic" aria-hidden="true">✓</span><div><strong>사전 동의 업체만</strong><span>동의 없이 업체 정보를 올리지 않습니다</span></div></li>' +
+          '<li><span class="trust-ic" aria-hidden="true">₩</span><div><strong>등록비·수수료 0원</strong><span>업체에게 게시 비용을 받지 않습니다</span></div></li>' +
+          '<li><span class="trust-ic" aria-hidden="true">≡</span><div><strong>공정 가이드 ' + window.GUIDES.length + '편</strong><span>견적 기준·체크리스트·FAQ 정리</span></div></li>' +
+        "</ul>" +
+
+        adSlot(state, "top", "홈 상단") +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>공정 대분류</h2><p>6개 분류 · 25개 세부 공정</p></div>' +
+          '<div class="cat-grid">' + catCards + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
+          '<div class="proc-groups">' + procGroups + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>지역으로 찾기</h2><a class="more" href="' + link("regions/") + '">지역 전체 보기 ›</a></div>' +
+          regionCards("") +
+        "</section>" +
+
+        adSlot(state, "listTop", "목록 상단") +
+
+        '<section class="section">' +
+          '<div class="section-head">' +
+            "<h2>업체 목록</h2>" +
+            '<p>지역 <strong>' + esc(state.region === "all" ? "전체" : regionName(state.region)) + "</strong>" +
+              (state.q ? ' · 검색 "' + esc(state.q) + '"' : "") + "</p>" +
+          "</div>" +
+          '<p class="count-line">' + countLabel + "</p>" +
+          vendorListHTML(list, { limit: 9 }) +
+        "</section>" +
+
+        adSlot(state, "listMiddle", "목록 중간") +
+
+        '<section class="section">' +
+          '<div class="section-head">' +
+            "<h2>공정 가이드</h2>" +
+            '<a class="more" href="' + link("guides/") + '">전체 가이드 보기 ›</a>' +
+          "</div>" +
+          '<div class="guide-grid">' + window.GUIDES.slice(0, 6).map(guideCard).join("") + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="cta-band">' +
+            '<div class="cta-text">' +
+              '<span class="eyebrow">업체 사장님께</span>' +
+              "<h2>우리 업체도 무료로 소개해 보세요</h2>" +
+              "<p>" + esc(brand()) + "은 사전 동의를 받은 업체만 게시합니다. 등록비·수수료 없이 소개해 드리고, 언제든 수정·삭제를 요청할 수 있습니다.</p>" +
+            "</div>" +
+            '<div class="cta-actions">' +
+              '<a class="cta-primary" href="' + link("join/#apply") + '">입점 신청하기</a>' +
+              '<a class="cta-ghost" href="' + link("join/") + '">입점 안내 보기</a>' +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 목록(전체/대분류/세부공정) ---------------- */
+  function renderList(route, state) {
+    var cat = null;
+    var proc = null;
+
+    if (route.name === "category") cat = findCategory(route.id);
+    if (route.name === "process") {
+      proc = window.PROCESS_INDEX[route.id] || null;
+      if (proc) cat = findCategory(proc.categoryId);
+    }
+
+    if ((route.name === "category" && !cat) || (route.name === "process" && !proc)) {
+      return notFound("페이지를 찾을 수 없습니다", "주소가 올바른지 확인해 주세요.", "", "홈으로");
+    }
+
+    var list = filteredVendors(route, state);
+    var premiumCount = list.filter(function (v) { return v.premium; }).length;
+    var countLabel = "총 <strong>" + list.length + "</strong>개 업체" +
+      (premiumCount ? " (프리미엄 " + premiumCount + " 포함)" : "") + " · 샘플 데이터" +
+      (state.region !== "all" ? " · " + esc(regionName(state.region)) : "") +
+      (state.q ? ' · 검색 "' + esc(state.q) + '"' : "");
+
+    var head, crumbItems, procChips;
+    if (route.name === "vendors") {
+      crumbItems = [{ label: "홈", path: "" }, { label: "업체 전체" }];
+      head = '<div class="page-head"><h1>업체 전체 목록</h1>' +
+        "<p>지역과 검색어로 걸러 볼 수 있습니다. 모든 업체는 시안용 샘플입니다.</p></div>";
+    } else if (proc) {
+      crumbItems = [
+        { label: "홈", path: "" },
+        { label: cat.name, path: "category/" + cat.id + "/" },
+        { label: proc.name }
+      ];
+      head = '<div class="page-head"><h1>' + esc(proc.name) + " 업체</h1>" +
+        "<p>" + esc(proc.summary) + "</p></div>";
+    } else {
+      crumbItems = [{ label: "홈", path: "" }, { label: cat.name }];
+      head = '<div class="page-head"><h1>' + esc(cat.name) + " 업체</h1>" +
+        "<p>" + esc(cat.summary) + "</p></div>";
+    }
+
+    // 세부 공정 칩 (대분류·세부공정 화면에서 모두 노출)
+    if (cat) {
+      procChips = '<div class="proc-tags" style="margin:0 0 18px">' +
+        '<a class="proc-tag' + (proc ? "" : " is-active") + '" href="' + link("category/" + cat.id + "/") + '">전체</a>' +
+        cat.processes.map(function (p) {
+          return '<a class="proc-tag' + (proc && proc.id === p.id ? " is-active" : "") +
+            '" href="' + link("process/" + p.id + "/") + '">' + esc(p.name) + "</a>";
+        }).join("") + "</div>";
+    } else {
+      procChips = "";
+    }
+
+    // 관련 가이드 (세부 공정 화면에서는 해당 공정 가이드를 먼저)
+    var relatedGuides = cat ? guidesForCategory(cat.id) : window.GUIDES.slice(0, 3);
+    var ownGuide = proc ? guideForProcess(proc.id) : null;
+    if (ownGuide) {
+      relatedGuides = [ownGuide].concat(relatedGuides.filter(function (g) { return g.slug !== ownGuide.slug; }));
+    }
+    var guideHeading = proc ? (ownGuide ? "이 공정 가이드" : "관련 공정 가이드") : "관련 공정 가이드";
+    var guideBlock = "";
+    if (relatedGuides.length) {
+      guideBlock = '<section class="section">' +
+        '<div class="section-head"><h2>' + guideHeading + "</h2>" +
+        '<a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
+        '<div class="guide-grid">' + relatedGuides.map(guideCard).join("") + "</div></section>";
+    }
+
+    var directGuide = "";
+    if (ownGuide) {
+      directGuide = '<div class="notice-box" style="margin-bottom:22px">' +
+        "<strong>" + esc(proc.name) + " 견적 기준이 궁금하다면</strong>" +
+        "범위·비용·확인 항목을 정리한 가이드를 먼저 읽어 보세요. " +
+        '<a href="' + link("guide/" + ownGuide.slug + "/") + '">' + esc(ownGuide.title) + " ›</a></div>";
+    }
+
+    return (
+      '<div class="wrap">' +
+        crumbs(crumbItems) + head + directGuide + procChips +
+        adSlot(state, "listTop", "목록 상단") +
+        '<p class="count-line">' + countLabel + "</p>" +
+        vendorListHTML(list) +
+        adSlot(state, "listMiddle", "목록 중간") +
+        guideBlock +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 가이드 목록 ---------------- */
+  function renderGuides(state) {
+    var catTags = window.CATEGORIES.map(function (c) {
+      return '<a class="proc-tag" href="' + link("category/" + c.id + "/") + '">' + c.icon + " " + esc(c.name) + "</a>";
+    }).join("");
+
+    var cards = window.GUIDES.slice().sort(function (a, b) {
+      var ai = window.CATEGORIES.findIndex(function (c) { return c.id === a.categoryId; });
+      var bi = window.CATEGORIES.findIndex(function (c) { return c.id === b.categoryId; });
+      return ai - bi;
+    }).map(guideCard).join("");
+
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "공정 가이드" }]) +
+        '<div class="page-head"><h1>공정 가이드</h1>' +
+        "<p>공정별 범위·비용 기준·현장 확인 항목을 정리했습니다. 견적을 받기 전에 읽어 두면 비교가 쉬워집니다.</p></div>" +
+        adSlot(state, "top", "가이드 목록 상단") +
+        '<section class="section">' +
+          '<div class="section-head"><h2>대분류로 업체 보기</h2><p>가이드를 읽은 뒤 해당 공정 업체를 확인하세요</p></div>' +
+          '<div class="proc-tags">' + catTags + "</div>" +
+        "</section>" +
+        '<section class="section">' +
+          '<div class="section-head"><h2>전체 가이드</h2><p>' + window.GUIDES.length + "편</p></div>" +
+          '<div class="guide-grid">' + cards + "</div>" +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 가이드 상세 ---------------- */
+  function renderGuide(slug, state) {
+    var g = findGuide(slug);
+    if (!g) {
+      return notFound("글을 찾을 수 없습니다", "주소가 바뀌었거나 삭제된 글입니다.", "guides/", "가이드 목록으로");
+    }
+
+    var cat = findCategory(g.categoryId);
+    var proc = window.PROCESS_INDEX[g.processId];
+
+    var intro = g.intro.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+
+    var sections = g.sections.map(function (s) {
+      var body = "";
+      if (s.paragraphs) body += s.paragraphs.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+      if (s.list) body += "<ul>" + s.list.map(function (li) { return "<li>" + esc(li) + "</li>"; }).join("") + "</ul>";
+      return '<h2 id="' + esc(s.id) + '">' + esc(s.heading) + "</h2>" + body;
+    }).join("");
+
+    var costRows = (g.costs || []).map(function (c) {
+      return '<tr><td data-label="항목">' + esc(c.item) + '</td><td data-label="개략 금액" class="price">' + esc(c.range) +
+        '</td><td data-label="비고">' + esc(c.note) + "</td></tr>";
+    }).join("");
+
+    var costTable = costRows
+      ? '<h2 id="cost">비용 기준 (개략)</h2>' +
+        '<div class="table-wrap"><table class="data"><thead><tr><th>항목</th><th>개략 금액</th><th>비고</th></tr></thead>' +
+        "<tbody>" + costRows + "</tbody></table></div>" +
+        '<p class="cost-note">' + esc(window.COST_NOTE) + "</p>"
+      : "";
+
+    // 금액 범위 대신 견적 구성 항목을 정리한 글 (근거 있는 금액이 확보되기 전까지)
+    var factorRows = (g.costFactors || []).map(function (c) {
+      return '<tr><td data-label="견적 항목">' + esc(c.item) + '</td><td data-label="견적 단위" class="price">' + esc(c.unit) +
+        '</td><td data-label="변동 요인">' + esc(c.note) + "</td></tr>";
+    }).join("");
+    if (!costRows && factorRows) {
+      costTable = '<h2 id="cost">견적 구성과 비용 요인</h2>' +
+        '<div class="table-wrap"><table class="data"><thead><tr><th>견적 항목</th><th>견적 단위</th><th>금액을 바꾸는 요인</th></tr></thead>' +
+        "<tbody>" + factorRows + "</tbody></table></div>" +
+        '<p class="cost-note">' + esc(window.COST_FACTOR_NOTE || "") + "</p>";
+    }
+
+    var checklist = (g.checklist || []).length
+      ? '<h2 id="checklist">계약 전 체크리스트</h2><ul class="check-list">' +
+        g.checklist.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>"
+      : "";
+
+    var cautions = (g.cautions || []).length
+      ? '<h2 id="caution">주의할 점</h2><ul class="caution-list">' +
+        g.cautions.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>"
+      : "";
+
+    var faq = (g.faq || []).length
+      ? '<h2 id="faq">자주 묻는 질문</h2><dl class="faq">' +
+        g.faq.map(function (f) { return "<dt>Q. " + esc(f.q) + "</dt><dd>" + esc(f.a) + "</dd>"; }).join("") +
+        "</dl>"
+      : "";
+
+    // 이 공정 업체 (글 하단 배너 연결)
+    var related = window.VENDORS.filter(function (v) { return v.processes.indexOf(g.processId) !== -1; });
+    var relatedHTML = related.length
+      ? '<div class="related-vendors">' +
+          "<h2>" + esc(proc ? proc.name : "관련") + " 업체</h2>" +
+          '<p class="sub">이 공정을 전문으로 하는 업체입니다. 모두 시안용 샘플이며, 입점 문의로 연결됩니다.</p>' +
+          '<div class="vendor-grid">' + related.slice(0, 3).map(vendorCard).join("") + "</div>" +
+          '<div style="margin-top:14px"><a class="ghost-btn" href="' + link("process/" + g.processId + "/") + '">' +
+            esc(proc ? proc.name : "전체") + " 업체 전체 보기 ›</a></div>" +
+        "</div>"
+      : "";
+
+    // 목차 (본문 섹션 + 비용·체크리스트·주의·FAQ)
+    var tocItems = g.sections.map(function (s) { return { id: s.id, label: s.heading }; });
+    if (costTable) tocItems.push({ id: "cost", label: costRows ? "비용 기준 (개략)" : "견적 구성과 비용 요인" });
+    if (checklist) tocItems.push({ id: "checklist", label: "계약 전 체크리스트" });
+    if (cautions) tocItems.push({ id: "caution", label: "주의할 점" });
+    if (faq) tocItems.push({ id: "faq", label: "자주 묻는 질문" });
+    var toc = '<nav class="toc" aria-label="목차"><strong>목차</strong><ol>' +
+      tocItems.map(function (t) {
+        return '<li><a href="#' + esc(t.id) + '">' + esc(t.label.replace(/^\d+\.\s*/, "")) + "</a></li>";
+      }).join("") + "</ol></nav>";
+
+    // 다른 가이드: 같은 대분류 글을 먼저
+    var others = window.GUIDES.filter(function (x) { return x.slug !== g.slug; });
+    var moreGuides = others.filter(function (x) { return x.categoryId === g.categoryId; })
+      .concat(others.filter(function (x) { return x.categoryId !== g.categoryId; }))
+      .slice(0, 3);
+
+    return (
+      '<div class="wrap">' +
+        crumbs([
+          { label: "홈", path: "" },
+          { label: "공정 가이드", path: "guides/" },
+          { label: proc ? proc.name : g.title }
+        ]) +
+        '<article class="article">' +
+          '<header class="article-head">' +
+            '<span class="eyebrow">' + esc(cat ? cat.name : "공정 가이드") + "</span>" +
+            "<h1>" + esc(g.title) + "</h1>" +
+            '<div class="article-meta">' +
+              "<span>공정: " + esc(proc ? proc.name : "-") + "</span>" +
+              "<span>읽는 시간 " + esc(readMinutes(g)) + "분</span>" +
+              '<span>최종 수정 <time datetime="' + esc(g.updated) + '">' + esc(g.updated) + "</time></span>" +
+            "</div>" +
+          "</header>" +
+          '<div class="article-body">' +
+            intro + toc + sections + costTable +
+            adSlot(state, "guideBottom", "가이드 본문 중간") +
+            checklist + cautions + faq +
+            relatedHTML +
+            adSlot(state, "guideBottom", "가이드 본문 하단") +
+          "</div>" +
+        "</article>" +
+        '<section class="section" style="margin-top:26px">' +
+          '<div class="section-head"><h2>다른 공정 가이드</h2><a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
+          '<div class="guide-grid">' + moreGuides.map(guideCard).join("") + "</div>" +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 입점 안내 ---------------- */
+  /* ---------------- 입점 신청 폼 ---------------- */
+  // 제출 방식: SITE.joinForm.endpoint 가 있으면 그 주소로 전송(외부 폼 수신 서비스),
+  //           비어 있으면 메일 앱으로 보내기(mailto) + 내용 복사.
+  // 신청서는 '입점 문의'일 뿐이며, 게시 동의서는 접수 후 별도로 받습니다.
+  var JOIN_MAX_PROCESSES = 5;
+  var JOIN_INTRO_MAX = 30;
+
+  function joinFormHTML() {
+    var s = window.SITE || {};
+    var jf = s.joinForm || {};
+    var action = jf.endpoint ? esc(jf.endpoint) : "mailto:" + esc(s.contactEmail || "");
+    var enc = jf.endpoint ? "" : ' enctype="text/plain"';
+
+    var procGroups = window.CATEGORIES.map(function (c) {
+      return '<fieldset class="check-group"><legend>' + esc(c.name) + "</legend>" +
+        c.processes.map(function (p) {
+          return '<label class="check"><input type="checkbox" name="processes" value="' + esc(p.name) + '" /> ' + esc(p.name) + "</label>";
+        }).join("") + "</fieldset>";
+    }).join("");
+
+    var regionChecks = realRegions().map(function (r) {
+      return '<label class="check"><input type="checkbox" name="regions" value="' + esc(r.name) + '" /> ' + esc(r.name) + "</label>";
+    }).join("");
+
+    return (
+      '<form class="join-form" id="joinForm" action="' + action + '" method="post"' + enc + " novalidate>" +
+        '<div class="form-grid">' +
+          field("company", "업체명", '<input id="f-company" name="company" type="text" autocomplete="organization" required maxlength="40" />', "사업자등록증상 상호와 같게 적어 주세요.") +
+          field("owner", "대표자명", '<input id="f-owner" name="owner" type="text" autocomplete="name" required maxlength="20" />') +
+          field("bizno", "사업자등록번호", '<input id="f-bizno" name="bizno" type="text" inputmode="numeric" placeholder="000-00-00000" required maxlength="12" />', "개인사업자·법인 모두 가능합니다.") +
+          field("phone", "게시용 대표 연락처", '<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required maxlength="13" />', "게시에 동의할 번호 1개. 실제 게시는 동의서 확인 후에만 합니다.") +
+          field("email", "회신 받을 이메일 (선택)", '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="60" />') +
+          field("intro", "한 줄 소개", '<input id="f-intro" name="intro" type="text" required maxlength="' + JOIN_INTRO_MAX + '" />' +
+            '<span class="counter" data-count-for="f-intro">0/' + JOIN_INTRO_MAX + "</span>", "30자 이내. 과장·최상급 표현(최고, 1위 등)은 쓰지 않습니다.") +
+        "</div>" +
+
+        '<div class="field"><span class="field-label">주력 공정 <em>(최대 ' + JOIN_MAX_PROCESSES + '개)</em></span>' +
+          '<div class="check-groups" id="f-processes">' + procGroups + "</div></div>" +
+
+        '<div class="field"><span class="field-label">서비스 지역 <em>(복수 선택)</em></span>' +
+          '<div class="check-row" id="f-regions">' + regionChecks + "</div>" +
+          field("area", "세부 지역 (선택)", '<input id="f-area" name="area" type="text" placeholder="예: 서울 강서·양천, 경기 부천" maxlength="60" />') +
+        "</div>" +
+
+        field("message", "추가 문의 (선택)", '<textarea id="f-message" name="message" rows="4" maxlength="800"></textarea>', "배너 이미지는 접수 후 안내드리는 메일로 받습니다.") +
+
+        // 스팸 방지 (사람에게는 보이지 않음)
+        '<div class="hp" aria-hidden="true"><label>비워 두세요 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>' +
+
+        '<div class="consent-box">' +
+          "<strong>개인정보 수집·이용 동의 (필수)</strong>" +
+          "<ul>" +
+            "<li>수집 항목: 업체명, 대표자명, 사업자등록번호, 연락처, 이메일(선택), 서비스 지역·공정, 소개 문구, 문의 내용</li>" +
+            "<li>이용 목적: 입점 신청 확인, 게시 동의 절차 안내, 문의 회신</li>" +
+            "<li>보유 기간: 처리 완료 후 1년 보관 뒤 파기, 삭제 요청 시 즉시 파기</li>" +
+            "<li>동의를 거부할 수 있으며, 거부 시 입점 신청을 접수할 수 없습니다.</li>" +
+          "</ul>" +
+          '<label class="check"><input type="checkbox" id="f-consent" name="consent" value="동의함" required /> 위 내용에 동의합니다.</label>' +
+          '<p class="consent-note">신청서만으로는 게시되지 않습니다. 접수 후 담당자가 내용을 확인하고 <strong>게시 동의서</strong>를 별도로 안내드리며, 동의서 확인 뒤에만 게시합니다. ' +
+            '자세한 내용은 <a href="' + link("privacy/") + '">개인정보처리방침</a>을 확인하세요.</p>' +
+        "</div>" +
+
+        '<div class="form-msg" id="joinMsg" role="status" aria-live="polite"></div>' +
+        '<div class="form-actions">' +
+          '<button type="submit" class="submit-btn">' + (jf.endpoint ? "입점 신청 보내기" : "메일로 신청하기") + "</button>" +
+          '<span class="form-hint">' + (jf.endpoint ? "제출 후 영업일 2일 안에 연락드립니다." :
+            "메일 앱이 열리며 작성한 내용이 채워집니다. 메일 앱이 없으면 내용을 복사해 " + esc(s.contactEmail || "") + " 로 보내 주세요.") + "</span>" +
+        "</div>" +
+      "</form>"
+    );
+
+    function field(id, label, control, hint) {
+      return '<div class="field"><label class="field-label" for="f-' + id + '">' + esc(label) + "</label>" + control +
+        (hint ? '<span class="field-hint">' + esc(hint) + "</span>" : "") + "</div>";
+    }
+  }
+
+  function renderJoin(state) {
+    var benefits = [
+      { icon: "💰", title: "등록비 0원", body: "시범 운영 기간에는 등록비·수수료 없이 소개합니다." },
+      { icon: "🎯", title: "공정 단위 노출", body: "25개 세부 공정별 목록에 정확히 노출됩니다." },
+      { icon: "🔒", title: "동의 기반 게시", body: "업체가 확인·동의한 정보만 게시합니다." },
+      { icon: "✏️", title: "언제든 수정", body: "문구·연락처 변경, 게시 중단 요청을 바로 반영합니다." }
+    ].map(function (b) {
+      return '<div class="benefit"><span class="b-icon">' + b.icon + "</span>" +
+        "<strong>" + esc(b.title) + "</strong><p>" + esc(b.body) + "</p></div>";
+    }).join("");
+
+    var specs = '<div class="table-wrap"><table class="data"><thead><tr>' +
+      "<th>구분</th><th>권장 규격</th><th>비율</th><th>용량</th><th>노출 위치</th></tr></thead><tbody>" +
+      window.BANNER_SPECS.map(function (s) {
+        return '<tr><td data-label="구분">' + esc(s.type) + '</td><td data-label="권장 규격" class="price">' + esc(s.size) +
+          '</td><td data-label="비율">' + esc(s.ratio) + '</td><td data-label="용량">' + esc(s.weight) +
+          '</td><td data-label="노출 위치">' + esc(s.where) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    var fields = '<div class="table-wrap"><table class="data"><thead><tr>' +
+      "<th>항목</th><th>안내</th></tr></thead><tbody>" +
+      window.JOIN_FIELDS.map(function (f) {
+        return '<tr><td data-label="항목">' + esc(f.label) + '</td><td data-label="안내">' + esc(f.note) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    var steps = [
+      { title: "신청", body: "아래 항목을 회신하거나 문의 채널로 연락" },
+      { title: "확인", body: "담당자 확인 후 개인정보 게시 동의서 안내" },
+      { title: "확정", body: "소개 문구·배너 이미지 확정" },
+      { title: "게시", body: "해당 공정·지역 목록에 게시 (영업일 2일 내)" }
+    ].map(function (s) {
+      return '<div class="step"><strong>' + esc(s.title) + "</strong><p>" + esc(s.body) + "</p></div>";
+    }).join("");
+
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "입점 안내" }]) +
+
+        '<section class="join-hero">' +
+          "<h1>" + esc(brand()) + " 입점 안내</h1>" +
+          "<p>공정 하나를 전문으로 하는 업체가 지역 이용자에게 정확히 닿도록, 25개 세부 공정별 목록으로 소개합니다. " +
+            "게시되는 모든 정보는 업체가 직접 확인하고 동의한 내용만 올라갑니다.</p>" +
+        "</section>" +
+
+        '<div class="benefit-grid">' + benefits + "</div>" +
+
+        '<section class="section" id="apply">' +
+          '<div class="section-head"><h2>입점 신청</h2><p>필수 항목만 적어도 됩니다 · 영업일 2일 안에 연락</p></div>' +
+          joinFormHTML() +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>업체에 보낼 제안 문구</h2><p>그대로 복사해 문자·메일로 보낼 수 있습니다</p></div>' +
+          '<div class="proposal-box">' +
+            "<header><h2>제안 문구 (수정 가능)</h2>" +
+              '<button type="button" class="copy-btn" id="copyProposal">문구 복사</button>' +
+            "</header>" +
+            '<textarea class="proposal-text" id="proposalText" spellcheck="false" aria-label="입점 제안 문구">' + esc(window.JOIN_PROPOSAL) + "</textarea>" +
+            '<p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-3)">' +
+              "※ 발송 전 사업자 정보·연락처·수수료 조건을 확인하세요. 수수료를 받는 구조로 바꾸면 사업자등록·세금계산서 발급 의무가 생깁니다." +
+            "</p>" +
+          "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>배너 규격</h2><p>권장 규격이며, 비율만 맞으면 조정 가능합니다</p></div>' +
+          specs +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>신청 항목</h2><p>최소 항목만 받습니다</p></div>' +
+          fields +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="section-head"><h2>진행 순서</h2><p>영업일 기준 2~3일</p></div>' +
+          '<div class="steps">' + steps + "</div>" +
+        "</section>" +
+
+        '<section class="section">' +
+          '<div class="notice-box">' +
+            "<strong>운영 원칙</strong>" +
+            "① 업체의 사전 동의 없이 상호·개인 연락처를 게시하지 않습니다. " +
+            "② 동의는 서면 또는 전자 방식으로 받고, 철회 요청 시 즉시 게시를 중단합니다. " +
+            "③ 시공·계약의 당사자는 업체와 이용자이며, 사이트는 정보 안내만 담당합니다. " +
+            "④ 과장·최상급 표현, 허위 경력은 게시하지 않습니다." +
+          "</div>" +
+        "</section>" +
+
+        adSlot(state, "sidebar", "입점 안내 하단") +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 약관·정책 ---------------- */
+  var POLICY = {
+    terms: {
+      title: "이용약관",
+      body:
+        "<h3>제1조 (목적)</h3><p>본 약관은 셀프픽(이하 '사이트')가 제공하는 인테리어 공정별 업체 정보 안내 서비스의 이용 조건과 절차를 정하는 것을 목적으로 합니다.</p>" +
+        "<h3>제2조 (서비스의 성격)</h3><p>사이트는 업체 정보를 소개하는 <strong>정보 제공 서비스</strong>입니다. 사이트는 통신판매중개 또는 공사 계약의 당사자가 아니며, 이용자와 업체 간에 체결된 견적·계약·시공에 관여하지 않습니다.</p>" +
+        "<h3>제3조 (정보의 정확성)</h3><p>게시된 업체 정보는 업체가 제공하고 확인한 내용을 바탕으로 하며, 사이트는 그 정확성·최신성을 보증하지 않습니다. 이용자는 계약 전 업체에 직접 확인해야 합니다.</p>" +
+        "<h3>제4조 (게시 중단)</h3><p>업체는 언제든지 자신의 정보 게시 중단을 요청할 수 있고, 사이트는 요청을 받은 날부터 영업일 2일 이내에 게시를 중단합니다.</p>" +
+        "<h3>제5조 (금지 행위)</h3><p>이용자는 다음 행위를 해서는 안 됩니다. ① 게시된 정보를 무단으로 수집·복제하는 행위 ② 허위 정보를 게시하도록 요청하는 행위 ③ 사이트의 운영을 방해하는 행위</p>" +
+        "<h3>제6조 (광고)</h3><p>사이트는 운영 비용 충당을 위해 제3자 광고를 게재할 수 있으며, 광고 영역은 '광고' 표시로 구분합니다.</p>" +
+        "<h3>제7조 (준거법)</h3><p>본 약관은 대한민국 법령에 따릅니다.</p>" +
+        "<p style='color:#7b8798;font-size:12.5px'>※ 본 문서는 시안용 초안입니다. 실제 운영 전 법률 검토가 필요합니다.</p>"
+    },
+    privacy: {
+      title: "개인정보처리방침",
+      body:
+        "<h3>1. 수집하는 개인정보</h3><p>사이트는 회원가입 기능을 운영하지 않으며, 이용자의 개인정보를 직접 수집하지 않습니다. 다만 입점 문의 과정에서 업체 담당자의 이름·연락처·사업자 정보를 받을 수 있습니다.</p>" +
+        "<h3>2. 업체 정보 게시와 동의</h3><p>업체의 상호·연락처·서비스 지역 등은 <strong>업체의 사전 동의를 받은 경우에만</strong> 게시합니다. 동의는 서면 또는 전자 방식으로 받으며, 동의 철회 시 지체 없이 게시를 중단하고 해당 정보를 삭제합니다.</p>" +
+        "<h3>3. 개인정보의 이용 목적</h3><p>입점 문의 응대, 게시 정보의 확인·수정, 게시 중단 요청 처리에만 이용합니다.</p>" +
+        "<h3>4. 보유 및 파기</h3><p>입점 문의 기록은 처리 완료 후 1년간 보관 뒤 파기하며, 게시 중단 요청이 있으면 즉시 파기합니다.</p>" +
+        "<h3>5. 제3자 제공</h3><p>이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 광고 게재를 위해 Google 등 제3자 광고 사업자가 쿠키를 사용할 수 있습니다.</p>" +
+        "<h3>6. 쿠키 및 광고</h3><p>사이트는 화면 설정(광고 자리 표시 여부 등)을 브라우저에 저장할 수 있습니다. Google AdSense 등 제3자 광고 사업자는 이용자의 관심에 기반한 광고를 위해 쿠키를 사용할 수 있으며, 이는 브라우저 설정에서 거부할 수 있습니다.</p>" +
+        "<h3>7. 이용자의 권리</h3><p>이용자 및 업체는 언제든지 자신의 정보 열람·정정·삭제·게시 중단을 요청할 수 있습니다.</p>" +
+        "<h3>8. 문의처</h3><p>개인정보 관련 문의는 사이트의 입점·제휴 문의 채널로 접수해 주세요.</p>" +
+        "<p style='color:#7b8798;font-size:12.5px'>※ 본 문서는 시안용 초안입니다. 실제 운영 전 법률 검토가 필요합니다.</p>"
+    }
+  };
+
+  /* 원문에 덧붙이는 항목 (원문은 줄이거나 바꾸지 않습니다) */
+  function contactLine() {
+    var s = window.SITE || {};
+    return "<p>문의: " + esc(s.contactEmail || "") + (s.contactHours ? " (" + esc(s.contactHours) + ")" : "") +
+      ' · <a href="' + link("contact/") + '">문의 안내 페이지</a></p>';
+  }
+  var POLICY_ADDENDUM = {
+    terms: function () {
+      return "<h3>제8조 (문의)</h3>" + contactLine();
+    },
+    privacy: function () {
+      return "<h3>9. Google 광고 쿠키 안내</h3>" +
+        "<p>Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 게재할 수 있습니다. " +
+        "Google은 광고 쿠키를 사용해 이용자에게 맞춤 광고를 제공합니다.</p>" +
+        "<p>이용자는 <a href=\"https://adssettings.google.com\" target=\"_blank\" rel=\"noopener\">Google 광고 설정</a>에서 맞춤 광고를 해제할 수 있으며, " +
+        "Google의 광고 쿠키 사용 방식은 <a href=\"https://policies.google.com/technologies/ads?hl=ko\" target=\"_blank\" rel=\"noopener\">Google 광고 정책</a>에서 확인할 수 있습니다. " +
+        "또한 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다.</p>" +
+        "<h3>10. 입점 신청서 처리</h3>" +
+        "<p>입점 신청 화면에서는 업체명, 대표자명, 사업자등록번호, 연락처, 이메일(선택), 서비스 지역·공정, 소개 문구, 문의 내용을 받으며, 입점 확인·게시 동의 절차 안내·회신에만 이용합니다. " +
+        "신청서 제출만으로 업체 정보가 게시되지 않으며, 게시는 별도의 게시 동의서를 확인한 뒤에만 합니다." +
+        ((window.SITE && window.SITE.joinForm && window.SITE.joinForm.provider)
+          ? " 신청서 수신을 위해 " + esc(window.SITE.joinForm.provider) + "의 폼 수신 서비스를 이용하며, 해당 업체에 신청서 보관을 위탁합니다."
+          : " 신청서는 이메일로 접수됩니다.") + "</p>" +
+        "<h3>11. 개인정보 보호 문의</h3>" +
+        "<p>개인정보 열람·정정·삭제, 업체 정보 게시 중단 요청은 아래 연락처로 접수하며, 접수 후 영업일 2일 이내에 처리 결과를 안내합니다.</p>" +
+        contactLine();
+    }
+  };
+  var DRAFT_MARK = "<p style='color:#7b8798;font-size:12.5px'>";
+  function policyFull(key) {
+    var p = POLICY[key];
+    if (!p) return null;
+    var add = POLICY_ADDENDUM[key] ? POLICY_ADDENDUM[key]() : "";
+    var i = p.body.lastIndexOf(DRAFT_MARK);
+    var body = i === -1 ? p.body + add : p.body.slice(0, i) + add + p.body.slice(i);
+    return { title: p.title, body: body };
+  }
+
+  /* ---------------- 화면: 약관·개인정보처리방침 (정적 페이지) ---------------- */
+  function renderPolicy(key) {
+    var p = policyFull(key);
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: p.title }]) +
+        '<article class="article">' +
+          '<header class="article-head"><h1>' + esc(p.title) + "</h1>" +
+            '<div class="article-meta"><span>시행일 ' + esc((window.SITE && window.SITE.updatedAt) || "") + "</span></div>" +
+          "</header>" +
+          '<div class="article-body policy-body">' + p.body + "</div>" +
+        "</article>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 사이트 소개 ---------------- */
+  function renderAbout() {
+    var b = esc(brand());
+    var stats = "<li>전국 17개 시·도, 6대 분류 25개 세부 공정</li>" +
+      "<li>공정 가이드 " + window.GUIDES.length + "편 (공정별 범위·견적 구성·체크리스트·주의사항·FAQ)</li>";
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "사이트 소개" }]) +
+        '<article class="article">' +
+          '<header class="article-head"><span class="eyebrow">About</span><h1>' + b + " 소개</h1></header>" +
+          '<div class="article-body">' +
+            "<p>" + b + "은 인테리어를 준비하는 사람이 공정 단위로 정보를 찾고, 그 공정을 맡을 업체를 지역별로 확인할 수 있도록 만든 정보 사이트입니다. " +
+              "집 전체 리모델링부터 욕실 하나, 싱크대 하나를 바꾸는 작은 공사까지, 공사는 결국 철거·목공·도배·타일·설비 같은 공정의 조합입니다. " +
+              "공정마다 무엇을 확인해야 하는지 알면 견적을 비교하기 쉬워지고, 공사 중 분쟁도 줄어듭니다.</p>" +
+            "<ul>" + stats + "</ul>" +
+
+            '<h2 id="principles">운영 원칙</h2>' +
+            '<ul class="check-list">' +
+              "<li>업체의 <strong>사전 동의</strong>를 받은 정보만 게시합니다. 동의 없이 상호·개인 연락처를 게시하지 않으며, 게시 중단 요청은 영업일 2일 이내에 반영합니다.</li>" +
+              "<li>업체에게 등록비·수수료를 받지 않습니다. 사이트 운영 비용은 광고 수익으로 충당합니다.</li>" +
+              "<li>" + b + "은 공사 계약의 당사자나 중개인이 아닙니다. 견적·계약·시공·하자 보수는 이용자와 업체 사이에서 이루어집니다.</li>" +
+              "<li>업체 소개 문구에는 과장·최상급 표현과 확인되지 않은 경력을 쓰지 않습니다.</li>" +
+            "</ul>" +
+
+            '<h2 id="content">가이드 작성 기준</h2>' +
+            "<p>공정 가이드는 공정의 범위, 앞뒤 공정과의 순서, 견적서에서 확인할 항목, 계약 전 체크리스트, 자주 생기는 문제를 중심으로 작성합니다. " +
+              "특정 업체나 제품을 홍보하는 글은 싣지 않습니다.</p>" +
+            "<p>비용은 지역·시점·현장 조건에 따라 차이가 크기 때문에, 금액 범위는 기준과 시점을 밝힌 예시로만 제시하고, 근거가 확인되지 않은 공정은 금액 대신 견적 구성 항목과 금액을 바꾸는 요인을 정리합니다. " +
+              "법령·제도와 관련된 내용은 일반적인 안내이며, 실제 적용은 관할 기관과 전문가에게 확인하시기 바랍니다.</p>" +
+            "<p>글마다 최종 수정일을 표시하고, 내용 오류나 바뀐 기준을 알려 주시면 확인 후 수정합니다.</p>" +
+
+            '<h2 id="ads">광고 운영</h2>' +
+            "<p>사이트에는 Google AdSense 등 제3자 광고가 게재될 수 있습니다. 광고 영역은 '광고' 표시로 본문·업체 정보와 구분하며, 광고는 업체 목록의 순서나 가이드 내용에 영향을 주지 않습니다. " +
+              '광고 쿠키에 관한 내용은 <a href="' + link("privacy/") + '">개인정보처리방침</a>에서 확인할 수 있습니다.</p>' +
+
+            '<h2 id="sample">현재 업체 정보에 대해</h2>' +
+            "<p>현재 업체 목록은 입점 동의 절차를 준비하는 단계라 모두 <strong>샘플</strong>로 표시되어 있습니다. 실제 업체 정보는 동의를 받은 뒤에만 게시합니다.</p>" +
+
+            '<div class="notice-box" style="margin-top:22px"><strong>문의</strong>' +
+              '이용 문의, 정보 오류 신고, 업체 입점·게시 중단 요청은 <a href="' + link("contact/") + '">문의 안내</a>를 참고해 주세요.</div>' +
+          "</div>" +
+        "</article>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 문의 ---------------- */
+  function renderContact() {
+    var s = window.SITE || {};
+    var email = esc(s.contactEmail || "");
+    var rows = [
+      { t: "이용 문의·정보 오류 신고", d: "가이드 내용 오류, 바뀐 기준, 사이트 이용 중 불편한 점을 알려 주세요. 해당 글의 주소를 함께 보내 주시면 빠르게 확인할 수 있습니다." },
+      { t: "업체 입점 문의", d: "업체명, 주력 공정, 서비스 지역을 적어 보내 주세요. 게시 동의 절차를 안내해 드립니다. 자세한 내용은 입점 안내를 참고하세요." },
+      { t: "게시 정보 수정·중단 요청", d: "게시된 업체 정보의 수정이나 게시 중단을 요청하시면 확인 후 영업일 2일 이내에 반영합니다." },
+      { t: "개인정보 관련 요청", d: "개인정보 열람·정정·삭제 요청은 개인정보처리방침의 절차에 따라 처리합니다." }
+    ].map(function (r) {
+      return '<div class="benefit"><strong>' + esc(r.t) + "</strong><p>" + esc(r.d) + "</p></div>";
+    }).join("");
+    return (
+      '<div class="wrap">' +
+        crumbs([{ label: "홈", path: "" }, { label: "문의" }]) +
+        '<div class="page-head"><h1>문의 안내</h1>' +
+          "<p>" + esc(brand()) + "은 공사 계약·시공의 당사자가 아니므로, 견적·시공·하자에 관한 문의는 해당 업체에 직접 해 주세요.</p></div>" +
+        '<div class="notice-box" style="margin-bottom:22px"><strong>이메일</strong>' +
+          '<a href="mailto:' + email + '">' + email + "</a>" +
+          (s.contactHours ? '<br><span style="font-size:13px;color:var(--ink-3)">답변 시간: ' + esc(s.contactHours) + "</span>" : "") +
+        "</div>" +
+        '<div class="benefit-grid">' + rows + "</div>" +
+        '<p style="margin-top:18px;font-size:13.5px;color:var(--ink-3)">관련 문서: ' +
+          '<a href="' + link("join/") + '">입점 안내</a> · <a href="' + link("privacy/") + '">개인정보처리방침</a> · <a href="' + link("terms/") + '">이용약관</a></p>' +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 404 ---------------- */
+  function renderNotFound() {
+    return notFound("페이지를 찾을 수 없습니다",
+      "주소가 바뀌었거나 삭제된 페이지입니다. 홈에서 공정이나 가이드를 다시 찾아 주세요.", "", "홈으로");
+  }
+
+  /* ---------------- 라우트 → 화면 ---------------- */
+  function renderRoute(route, state) {
+    switch (route.name) {
+      case "home": return renderHome(state);
+      case "vendors":
+      case "category":
+      case "process": return renderList(route, state);
+      case "guides": return renderGuides(state);
+      case "guide": return renderGuide(route.id, state);
+      case "join": return renderJoin(state);
+      case "regions": return renderRegions();
+      case "region": return renderRegion(route.id, state);
+      case "about": return renderAbout();
+      case "contact": return renderContact();
+      case "privacy":
+      case "terms": return renderPolicy(route.name);
+      case "404": return renderNotFound();
+      default: return renderHome(state);
+    }
+  }
+
+  /* 필터 바(지역·검색)를 보여 줄 화면 */
+  function hasFilter(route) {
+    return ["home", "vendors", "category", "process"].indexOf(route.name) !== -1;
+  }
+
+  /* 상단 메뉴 활성 키 */
+  function navKey(route) {
+    if (route.name === "guide" || route.name === "guides") return "guides";
+    if (route.name === "join") return "join";
+    if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
+    return "home";
+  }
+
+  /* ---------------- 페이지 메타 (제목·설명·구조화 데이터) ---------------- */
+  function clip(s, n) {
+    s = String(s || "").replace(/\s+/g, " ").trim();
+    return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  }
+
+  function pageMeta(route) {
+    var b = brand();
+    var site = window.SITE || {};
+    var m = {
+      title: b + " — " + (site.tagline || "전국 인테리어 공정별 업체 안내"),
+      description: site.description || "",
+      type: "website",
+      crumbs: null,     // [{label, path}] — BreadcrumbList 용
+      guide: null
+    };
+
+    if (route.name === "home") {
+      m.description = "철거, 목공, 도배, 마루, 타일, 전기, 샷시, 주방, 욕실, 입주청소까지. 전국 17개 시·도에서 공정별 인테리어 업체를 찾고 공정 가이드로 견적 기준을 확인하세요.";
+    } else if (route.name === "vendors") {
+      m.title = "인테리어 업체 전체 목록 — " + b;
+      m.description = "전국 17개 시·도, 25개 세부 공정의 인테리어 업체를 지역과 검색어로 찾아보세요. 사전 동의를 받은 업체만 게시합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "업체 전체", path: "vendors/" }];
+    } else if (route.name === "category") {
+      var c = findCategory(route.id);
+      if (c) {
+        m.title = c.name + " 업체 찾기 — " + c.processes.map(function (p) { return p.name.replace(/\(.*\)/, ""); }).slice(0, 3).join("·") + " | " + b;
+        m.description = clip(c.summary + " 세부 공정: " + c.processes.map(function (p) { return p.name; }).join(", ") + ".", 155);
+        m.crumbs = [{ label: "홈", path: "" }, { label: c.name, path: "category/" + c.id + "/" }];
+      }
+    } else if (route.name === "process") {
+      var p = window.PROCESS_INDEX[route.id];
+      if (p) {
+        var own = guideForProcess(p.id);
+        m.title = p.name + " 업체 찾기 · 지역별 목록 | " + b;
+        m.description = clip(p.summary + ". 전국 17개 시·도에서 " + p.name.replace(/\(.*\)/, "") + " 업체를 지역별로 확인하고" +
+          (own ? " 비용 기준·체크리스트 가이드도 함께 보세요." : " 견적 전 확인 항목을 살펴보세요."), 155);
+        m.crumbs = [
+          { label: "홈", path: "" },
+          { label: p.categoryName, path: "category/" + p.categoryId + "/" },
+          { label: p.name, path: "process/" + p.id + "/" }
+        ];
+      }
+    } else if (route.name === "guides") {
+      m.title = "인테리어 공정 가이드 — 비용 기준·체크리스트·FAQ | " + b;
+      m.description = "철거·도배·마루·욕실·전기·샷시·주방·청소 등 공정별 범위, 비용 기준, 계약 전 체크리스트, 주의사항, 자주 묻는 질문을 정리했습니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "공정 가이드", path: "guides/" }];
+    } else if (route.name === "guide") {
+      var g = findGuide(route.id);
+      if (g) {
+        m.title = g.title + " | " + b;
+        m.description = clip(g.summary, 155);
+        m.type = "article";
+        m.guide = g;
+        m.crumbs = [
+          { label: "홈", path: "" },
+          { label: "공정 가이드", path: "guides/" },
+          { label: procName(g.processId) || g.title, path: "guide/" + g.slug + "/" }
+        ];
+      }
+    } else if (route.name === "join") {
+      m.title = "업체 입점 안내 — 무수수료·사전 동의 게시 | " + b;
+      m.description = "공정 하나를 전문으로 하는 인테리어 업체를 25개 세부 공정별 목록으로 소개합니다. 등록비·수수료 없이, 업체가 동의한 정보만 게시합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "입점 안내", path: "join/" }];
+    } else if (route.name === "regions") {
+      m.title = "지역별 인테리어 업체 — 전국 17개 시·도 | " + b;
+      m.description = "서울·경기·인천·부산 등 전국 17개 시·도별로 철거·도배·마루·욕실·주방 등 공정별 인테리어 업체와 공사 전 확인할 점을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "지역별 업체", path: "regions/" }];
+    } else if (route.name === "region") {
+      var rg = window.REGION_INDEX[route.id];
+      if (rg) {
+        m.title = rg.name + " 인테리어 업체 찾기 — 공정별 목록·공사 전 체크 | " + b;
+        m.description = clip(rg.full + " 인테리어 업체를 철거·도배·마루·타일·욕실·주방 등 25개 공정별로 확인하세요. " +
+          ((rg.tips && rg.tips[0]) || ""), 155);
+        m.crumbs = [
+          { label: "홈", path: "" },
+          { label: "지역별 업체", path: "regions/" },
+          { label: rg.name, path: "region/" + rg.code + "/" }
+        ];
+      }
+    } else if (route.name === "about") {
+      m.title = b + " 소개 — 운영 원칙과 가이드 작성 기준";
+      m.description = b + "은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "사이트 소개", path: "about/" }];
+    } else if (route.name === "contact") {
+      m.title = "문의 안내 | " + b;
+      m.description = "이용 문의, 가이드 정보 오류 신고, 업체 입점·게시 중단 요청, 개인정보 관련 요청을 받는 연락처와 처리 기준을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "문의", path: "contact/" }];
+    } else if (route.name === "privacy") {
+      m.title = "개인정보처리방침 | " + b;
+      m.description = b + "의 개인정보 수집·이용, 업체 정보 게시 동의, 보유·파기, 광고 쿠키(Google AdSense) 사용과 거부 방법을 안내합니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "개인정보처리방침", path: "privacy/" }];
+    } else if (route.name === "terms") {
+      m.title = "이용약관 | " + b;
+      m.description = b + " 정보 안내 서비스의 성격, 정보의 정확성, 게시 중단, 금지 행위, 광고 게재에 관한 이용 조건입니다.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "이용약관", path: "terms/" }];
+    } else if (route.name === "404") {
+      m.title = "페이지를 찾을 수 없습니다 — " + b;
+    }
+    return m;
+  }
+
+  /* 구조화 데이터(JSON-LD) 객체 목록. baseUrl 은 "https://…/selfpick/" 형태 */
+  function structuredData(route, baseUrl) {
+    var m = pageMeta(route);
+    var b = brand();
+    var out = [];
+    var abs = function (path) { return baseUrl + (path || ""); };
+
+    if (route.name === "home") {
+      out.push({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: b,
+        alternateName: (window.SITE && window.SITE.brandEn) || undefined,
+        url: abs(""),
+        description: m.description,
+        inLanguage: "ko"
+      });
+    }
+
+    if (m.crumbs) {
+      out.push({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: m.crumbs.map(function (c, i) {
+          return { "@type": "ListItem", position: i + 1, name: c.label, item: abs(c.path) };
+        })
+      });
+    }
+
+    if (m.guide) {
+      var g = m.guide;
+      out.push({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: clip(g.title, 110),
+        description: m.description,
+        inLanguage: "ko",
+        datePublished: g.published || g.updated,
+        dateModified: g.updated,
+        mainEntityOfPage: abs("guide/" + g.slug + "/"),
+        author: { "@type": "Organization", name: b, url: abs("") },
+        publisher: { "@type": "Organization", name: b, url: abs("") },
+        articleSection: procName(g.processId)
+      });
+      if ((g.faq || []).length) {
+        out.push({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: g.faq.map(function (f) {
+            return { "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } };
+          })
+        });
+      }
+    }
+    return out;
+  }
+
+  /* 정적 페이지로 만들 라우트 전체 (빌드·사이트맵용) */
+  function allRoutes() {
+    var routes = [{ name: "home" }, { name: "vendors" }, { name: "guides" }, { name: "join" },
+      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }, { name: "regions" }];
+    realRegions().forEach(function (r) { routes.push({ name: "region", id: r.code }); });
+    window.CATEGORIES.forEach(function (c) {
+      routes.push({ name: "category", id: c.id });
+      c.processes.forEach(function (p) { routes.push({ name: "process", id: p.id }); });
+    });
+    window.GUIDES.forEach(function (g) { routes.push({ name: "guide", id: g.slug }); });
+    return routes;
+  }
+
+  /* 예전 해시 주소(#/guide/x 등) → 새 경로. 해당 없으면 null */
+  function legacyHashPath(hash) {
+    hash = String(hash || "");
+    if (!/^#\//.test(hash)) return null;          // #cost 같은 본문 앵커는 건드리지 않음
+    var parts = hash.slice(2).split("/").filter(Boolean);
+    if (!parts.length) return "";
+    switch (parts[0]) {
+      case "vendors": case "guides": case "join":
+      case "about": case "contact": case "privacy": case "terms": case "regions": return parts[0] + "/";
+      case "region":
+        return window.REGION_INDEX[parts[1]] && parts[1] !== "all" ? "region/" + parts[1] + "/" : "regions/";
+      case "category":
+        return findCategory(parts[1]) ? "category/" + parts[1] + "/" : "";
+      case "process":
+        return window.PROCESS_INDEX[parts[1]] ? "process/" + parts[1] + "/" : "";
+      case "guide":
+        return findGuide(parts[1]) ? "guide/" + parts[1] + "/" : "guides/";
+      default: return "";
+    }
+  }
+
+  window.SP = {
+    setRoot: function (r) { ROOT = r || ""; },
+    link: link,
+    esc: esc,
+    pathOf: pathOf,
+    renderRoute: renderRoute,
+    regionChipsHTML: regionChipsHTML,
+    hasFilter: hasFilter,
+    navKey: navKey,
+    pageMeta: pageMeta,
+    structuredData: structuredData,
+    allRoutes: allRoutes,
+    legacyHashPath: legacyHashPath,
+    JOIN_MAX_PROCESSES: JOIN_MAX_PROCESSES,
+    POLICY: { terms: policyFull("terms"), privacy: policyFull("privacy") },
+    policyFull: policyFull
+  };
+})(typeof window !== "undefined" ? window : this);
