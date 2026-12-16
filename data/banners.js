@@ -13,6 +13,9 @@
    - tagline   : 한 줄 소개 (30자 안팎)
    - status    : "sample" | "pending"  → 카드에 [샘플] / [입점 대기] 로 표시
    - premium   : true 이면 목록 상단 프리미엄 배너로 노출
+   - image     : (선택) 대표 사진 경로, 사이트 루트 기준 (예: "images/samples/x.svg")
+                 실제 업체 사진은 게시 동의를 받은 뒤에만 넣습니다
+   - imageAlt  : (선택) 사진 설명 문구
    상세페이지 링크는 쓰지 않습니다(외부 연결 없음).
    ========================================================= */
 
@@ -29,7 +32,9 @@ window.VENDORS = [
     tagline: "철거·폐기물 반출까지 하루 안에 정리하는 팀 (샘플)",
     status: "sample",
     premium: true,
-    premiumCategory: "demolition"
+    premiumCategory: "demolition",
+    image: "images/samples/demolition-sample.svg",
+    imageAlt: "철거 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "premium-wood-a",

@@ -715,6 +715,17 @@ main { display: block; padding: 26px 0 60px; }
   border-radius: 6px;
   padding: 4px 8px;
 }
+.premium-photo {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  width: 128px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+.vendor-photo { width: 100%; object-fit: cover; display: block; }
 .premium-body { flex: 1; min-width: 0; }
 .premium-body strong { font-size: 16.5px; letter-spacing: -.4px; display: block; }
 .premium-body span {
@@ -1346,6 +1357,8 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
   .article-body p { font-size: 15px; }
   .premium-card { flex-wrap: wrap; padding: 16px; }
   .premium-cta { width: 100%; text-align: center; }
+  .premium-photo { width: 100%; height: 140px; }
+  .premium-card.has-photo .premium-badge { position: absolute; z-index: 2; top: 26px; left: 26px; }
   .chip-row { flex-wrap: nowrap; }
   .filter-bar { position: static; }
   .table-wrap { overflow: visible; }
