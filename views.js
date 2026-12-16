@@ -174,33 +174,39 @@
     );
   }
 
+  var PIN_ICON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.8 4.8 0 0 0-4.8 4.8c0 3.6 4.8 8.2 4.8 8.2s4.8-4.6 4.8-8.2A4.8 4.8 0 0 0 8 1.5zm0 6.6a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="currentColor"/></svg>';
+  var PHONE_ICON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.3 1.8l2 2.3c.4.5.4 1.1 0 1.6l-.9 1c.7 1.4 1.8 2.6 3.2 3.3l1-.9c.5-.4 1.1-.4 1.6 0l2.2 2c.4.4.4 1.1 0 1.5l-1 1c-.8.8-2 1-3 .5C6.4 12.6 3.4 9.6 2 6.6c-.5-1-.3-2.2.5-3l1-1c.3-.4.5-.5.8-.8z" fill="currentColor"/></svg>';
+
   function vendorCard(v) {
     var cat = catOf(v.processes[0]);
     var statusTag = v.status === "pending"
-      ? '<span class="tag status-pending">입점 대기</span>'
-      : '<span class="tag status-sample">[샘플]</span>';
-    var procTags = v.processes.slice(0, 2).map(function (p) {
-      return '<span class="tag proc">' + esc(procName(p)) + "</span>";
-    }).join("");
-    if (v.processes.length > 2) {
-      procTags += '<span class="tag proc">+' + (v.processes.length - 2) + "</span>";
-    }
+      ? '<span class="vendor-status is-pending">입점 대기</span>'
+      : '<span class="vendor-status">[샘플]</span>';
+    // 1) 지역 · 세부 공정 배지를 카드에서 가장 먼저 보이게
+    var badges = '<span class="badge-region">' + PIN_ICON + esc(v.area || regionName(v.region)) + "</span>" +
+      v.processes.slice(0, 2).map(function (p) {
+        return '<span class="badge-proc">' + esc(procName(p)) + "</span>";
+      }).join("") +
+      (v.processes.length > 2 ? '<span class="badge-proc is-more">+' + (v.processes.length - 2) + "</span>" : "");
+
+    var media = v.image
+      ? '<img class="vendor-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '" loading="lazy" width="480" height="300" />' +
+        '<span class="media-badge">샘플 그림</span>'
+      : '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 준비 중</div>";
 
     return (
       '<article class="vendor-card">' +
-        (v.image
-          ? '<img class="vendor-thumb vendor-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '" loading="lazy" />'
-          : '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 영역 (샘플)</div>") +
-        '<div class="vendor-top">' +
-          "<h3 class=\"vendor-name\">" + esc(v.name) + "</h3>" + statusTag +
-        "</div>" +
-        '<div class="tag-row">' +
-          '<span class="tag region">' + esc(v.area || regionName(v.region)) + "</span>" + procTags +
-        "</div>" +
-        '<p class="vendor-tagline">' + esc(v.tagline) + "</p>" +
-        '<div class="vendor-foot">' +
-          '<span class="phone">' + esc(window.SAMPLE_PHONE) + "</span>" +
-          '<a class="mini-btn" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
+        '<div class="vendor-media">' + media + "</div>" +
+        '<div class="vendor-body">' +
+          '<div class="vendor-badges">' + badges + "</div>" +
+          '<div class="vendor-top">' +
+            '<h3 class="vendor-name">' + esc(v.name) + "</h3>" + statusTag +
+          "</div>" +
+          '<p class="vendor-tagline">' + esc(v.tagline) + "</p>" +
+          '<div class="vendor-foot">' +
+            '<span class="phone">' + PHONE_ICON + esc(window.SAMPLE_PHONE) + "</span>" +
+            '<a class="vendor-cta" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
+          "</div>" +
         "</div>" +
       "</article>"
     );
@@ -208,8 +214,7 @@
 
   function premiumCard(v) {
     return (
-      '<div class="premium-card' + (v.image ? " has-photo" : "") + '">' +
-        (v.image ? '<img class="premium-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '" loading="lazy" />' : "") +
+      '<div class="premium-card">' +
         '<span class="premium-badge">프리미엄</span>' +
         '<div class="premium-body">' +
           "<strong>" + esc(v.name) + " <small style=\"font-weight:600;opacity:.7\">[샘플]</small></strong>" +
