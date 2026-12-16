@@ -48,6 +48,20 @@ const problems = [];
 const idRe = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const procIds = Object.keys(sandbox.PROCESS_INDEX);
 procIds.forEach((id) => { if (!idRe.test(id)) problems.push(`공정 id 형식 오류: ${id}`); });
+// 일정표 실제 시공 순서: 25개 공정이 정확히 한 번씩
+{
+  const seen = {};
+  (sandbox.SCHEDULE_ORDER || []).forEach((ph) => (ph.steps || []).forEach((s) => {
+    if (!sandbox.PROCESS_INDEX[s.id]) problems.push(`SCHEDULE_ORDER: 없는 공정 ${s.id}`);
+    seen[s.id] = (seen[s.id] || 0) + 1;
+  }));
+  procIds.forEach((id) => { if (seen[id] !== 1) problems.push(`SCHEDULE_ORDER: 공정 ${id} 가 ${seen[id] || 0}번 들어 있습니다 (정확히 1번)`); });
+}
+// 일정표 기본 작업일 수: 0(기본 꺼짐) ~ 90 사이 정수
+procIds.forEach((id) => {
+  const d = sandbox.PROCESS_INDEX[id].days;
+  if (!Number.isInteger(d) || d < 0 || d > 90) problems.push(`공정 ${id}: days 는 0~90 정수여야 합니다 (지금 ${d})`);
+});
 const slugs = new Set();
 GUIDES.forEach((g) => {
   if (!idRe.test(g.slug)) problems.push(`가이드 slug 형식 오류: ${g.slug}`);
@@ -125,7 +139,9 @@ function buildPage(route, opts = {}) {
     ROUTE_ID: esc(route.id || ""),
     ROOT: root,
     HOME: SP.link(""),
-    NAV_HOME: nav === "home" ? active : "",
+    NAV_VENDORS: nav === "vendors" ? active : "",
+    NAV_REGIONS: nav === "regions" ? active : "",
+    NAV_SCHEDULE: nav === "schedule" ? active : "",
     NAV_GUIDES: nav === "guides" ? active : "",
     NAV_JOIN: nav === "join" ? active : "",
     FILTER_HIDDEN: hasFilter ? "" : " hidden",
@@ -147,7 +163,7 @@ for (const r of routes) outputs.set(SP.pathOf(r) + "index.html", buildPage(r));
 outputs.set("404.html", buildPage({ name: "404" }, { is404: true }));
 
 /* ---------- 4. sitemap.xml ---------- */
-const PRIORITY = { home: "1.0", guides: "0.8", guide: "0.8", category: "0.7", process: "0.7", vendors: "0.6", join: "0.4", regions: "0.6", region: "0.6", about: "0.4", contact: "0.3", privacy: "0.2", terms: "0.2" };
+const PRIORITY = { home: "1.0", guides: "0.8", guide: "0.8", category: "0.7", process: "0.7", vendors: "0.6", join: "0.4", regions: "0.6", region: "0.6", schedule: "0.7", about: "0.4", contact: "0.3", privacy: "0.2", terms: "0.2" };
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   "<!-- 자동 생성 — node scripts/build.mjs (주소는 data/site.js 의 SITE.siteUrl 기준) -->\n" +

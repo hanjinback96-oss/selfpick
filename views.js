@@ -46,6 +46,7 @@
       case "contact": return "contact/";
       case "privacy": return "privacy/";
       case "terms": return "terms/";
+      case "schedule": return "schedule/";
       default: return "";
     }
   }
@@ -387,14 +388,8 @@
   }
 
   /* ---------------- 화면: 홈 ---------------- */
-  function renderHome(state) {
-    var list = filteredVendors({ name: "home" }, state);
-    var premiumCount = list.filter(function (v) { return v.premium; }).length;
-    var countLabel = "총 <strong>" + list.length + "</strong>개 업체" +
-      (premiumCount ? " (프리미엄 " + premiumCount + " 포함)" : "") + " · 샘플 데이터" +
-      (state.region !== "all" ? " · " + esc(regionName(state.region)) : "") +
-      (state.q ? ' · 검색 "' + esc(state.q) + '"' : "");
-
+  /* 공정 고르기 블록 — 홈에서는 빼고 업체 찾기(vendors/) 화면에서 씁니다 */
+  function processPickerHTML() {
     var catCards = window.CATEGORIES.map(function (c, i) {
       return (
         '<a class="cat-card" href="' + link("category/" + c.id + "/") + '">' +
@@ -407,44 +402,71 @@
       );
     }).join("");
 
-    var procGroups = window.CATEGORIES.map(function (c) {
+    return (
+      '<section class="section">' +
+        '<div class="section-head"><h2>공정 대분류</h2><p>6개 분류 · 25개 세부 공정</p></div>' +
+        '<div class="cat-grid">' + catCards + "</div>" +
+      "</section>" +
+      '<section class="section">' +
+        '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
+        procGroupsHTML(function (p) { return "process/" + p.id + "/"; }) +
+      "</section>"
+    );
+  }
+
+  /* 대분류별 세부 공정 묶음. hrefOf(p) 가 null 이면 그 공정은 글자만 표시 */
+  function procGroupsHTML(hrefOf) {
+    return '<div class="proc-groups">' + window.CATEGORIES.map(function (c) {
       return (
         '<div class="proc-group">' +
           '<a class="proc-group-name" href="' + link("category/" + c.id + "/") + '"><span aria-hidden="true">' + c.icon + "</span>" + esc(c.name) + "</a>" +
           '<div class="proc-tags">' +
             c.processes.map(function (p) {
-              return '<a class="proc-tag" href="' + link("process/" + p.id + "/") + '">' + esc(p.name) + "</a>";
+              var h = hrefOf(p);
+              return h ? '<a class="proc-tag" href="' + link(h) + '">' + esc(p.name) + "</a>"
+                       : '<span class="proc-tag is-empty">' + esc(p.name) + "</span>";
             }).join("") +
           "</div>" +
         "</div>"
       );
+    }).join("") + "</div>";
+  }
+
+  /* ---------------- 화면: 홈 ----------------
+     손님이 가장 먼저 하는 일은 "우리 지역"을 고르는 것 → 지역 17곳을 첫 화면에 크게.
+     공정 대분류·세부 공정 고르기와 업체 목록은 업체 찾기(vendors/)·공정 가이드(guides/) 화면에 있습니다. */
+  function renderHome(state) {
+    var regionsBig = realRegions().map(function (r) {
+      var n = regionVendorCount(r.code);
+      return '<a class="hr-card" href="' + link("region/" + r.code + "/") + '">' +
+        "<strong>" + esc(r.name) + "</strong>" +
+        "<span>" + esc(r.full || r.name) + "</span>" +
+        '<em>업체 ' + n + "곳</em></a>";
     }).join("");
 
     return (
       '<div class="wrap">' +
 
-        '<section class="hero">' +
-         '<div class="hero-main">' +
-          '<span class="eyebrow">전국 17개 시·도 · 6대 분류 25개 공정</span>' +
-          "<h1>집수리 업체, <em>공정별로</em> 찾으세요</h1>" +
-          '<p class="lead">철거부터 입주청소까지. 원하는 공정과 지역을 고르면 해당 업체 목록이 바로 나옵니다. ' +
-            "공정 가이드에서 견적 기준과 확인 항목도 함께 확인하세요.</p>" +
-          '<form class="hero-search" id="heroSearch" action="' + link("vendors/") + '" method="get" role="search">' +
-            '<input type="search" id="heroInput" name="q" placeholder="예: 욕실, 도배, 부산" value="' + esc(state.q) + '" autocomplete="off" aria-label="업체 검색" />' +
-            "<button type=\"submit\">업체 찾기</button>" +
-          "</form>" +
-          '<div class="hero-stats">' +
-            "<div><strong>25</strong>세부 공정</div>" +
-            "<div><strong>17</strong>시·도</div>" +
-            "<div><strong>" + window.VENDORS.length + "</strong>샘플 업체</div>" +
-            "<div><strong>" + window.GUIDES.length + "</strong>공정 가이드</div>" +
+        // 첫 인사 — 광고 문구가 아니라 공감하는 인사. 업체를 보증하는 표현(믿을 수 있는·검증된 등)은 쓰지 않습니다.
+        '<section class="home-greet" aria-label="인사말">' +
+          '<p class="greet-hello">어서 오세요, ' + esc(brand()) + "입니다</p>" +
+          '<p class="greet-title">처음 꾸미는 내 집, 설레면서도 막막하셨죠?</p>' +
+          '<p class="greet-body">벽지 색 하나, 타일 한 장까지 내 손으로 골라 예쁘게 꾸미고 싶은 그 마음, 저희도 잘 알아요. ' +
+            "우리 동네 시공팀 찾기부터 공정별 체크리스트와 공사 일정까지, 우리 집이 조금씩 예뻐지는 모든 과정을 " +
+            esc(brand()) + "이 곁에서 차근차근 함께할게요.</p>" +
+        "</section>" +
+
+        '<section class="home-region" aria-labelledby="homeRegionTitle">' +
+          '<div class="hr-head">' +
+            '<span class="eyebrow">전국 17개 시·도</span>' +
+            '<h1 id="homeRegionTitle">어느 지역에서 <em>공사하세요?</em></h1>' +
+            '<p class="lead">지역을 고르면 그 지역에서 활동하는 인테리어 업체를 공정별로 보여 드리고, 공사 전에 확인할 점도 함께 안내합니다.</p>' +
           "</div>" +
-         "</div>" +
-          '<ol class="hero-steps" aria-label="이용 방법">' +
-            '<li><span class="step-no">01</span><div><strong>공정 고르기</strong><p>철거·목공·욕실처럼 필요한 공사를 고릅니다.</p></div></li>' +
-            '<li><span class="step-no">02</span><div><strong>지역 고르기</strong><p>17개 시·도 중 공사할 곳을 고르면 목록이 좁혀집니다.</p></div></li>' +
-            '<li><span class="step-no">03</span><div><strong>가이드로 확인하기</strong><p>견적 항목·체크리스트를 보고 업체에 직접 문의합니다.</p></div></li>' +
-          "</ol>" +
+          '<div class="hr-grid">' + regionsBig + "</div>" +
+          '<form class="hero-search hr-search" id="heroSearch" action="' + link("vendors/") + '" method="get" role="search">' +
+            '<input type="search" id="heroInput" name="q" placeholder="공정·업체명으로 찾기 (예: 욕실, 도배)" value="' + esc(state.q) + '" autocomplete="off" aria-label="업체 검색" />' +
+            '<button type="submit">검색</button>' +
+          "</form>" +
         "</section>" +
 
         '<ul class="trust-strip">' +
@@ -456,41 +478,11 @@
         adSlot(state, "top", "홈 상단") +
 
         '<section class="section">' +
-          '<div class="section-head"><h2>공정 대분류</h2><p>6개 분류 · 25개 세부 공정</p></div>' +
-          '<div class="cat-grid">' + catCards + "</div>" +
+          '<div class="section-head"><h2>공사 전에 읽어 보세요</h2><a class="more" href="' + link("guides/") + '">공정 가이드 전체 ›</a></div>' +
+          '<div class="guide-grid">' + window.GUIDES.slice(0, 3).map(guideCard).join("") + "</div>" +
         "</section>" +
 
-        '<section class="section">' +
-          '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
-          '<div class="proc-groups">' + procGroups + "</div>" +
-        "</section>" +
-
-        '<section class="section">' +
-          '<div class="section-head"><h2>지역으로 찾기</h2><a class="more" href="' + link("regions/") + '">지역 전체 보기 ›</a></div>' +
-          regionCards("") +
-        "</section>" +
-
-        adSlot(state, "listTop", "목록 상단") +
-
-        '<section class="section">' +
-          '<div class="section-head">' +
-            "<h2>업체 목록</h2>" +
-            '<p>지역 <strong>' + esc(state.region === "all" ? "전체" : regionName(state.region)) + "</strong>" +
-              (state.q ? ' · 검색 "' + esc(state.q) + '"' : "") + "</p>" +
-          "</div>" +
-          '<p class="count-line">' + countLabel + "</p>" +
-          vendorListHTML(list, { limit: 9 }) +
-        "</section>" +
-
-        adSlot(state, "listMiddle", "목록 중간") +
-
-        '<section class="section">' +
-          '<div class="section-head">' +
-            "<h2>공정 가이드</h2>" +
-            '<a class="more" href="' + link("guides/") + '">전체 가이드 보기 ›</a>' +
-          "</div>" +
-          '<div class="guide-grid">' + window.GUIDES.slice(0, 6).map(guideCard).join("") + "</div>" +
-        "</section>" +
+        scheduleLinkBox("") +
 
         '<section class="section">' +
           '<div class="cta-band">' +
@@ -534,19 +526,23 @@
 
     var head, crumbItems, procChips;
     if (route.name === "vendors") {
-      crumbItems = [{ label: "홈", path: "" }, { label: "업체 전체" }];
-      head = '<div class="page-head"><h1>업체 전체 목록</h1>' +
-        "<p>지역과 검색어로 걸러 볼 수 있습니다. 모든 업체는 시안용 샘플입니다.</p></div>";
+      crumbItems = [{ label: "홈", path: "" }, { label: "업체 찾기" }];
+      head = '<div class="page-head"><h1>업체 찾기</h1>' +
+        "<p>공정 대분류나 세부 공정을 고르거나, 위의 지역·검색어로 업체 목록을 걸러 보세요. 모든 업체는 시안용 샘플입니다.</p></div>" +
+        // 검색·지역 필터가 걸려 있으면 목록을 먼저 보여 주고, 없을 때만 공정 고르기를 위에 둡니다
+        (state.q || state.region !== "all" ? "" : processPickerHTML()) +
+        '<div class="section-head" style="margin-top:8px"><h2>업체 목록</h2></div>';
     } else if (proc) {
       crumbItems = [
         { label: "홈", path: "" },
+        { label: "업체 찾기", path: "vendors/" },
         { label: cat.name, path: "category/" + cat.id + "/" },
         { label: proc.name }
       ];
       head = '<div class="page-head"><h1>' + esc(proc.name) + " 업체</h1>" +
         "<p>" + esc(proc.summary) + "</p></div>";
     } else {
-      crumbItems = [{ label: "홈", path: "" }, { label: cat.name }];
+      crumbItems = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }, { label: cat.name }];
       head = '<div class="page-head"><h1>' + esc(cat.name) + " 업체</h1>" +
         "<p>" + esc(cat.summary) + "</p></div>";
     }
@@ -600,10 +596,6 @@
 
   /* ---------------- 화면: 가이드 목록 ---------------- */
   function renderGuides(state) {
-    var catTags = window.CATEGORIES.map(function (c) {
-      return '<a class="proc-tag" href="' + link("category/" + c.id + "/") + '">' + c.icon + " " + esc(c.name) + "</a>";
-    }).join("");
-
     var cards = window.GUIDES.slice().sort(function (a, b) {
       var ai = window.CATEGORIES.findIndex(function (c) { return c.id === a.categoryId; });
       var bi = window.CATEGORIES.findIndex(function (c) { return c.id === b.categoryId; });
@@ -616,9 +608,10 @@
         '<div class="page-head"><h1>공정 가이드</h1>' +
         "<p>공정별 범위·비용 기준·현장 확인 항목을 정리했습니다. 견적을 받기 전에 읽어 두면 비교가 쉬워집니다.</p></div>" +
         adSlot(state, "top", "가이드 목록 상단") +
+        scheduleLinkBox("") +
         '<section class="section">' +
-          '<div class="section-head"><h2>대분류로 업체 보기</h2><p>가이드를 읽은 뒤 해당 공정 업체를 확인하세요</p></div>' +
-          '<div class="proc-tags">' + catTags + "</div>" +
+          '<div class="section-head"><h2>공정 골라 가이드 보기</h2><p>분류 이름을 누르면 그 분류의 업체 목록으로 갑니다</p></div>' +
+          procGroupsHTML(function (p) { var g = guideForProcess(p.id); return g ? "guide/" + g.slug + "/" : null; }) +
         "</section>" +
         '<section class="section">' +
           '<div class="section-head"><h2>전체 가이드</h2><p>' + window.GUIDES.length + "편</p></div>" +
@@ -735,6 +728,7 @@
           "</header>" +
           '<div class="article-body">' +
             intro + toc + sections + costTable +
+            scheduleLinkBox(g.processId) +
             adSlot(state, "guideBottom", "가이드 본문 중간") +
             checklist + cautions + faq +
             relatedHTML +
@@ -745,6 +739,98 @@
           '<div class="section-head"><h2>다른 공정 가이드</h2><a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
           '<div class="guide-grid">' + moreGuides.map(guideCard).join("") + "</div>" +
         "</section>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 공정 일정표 ---------------- */
+  // 정적 HTML에는 공정 목록과 기본 기간만 그립니다. 날짜 계산·저장·CSV·인쇄는 app.js(setupSchedule)가 맡습니다.
+  function scheduleLinkBox(processId) {
+    return (
+      '<div class="notice-box sched-cta">' +
+        "<strong>공사 날짜를 미리 잡아 보세요</strong>" +
+        "시작일만 고르면 25개 공정이 실제 시공 순서대로 권장 기간과 날짜가 채워지는 일정표가 있습니다. CSV로 받아 엑셀에서 열거나 A4로 인쇄할 수 있습니다. " +
+        '<a href="' + link("schedule/" + (processId ? "#proc-" + processId : "")) + '">공정 일정표 열기 ›</a>' +
+      "</div>"
+    );
+  }
+
+  function renderSchedule(state) {
+    var no = 0;
+    // 실제 시공 순서(data/categories.js 의 SCHEDULE_ORDER)로 묶어 그립니다
+    var body = window.SCHEDULE_ORDER.map(function (ph, pi) {
+      return (
+        '<tbody class="sched-group">' +
+          '<tr class="sched-cat"><th colspan="6" scope="colgroup"><span class="s-phase">' + (pi + 1) + "단계</span> " + esc(ph.phase) + "</th></tr>" +
+          ph.steps.map(function (step) {
+            var p = window.PROCESS_INDEX[step.id];
+            no += 1;
+            var g = guideForProcess(p.id);
+            var on = (p.days || 0) > 0;
+            var days = on ? p.days : 1;
+            return (
+              '<tr class="sched-row' + (on ? "" : " is-off") + '" id="proc-' + esc(p.id) + '" data-id="' + esc(p.id) + '" data-phase="' + esc(ph.phase) + '" data-days="' + days + '" data-on="' + (on ? 1 : 0) + '">' +
+                '<td class="s-on-cell"><input type="checkbox" class="s-on"' + (on ? " checked" : "") + ' aria-label="' + esc(p.name) + ' 일정에 넣기" /></td>' +
+                '<td class="s-name">' +
+                  '<span class="s-no">' + (no < 10 ? "0" : "") + no + "</span>" +
+                  "<strong>" + esc(p.name) + "</strong>" +
+                  (g ? '<a class="s-guide" href="' + link("guide/" + g.slug + "/") + '">가이드</a>' : "") +
+                  '<small class="s-sub">' + esc(p.categoryName) + (step.note ? " · " + esc(step.note) : "") + "</small>" +
+                "</td>" +
+                '<td class="s-days-cell" data-label="기간"><input type="number" class="s-days" min="1" max="90" value="' + days + '" inputmode="numeric" aria-label="' + esc(p.name) + ' 작업일 수" /><span>일</span></td>' +
+                '<td data-label="시작"><input type="date" class="s-start" aria-label="' + esc(p.name) + ' 시작일" /><button type="button" class="s-auto" hidden title="앞 공정에 맞춰 자동 계산">자동</button></td>' +
+                '<td data-label="종료"><input type="date" class="s-end" aria-label="' + esc(p.name) + ' 종료일" /></td>' +
+                '<td class="s-memo-cell" data-label="메모"><input type="text" class="s-memo" maxlength="80" placeholder="예: 견적 3곳 비교, 자재 주문" aria-label="' + esc(p.name) + ' 메모" /></td>' +
+              "</tr>"
+            );
+          }).join("") +
+        "</tbody>"
+      );
+    }).join("");
+
+    return (
+      '<div class="wrap">' +
+        '<div class="sched-screen">' +
+          crumbs([{ label: "홈", path: "" }, { label: "공정 일정표" }]) +
+          '<div class="page-head"><h1>셀프 인테리어 공정 일정표</h1>' +
+            "<p>공사 시작일을 고르면 25개 공정이 실제 시공 순서(철거 → 설비·전기·창호 → 방수·목공 → 타일·욕실 → 벽·바닥 마감 → 가구·설치 → 마무리)대로 권장 기간과 날짜가 채워집니다. 하지 않는 공정은 끄고, 날짜와 메모는 직접 고칠 수 있습니다.</p></div>" +
+
+          '<section class="sched-panel" aria-label="일정표 설정">' +
+            '<div class="sched-controls">' +
+              '<label class="sched-start"><span>공사 시작일</span><input type="date" id="sStart" /></label>' +
+              '<label class="check"><input type="checkbox" id="sSkipWeekend" /> 주말(토·일)은 작업일에서 빼기</label>' +
+            "</div>" +
+            '<p class="sched-summary" id="sSummary" role="status">시작일을 고르면 날짜가 채워집니다.</p>' +
+            '<div class="sched-actions">' +
+              '<button type="button" class="submit-btn" id="sCsv">CSV 다운로드 (엑셀)</button>' +
+              '<button type="button" class="ghost-btn" id="sPrintBtn">인쇄 / PDF 저장</button>' +
+              '<button type="button" class="ghost-btn" id="sReset">처음 상태로</button>' +
+            "</div>" +
+            '<p class="sched-saved" id="sSaved">입력한 내용은 이 브라우저에 자동 저장됩니다.</p>' +
+          "</section>" +
+
+          '<div class="sched-table-wrap">' +
+            '<table class="sched-table">' +
+              '<thead><tr><th scope="col">사용</th><th scope="col">공정</th><th scope="col">기간</th><th scope="col">시작일</th><th scope="col">종료일</th><th scope="col">메모</th></tr></thead>' +
+              body +
+            "</table>" +
+          "</div>" +
+
+          '<div class="cost-note sched-note">' +
+            "<strong>기간은 예시 기본값입니다.</strong> 25평 아파트 전체 공사를 가정한 작업일 수로, 가이드에 기간이 적힌 공정은 그 범위 안에서 정했습니다. " +
+            "실제 기간은 현장 상태, 업체 일정, 자재 수급, 방수·미장 양생 시간에 따라 달라지니 견적 때 업체와 꼭 확인하세요. " +
+            "순서는 공정 가이드에 적힌 선후 관계(배관·배선은 목공 전, 목공은 도배 전, 방수 후 타일, 줄눈은 청소 전 등)를 따른 일반적인 흐름입니다. " +
+            "실제 현장에서는 여러 공정이 겹쳐 진행되거나, 전기·에어컨처럼 배선·배관과 기구 설치가 두 번에 나뉘기도 하니 업체 일정에 맞춰 시작일을 직접 고치세요. " +
+            "턴키·종합인테리어는 업체가 전체 일정을 관리하는 방식이라 기본으로 꺼 두었습니다." +
+          "</div>" +
+          '<p class="sched-privacy">일정표 내용은 이 브라우저에만 저장되며 ' + esc(brand()) + " 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 함께 지워집니다.</p>" +
+
+          '<section class="section">' +
+            '<div class="section-head"><h2>공정별 가이드</h2><a class="more" href="' + link("guides/") + '">전체 가이드 보기 ›</a></div>' +
+            '<div class="guide-grid">' + window.GUIDES.slice(0, 3).map(guideCard).join("") + "</div>" +
+          "</section>" +
+        "</div>" +
+        '<div class="sched-print" id="sPrintArea" aria-hidden="true"></div>' +
       "</div>"
     );
   }
@@ -973,7 +1059,10 @@
         ((window.SITE && window.SITE.joinForm && window.SITE.joinForm.provider)
           ? " 신청서 수신을 위해 " + esc(window.SITE.joinForm.provider) + "의 폼 수신 서비스를 이용하며, 해당 업체에 신청서 보관을 위탁합니다."
           : " 신청서는 이메일로 접수됩니다.") + "</p>" +
-        "<h3>11. 개인정보 보호 문의</h3>" +
+        "<h3>11. 공정 일정표 저장</h3>" +
+        "<p>공정 일정표에 입력한 시작일·공정 선택·날짜·메모는 이용자의 브라우저 저장소(localStorage)에만 저장되며, 운영자 서버로 전송되거나 수집되지 않습니다. " +
+        "브라우저의 사이트 데이터를 삭제하거나 일정표의 '처음 상태로' 버튼을 누르면 지워집니다.</p>" +
+        "<h3>12. 개인정보 보호 문의</h3>" +
         "<p>개인정보 열람·정정·삭제, 업체 정보 게시 중단 요청은 아래 연락처로 접수하며, 접수 후 영업일 2일 이내에 처리 결과를 안내합니다.</p>" +
         contactLine();
     }
@@ -1095,6 +1184,7 @@
       case "guide": return renderGuide(route.id, state);
       case "join": return renderJoin(state);
       case "regions": return renderRegions();
+      case "schedule": return renderSchedule(state);
       case "region": return renderRegion(route.id, state);
       case "about": return renderAbout();
       case "contact": return renderContact();
@@ -1107,15 +1197,17 @@
 
   /* 필터 바(지역·검색)를 보여 줄 화면 */
   function hasFilter(route) {
-    return ["home", "vendors", "category", "process"].indexOf(route.name) !== -1;
+    return ["vendors", "category", "process"].indexOf(route.name) !== -1;
   }
 
   /* 상단 메뉴 활성 키 */
   function navKey(route) {
     if (route.name === "guide" || route.name === "guides") return "guides";
     if (route.name === "join") return "join";
-    if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
-    return "home";
+    if (route.name === "regions" || route.name === "region") return "regions";
+    if (route.name === "schedule") return "schedule";
+    if (["home", "404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
+    return "vendors";   // 업체 찾기: vendors · category · process
   }
 
   /* ---------------- 페이지 메타 (제목·설명·구조화 데이터) ---------------- */
@@ -1138,15 +1230,15 @@
     if (route.name === "home") {
       m.description = "철거, 목공, 도배, 마루, 타일, 전기, 샷시, 주방, 욕실, 입주청소까지. 전국 17개 시·도에서 공정별 인테리어 업체를 찾고 공정 가이드로 견적 기준을 확인하세요.";
     } else if (route.name === "vendors") {
-      m.title = "인테리어 업체 전체 목록 — " + b;
+      m.title = "업체 찾기 — 공정 대분류·세부 공정·지역별 인테리어 업체 | " + b;
       m.description = "전국 17개 시·도, 25개 세부 공정의 인테리어 업체를 지역과 검색어로 찾아보세요. 사전 동의를 받은 업체만 게시합니다.";
-      m.crumbs = [{ label: "홈", path: "" }, { label: "업체 전체", path: "vendors/" }];
+      m.crumbs = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }];
     } else if (route.name === "category") {
       var c = findCategory(route.id);
       if (c) {
         m.title = c.name + " 업체 찾기 — " + c.processes.map(function (p) { return p.name.replace(/\(.*\)/, ""); }).slice(0, 3).join("·") + " | " + b;
         m.description = clip(c.summary + " 세부 공정: " + c.processes.map(function (p) { return p.name; }).join(", ") + ".", 155);
-        m.crumbs = [{ label: "홈", path: "" }, { label: c.name, path: "category/" + c.id + "/" }];
+        m.crumbs = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }, { label: c.name, path: "category/" + c.id + "/" }];
       }
     } else if (route.name === "process") {
       var p = window.PROCESS_INDEX[route.id];
@@ -1157,6 +1249,7 @@
           (own ? " 비용 기준·체크리스트 가이드도 함께 보세요." : " 견적 전 확인 항목을 살펴보세요."), 155);
         m.crumbs = [
           { label: "홈", path: "" },
+          { label: "업체 찾기", path: "vendors/" },
           { label: p.categoryName, path: "category/" + p.categoryId + "/" },
           { label: p.name, path: "process/" + p.id + "/" }
         ];
@@ -1198,6 +1291,10 @@
           { label: rg.name, path: "region/" + rg.code + "/" }
         ];
       }
+    } else if (route.name === "schedule") {
+      m.title = "셀프 인테리어 공정 일정표 — 시작일만 고르면 25개 공정 날짜 자동 계산 | " + b;
+      m.description = "공사 시작일을 고르면 철거부터 입주청소까지 25개 공정이 실제 시공 순서대로 권장 기간과 날짜가 채워집니다. 공정을 켜고 끄고 날짜·메모를 고친 뒤 CSV(엑셀)로 받거나 A4로 인쇄하세요.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "공정 일정표", path: "schedule/" }];
     } else if (route.name === "about") {
       m.title = b + " 소개 — 운영 원칙과 가이드 작성 기준";
       m.description = b + "은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다.";
@@ -1280,7 +1377,8 @@
   /* 정적 페이지로 만들 라우트 전체 (빌드·사이트맵용) */
   function allRoutes() {
     var routes = [{ name: "home" }, { name: "vendors" }, { name: "guides" }, { name: "join" },
-      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }, { name: "regions" }];
+      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }, { name: "regions" },
+      { name: "schedule" }];
     realRegions().forEach(function (r) { routes.push({ name: "region", id: r.code }); });
     window.CATEGORIES.forEach(function (c) {
       routes.push({ name: "category", id: c.id });
@@ -1298,7 +1396,7 @@
     if (!parts.length) return "";
     switch (parts[0]) {
       case "vendors": case "guides": case "join":
-      case "about": case "contact": case "privacy": case "terms": case "regions": return parts[0] + "/";
+      case "about": case "contact": case "privacy": case "terms": case "regions": case "schedule": return parts[0] + "/";
       case "region":
         return window.REGION_INDEX[parts[1]] && parts[1] !== "all" ? "region/" + parts[1] + "/" : "regions/";
       case "category":

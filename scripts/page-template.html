@@ -15,8 +15,8 @@
 <meta property="og:description" content="{{DESCRIPTION}}" />
 <meta property="og:url" content="{{CANONICAL}}" />
 <meta name="twitter:card" content="summary" />
-<meta name="theme-color" content="#0a0a0a" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a56db'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#1f3a2e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a2e'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23f2b38f'%3ES%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="{{ROOT}}styles.css" />
 
 <!-- 애드센스: data/site.js 의 SITE.adsense.enabled 를 true 로 바꾸고 빌드하면 아래에 스크립트가 들어갑니다. -->
@@ -38,7 +38,9 @@
     </a>
 
     <nav class="main-nav" aria-label="주요 메뉴">
-      <a href="{{HOME}}" data-nav="home"{{NAV_HOME}}>업체 찾기</a>
+      <a href="{{ROOT}}vendors/" data-nav="vendors"{{NAV_VENDORS}}>업체 찾기</a>
+      <a href="{{ROOT}}regions/" data-nav="regions"{{NAV_REGIONS}}>지역별</a>
+      <a href="{{ROOT}}schedule/" data-nav="schedule"{{NAV_SCHEDULE}}>일정표</a>
       <a href="{{ROOT}}guides/" data-nav="guides"{{NAV_GUIDES}}>공정 가이드</a>
       <a href="{{ROOT}}join/" data-nav="join"{{NAV_JOIN}}>입점 안내</a>
 {{AD_TOGGLE}}    </nav>
@@ -81,6 +83,8 @@
         <a href="{{ROOT}}contact/">문의</a>
         <a href="{{ROOT}}join/">입점 안내</a>
         <a href="{{ROOT}}guides/">공정 가이드</a>
+        <a href="{{ROOT}}regions/">지역별 업체</a>
+        <a href="{{ROOT}}schedule/">공정 일정표</a>
       </div>
     </div>
 

@@ -5,6 +5,9 @@
      (통계·숫자 없이 기후·지형·주거 형태 등 일반적인 특성만 적습니다)
    - window.CATEGORIES: 6대 대분류 / 25개 세부 공정
    세부 공정을 추가·삭제하려면 processes 배열만 고치면 됩니다.
+   days: 공정 일정표(/schedule/)의 기본 작업일 수 — 25평 아파트 전체 공사를 가정한 '예시값'입니다.
+         가이드 본문에 기간이 적힌 공정(철거·도배·마루·샷시·욕실·주방 등)은 그 범위 안에서 정했고,
+         나머지는 사용자가 고쳐 쓰는 출발점입니다. 0이면 일정표에서 기본으로 꺼집니다.
    (id는 URL(#/process/xxx)과 배너 데이터 연결에 쓰이므로 영문 소문자·하이픈으로)
    ========================================================= */
 
@@ -141,24 +144,28 @@ window.CATEGORIES = [
       {
         id: "general-demolition",
         name: "일반철거",
+        days: 3,
         summary: "전체 철거, 골조 손상 없이 마감재를 걷어내는 기본 공정",
         keywords: ["전체철거", "내부철거", "철거비용"]
       },
       {
         id: "floor-demolition",
         name: "마루철거",
+        days: 1,
         summary: "기존 마루·장판·합판 바닥을 걷어내고 바탕을 정리하는 공정",
         keywords: ["마루철거", "장판철거", "바닥철거"]
       },
       {
         id: "partial-demolition",
         name: "부분철거·폐기물",
+        days: 1,
         summary: "욕실·주방 등 일부만 철거하고 폐기물을 반출·처리하는 공정",
         keywords: ["부분철거", "폐기물처리", "폐기물반출"]
       },
       {
         id: "waterproofing",
         name: "방수·미장",
+        days: 3,
         summary: "욕실·베란다 방수와 벽체 미장으로 다음 공정의 바탕을 만드는 공정",
         keywords: ["욕실방수", "미장", "바탕정리"]
       }
@@ -173,30 +180,35 @@ window.CATEGORIES = [
       {
         id: "carpentry",
         name: "목공(몰딩·가벽·아트월)",
+        days: 4,
         summary: "천장·가벽·몰딩·아트월 등 목재로 공간 구조와 선을 잡는 공정",
         keywords: ["목공", "가벽", "몰딩", "아트월"]
       },
       {
         id: "window-frame",
         name: "샷시·창호",
+        days: 2,
         summary: "창호 교체·신규 시공으로 단열과 방음, 채광을 개선하는 공정",
         keywords: ["샷시", "창호교체", "이중창"]
       },
       {
         id: "partition-door",
         name: "중문·폴딩도어",
+        days: 1,
         summary: "현관 중문, 거실 폴딩도어로 공간을 나누고 냉·난방 손실을 줄이는 공정",
         keywords: ["중문", "폴딩도어", "슬라이딩도어"]
       },
       {
         id: "door-frame",
         name: "문·문틀 교체",
+        days: 1,
         summary: "방문·욕실문과 문틀을 교체해 마감과 방음을 함께 잡는 공정",
         keywords: ["문교체", "문틀", "도어"]
       },
       {
         id: "metal-glass",
         name: "금속·유리",
+        days: 1,
         summary: "난간·핸드레일·유리 파티션 등 금속과 유리로 마감하는 공정",
         keywords: ["금속공사", "유리파티션", "난간"]
       }
@@ -211,30 +223,35 @@ window.CATEGORIES = [
       {
         id: "wallpaper",
         name: "도배(실크·합지)",
+        days: 2,
         summary: "실크·합지 도배로 벽과 천장 마감을 새로 하는 공정",
         keywords: ["도배", "실크도배", "합지도배", "도배비용"]
       },
       {
         id: "flooring",
         name: "마루(강마루·원목·장판)",
+        days: 2,
         summary: "강마루·원목·장판 중 예산과 용도에 맞춰 바닥을 시공하는 공정",
         keywords: ["강마루", "원목마루", "장판", "바닥시공"]
       },
       {
         id: "tile",
         name: "타일(욕실·현관·주방)",
+        days: 3,
         summary: "욕실·현관·주방의 타일을 붙이고 줄눈까지 마무리하는 공정",
         keywords: ["욕실타일", "현관타일", "주방타일", "타일시공"]
       },
       {
         id: "interior-film",
         name: "인테리어 필름",
+        days: 2,
         summary: "문·몰딩·싱크대 상판 등 기존 자재 위에 필름을 씌우는 부분 시공",
         keywords: ["인테리어필름", "필름시공", "문필름"]
       },
       {
         id: "paint",
         name: "페인트·탄성코트",
+        days: 2,
         summary: "벽체 페인트와 외벽 탄성코트로 색과 방수 성능을 함께 잡는 공정",
         keywords: ["페인트", "탄성코트", "벽도장"]
       }
@@ -249,24 +266,28 @@ window.CATEGORIES = [
       {
         id: "electric-light",
         name: "전기·조명(배선·매입등)",
+        days: 2,
         summary: "콘센트·스위치 증설, 배선 정리와 매입등·간접조명 시공",
         keywords: ["전기공사", "매입등", "간접조명", "콘센트증설"]
       },
       {
         id: "plumbing",
         name: "설비·배관·누수",
+        days: 2,
         summary: "급수·배수 배관 교체와 누수 탐지·보수 작업",
         keywords: ["배관교체", "누수탐지", "설비공사"]
       },
       {
         id: "hvac",
         name: "시스템에어컨·냉난방",
+        days: 2,
         summary: "시스템에어컨 배관 매립과 실내기 설치, 냉난방 설비 정비",
         keywords: ["시스템에어컨", "에어컨설치", "냉난방"]
       },
       {
         id: "ventilation",
         name: "환기·주방후드",
+        days: 1,
         summary: "환기 덕트와 주방 후드 배기 계통을 잡는 공정",
         keywords: ["환기시스템", "주방후드", "덕트"]
       }
@@ -281,24 +302,28 @@ window.CATEGORIES = [
       {
         id: "kitchen",
         name: "싱크대·주방가구",
+        days: 2,
         summary: "싱크대·상판·수납장을 포함한 주방 전체 교체 또는 부분 교체",
         keywords: ["싱크대교체", "주방인테리어", "주방가구"]
       },
       {
         id: "bathroom",
         name: "욕실 리모델링",
+        days: 5,
         summary: "도기·수전·타일·방수·환풍기를 한 번에 정리하는 욕실 공사",
         keywords: ["욕실리모델링", "욕실교체", "욕실공사"]
       },
       {
         id: "fixture",
         name: "수전·위생기구 교체",
+        days: 1,
         summary: "주방·세면 수전, 변기·세면기 등 위생도기를 교체하는 공정",
         keywords: ["수전교체", "변기교체", "세면기", "위생기구"]
       },
       {
         id: "builtin",
         name: "붙박이장·맞춤가구", 
+        days: 2,
         summary: "치수에 맞춘 붙박이장·신발장·드레스룸 등 맞춤 가구 시공",
         keywords: ["붙박이장", "맞춤가구", "드레스룸"]
       }
@@ -313,18 +338,21 @@ window.CATEGORIES = [
       {
         id: "cleaning",
         name: "입주청소·준공청소",
+        days: 1,
         summary: "공사 분진과 오염을 정리하는 준공청소, 입주 전 최종 청소",
         keywords: ["입주청소", "준공청소", "이사청소"]
       },
       {
         id: "grout-coating",
         name: "줄눈·코팅",
+        days: 1,
         summary: "욕실·주방 줄눈 보수와 상판·바닥 코팅으로 오염을 줄이는 마감",
         keywords: ["줄눈보수", "줄눈시공", "코팅"]
       },
       {
         id: "turnkey",
         name: "턴키·종합인테리어",
+        days: 0,            // 일정표 기본 꺼짐 (업체가 전체 일정을 관리하는 방식)
         summary: "설계부터 철거·시공·마감까지 한 업체가 총괄하는 종합 공사",
         keywords: ["종합인테리어", "턴키", "아파트리모델링"]
       }
@@ -342,6 +370,7 @@ window.PROCESS_INDEX = (function () {
         name: p.name,
         summary: p.summary,
         keywords: p.keywords || [],
+        days: p.days || 0,
         categoryId: cat.id,
         categoryName: cat.name
       };
@@ -355,3 +384,53 @@ window.REGION_INDEX = (function () {
   window.REGIONS.forEach(function (r) { map[r.code] = r; });
   return map;
 })();
+
+/* ---------------------------------------------------------
+   공정 일정표(/schedule/)의 실제 시공 순서
+   - 공정 가이드에 적힌 선후 관계를 따릅니다:
+     철거 → 설비 배관·전기 배선·에어컨 배관(목공으로 막기 전) → 창호·방수 → 목공(문틀 포함)
+     → 타일·욕실 → 필름·도장·도배 → 마루 → 가구·기구·문짝 → 줄눈 → 입주청소
+   - 25개 공정 id가 정확히 한 번씩 들어가야 합니다 (빌드에서 점검).
+   - note: 일정표 공정 이름 아래에 작게 보이는 안내 (숫자·통계는 넣지 않습니다)
+   --------------------------------------------------------- */
+window.SCHEDULE_ORDER = [
+  { phase: "철거", steps: [
+    { id: "general-demolition" },
+    { id: "floor-demolition" },
+    { id: "partial-demolition" }
+  ] },
+  { phase: "설비·전기·창호", steps: [
+    { id: "plumbing", note: "철거 직후 배관 상태와 누수를 먼저 확인" },
+    { id: "electric-light", note: "배선·콘센트 위치 작업 — 조명기구는 마감 후 설치" },
+    { id: "hvac", note: "냉매 배관은 목공 전에 — 실내기는 마감 후 설치" },
+    { id: "ventilation", note: "덕트 위치는 천장 목공 전에 확정" },
+    { id: "window-frame" }
+  ] },
+  { phase: "방수·목공", steps: [
+    { id: "waterproofing", note: "욕실 니치·젠다이 위치는 방수 전에 확정" },
+    { id: "carpentry", note: "설비·전기 배선 다음, 도배 전" },
+    { id: "door-frame", note: "문틀은 목공 단계 — 문짝은 도배·바닥 후" },
+    { id: "metal-glass" }
+  ] },
+  { phase: "타일·욕실", steps: [
+    { id: "tile", note: "방수 양생이 끝난 뒤 시공" },
+    { id: "bathroom" }
+  ] },
+  { phase: "벽·바닥 마감", steps: [
+    { id: "interior-film" },
+    { id: "paint" },
+    { id: "wallpaper" },
+    { id: "flooring" }
+  ] },
+  { phase: "가구·설치", steps: [
+    { id: "kitchen" },
+    { id: "builtin" },
+    { id: "fixture" },
+    { id: "partition-door", note: "바닥재 시공 후 설치" }
+  ] },
+  { phase: "마무리", steps: [
+    { id: "grout-coating", note: "줄눈은 청소 전, 코팅은 청소 후 가구 반입 전" },
+    { id: "cleaning" },
+    { id: "turnkey", note: "업체가 전체 일정을 맡는 방식 — 기본 꺼짐" }
+  ] }
+];
