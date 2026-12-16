@@ -75,6 +75,10 @@ sandbox.VENDORS.forEach((v) => {
   // 데이터 규칙 1: 시안 단계에서는 샘플만
   if (!/샘플/.test(v.name)) problems.push(`업체 ${v.id}: 이름에 '샘플' 표시가 없습니다 (실제 업체는 동의 확인 후에만)`);
   if (["sample", "pending"].indexOf(v.status) === -1) problems.push(`업체 ${v.id}: status 는 sample 또는 pending`);
+  if (v.image !== undefined) {
+    if (!/^images\/[a-z0-9\/._-]+\.(svg|png|jpe?g|webp)$/.test(v.image)) problems.push(`업체 ${v.id}: image 는 images/ 아래 파일 경로여야 합니다 (${v.image})`);
+    else if (!fs.existsSync(path.join(ROOT_DIR, v.image))) problems.push(`업체 ${v.id}: image 파일이 없습니다 (${v.image})`);
+  }
 });
 if (sandbox.SAMPLE_PHONE !== "010-0000-0000") problems.push("SAMPLE_PHONE 은 010-0000-0000 이어야 합니다");
 // 애드센스 설정

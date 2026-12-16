@@ -188,7 +188,9 @@
 
     return (
       '<article class="vendor-card">' +
-        '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 영역 (샘플)</div>" +
+        (v.image
+          ? '<img class="vendor-thumb vendor-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '" loading="lazy" />'
+          : '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 영역 (샘플)</div>") +
         '<div class="vendor-top">' +
           "<h3 class=\"vendor-name\">" + esc(v.name) + "</h3>" + statusTag +
         "</div>" +
@@ -206,7 +208,8 @@
 
   function premiumCard(v) {
     return (
-      '<div class="premium-card">' +
+      '<div class="premium-card' + (v.image ? " has-photo" : "") + '">' +
+        (v.image ? '<img class="premium-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '" loading="lazy" />' : "") +
         '<span class="premium-badge">프리미엄</span>' +
         '<div class="premium-body">' +
           "<strong>" + esc(v.name) + " <small style=\"font-weight:600;opacity:.7\">[샘플]</small></strong>" +
