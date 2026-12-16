@@ -95,15 +95,18 @@ window.VENDORS = [
   /* ---------- 철거·기초 ---------- */
   {
     id: "v-dem-01", name: "샘플철거 1호", region: "seoul", area: "서울 강서",
-    processes: ["general-demolition"], tagline: "아파트 전체 철거, 폐기물 반출 포함", status: "sample"
+    processes: ["general-demolition"], tagline: "아파트 전체 철거, 폐기물 반출 포함", status: "sample",
+    image: "images/samples/demolition-1.svg", imageAlt: "전체 철거를 마친 빈 방 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-02", name: "샘플철거 2호", region: "gyeonggi", area: "경기 수원",
-    processes: ["general-demolition", "floor-demolition"], tagline: "마루·장판 철거 후 바탕 정리", status: "sample"
+    processes: ["general-demolition", "floor-demolition"], tagline: "마루·장판 철거 후 바탕 정리", status: "sample",
+    image: "images/samples/demolition-2.svg", imageAlt: "마루를 걷어내는 바닥 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-03", name: "샘플철거 3호", region: "busan", area: "부산 사상",
-    processes: ["partial-demolition"], tagline: "욕실·주방 부분철거 전문", status: "sample"
+    processes: ["partial-demolition"], tagline: "욕실·주방 부분철거 전문", status: "sample",
+    image: "images/samples/demolition-3.svg", imageAlt: "욕실 타일 부분 철거 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-04", name: "샘플철거 4호", region: "incheon", area: "인천 남동",

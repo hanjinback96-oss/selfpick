@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="전체 철거를 마친 빈 방 샘플 그림">
+  <!-- 셀프픽 시안용 샘플 그림 — 실제 업체·현장 사진이 아닙니다 -->
+  <rect width="320" height="200" fill="#e9dfcf"/>
+  <!-- 뒷벽(시멘트 바탕) -->
+  <path d="M70 30h180v110H70z" fill="#cfc6b8"/>
+  <!-- 옆벽 -->
+  <path d="M0 0l70 30v110L0 200z" fill="#bdb3a4"/>
+  <path d="M320 0l-70 30v110l70 60z" fill="#c6bcad"/>
+  <!-- 천장 -->
+  <path d="M0 0h320l-70 30H70z" fill="#ddd5c8"/>
+  <!-- 바닥(콘크리트) -->
+  <path d="M70 140h180l70 60H0z" fill="#a99f91"/>
+  <!-- 노출된 전선·배관 -->
+  <path d="M110 30v40h30M200 30v70" fill="none" stroke="#2f5d46" stroke-width="3"/>
+  <circle cx="140" cy="70" r="4" fill="#2f5d46"/>
+  <!-- 창 -->
+  <rect x="150" y="56" width="70" height="52" fill="#d6e4da" stroke="#8a7f70" stroke-width="3"/>
+  <!-- 폐기물 자루 -->
+  <path d="M30 186c-4-26 6-38 24-38s28 12 24 38z" fill="#fff" stroke="#9c9080" stroke-width="2"/>
+  <path d="M84 190c-3-20 5-30 19-30s22 10 19 30z" fill="#f4efe6" stroke="#9c9080" stroke-width="2"/>
+  <!-- 샘플 표시 -->
+  <rect x="218" y="176" width="92" height="18" rx="9" fill="#1f3a2e" opacity=".85"/>
+  <text x="264" y="189" font-family="sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">샘플 이미지</text>
+</svg>
