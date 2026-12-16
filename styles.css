@@ -392,6 +392,16 @@ main { display: block; padding: 26px 0 60px; }
 .cta-ghost:hover { border-color: #fff; color: #fff; }
 
 /* ───────────── 홈: 지역 먼저 ───────────── */
+.home-greet {
+  background: var(--blue-soft);
+  border: 1px solid var(--blue-line);
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+}
+.greet-hello { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--blue); }
+.greet-title { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.4; letter-spacing: -.6px; color: var(--black); }
+.greet-body { margin: 0; max-width: 760px; font-size: 15px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; }
 .home-region {
   background:
     radial-gradient(90% 120% at 100% 0%, rgba(26, 86, 219, .45) 0%, rgba(26, 86, 219, 0) 60%),
@@ -1256,6 +1266,9 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 }
 
 @media (max-width: 720px) {
+  .home-greet { padding: 18px 16px; border-radius: 16px; margin-bottom: 12px; }
+  .greet-title { font-size: 19px; }
+  .greet-body { font-size: 14.5px; }
   .home-region { padding: 24px 16px 20px; border-radius: 16px; }
   .home-region h1 { font-size: 26px; letter-spacing: -.8px; }
   .home-region .lead { font-size: 14px; }

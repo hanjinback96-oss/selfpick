@@ -447,6 +447,15 @@
     return (
       '<div class="wrap">' +
 
+        // 첫 인사 — 광고 문구가 아니라 공감하는 인사. 업체를 보증하는 표현(믿을 수 있는·검증된 등)은 쓰지 않습니다.
+        '<section class="home-greet" aria-label="인사말">' +
+          '<p class="greet-hello">어서 오세요, ' + esc(brand()) + "입니다</p>" +
+          '<p class="greet-title">처음 꾸미는 내 집, 설레면서도 막막하셨죠?</p>' +
+          '<p class="greet-body">벽지 색 하나, 타일 한 장까지 내 손으로 골라 예쁘게 꾸미고 싶은 그 마음, 저희도 잘 알아요. ' +
+            "우리 동네 시공팀 찾기부터 공정별 체크리스트와 공사 일정까지, 우리 집이 조금씩 예뻐지는 모든 과정을 " +
+            esc(brand()) + "이 곁에서 차근차근 함께할게요.</p>" +
+        "</section>" +
+
         '<section class="home-region" aria-labelledby="homeRegionTitle">' +
           '<div class="hr-head">' +
             '<span class="eyebrow">전국 17개 시·도</span>' +
