@@ -27,6 +27,7 @@
   | `/guide/<slug>/` | `guide/<slug>/index.html` |
   | `/join/` | `join/index.html` |
   | `/regions/` · `/region/<code>/` | 지역 목록 · 17개 시·도별 페이지 (공정별 업체 수, 업체 목록, 공사 전 확인할 점) |
+  | `/schedule/` | 셀프 인테리어 공정 일정표 (시작일 → 25개 공정 날짜 자동 계산, 브라우저 자동 저장, CSV·A4 인쇄) |
   | `/about/` · `/contact/` | 사이트 소개 · 문의 안내 |
   | `/privacy/` · `/terms/` | 개인정보처리방침 · 이용약관 전문 (푸터 링크는 클릭 시 모달, 크롤러는 페이지로) |
   | (없는 주소) | `404.html` |
@@ -40,10 +41,10 @@
 | `scripts/page-template.html` | 모든 페이지의 셸(헤더·필터바·푸터·면책 문구·모달), SEO 메타 자리, AdSense 스크립트 자리 |
 | `scripts/build.mjs` | 정적 페이지·404·sitemap 생성 + 데이터 점검. `--check`는 생성물이 최신인지 확인만 |
 | `views.js` | 화면 렌더러(순수 함수, `window.SP`). 페이지 제목·설명·구조화 데이터(`pageMeta`, `structuredData`), 약관 원문 `POLICY`와 보강 항목 `POLICY_ADDENDUM`도 여기 |
-| `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달, 실제 광고 칸 채우기, 문구 복사, 예전 주소 이동 |
+| `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달, 실제 광고 칸 채우기, 문구 복사, 예전 주소 이동, 입점 신청 폼(`setupJoinForm`), 공정 일정표(`setupSchedule` — localStorage `selfpick.schedule.v1`, CSV, 인쇄) |
 | `styles.css` | 전체 스타일. 색·간격은 `:root` 변수 |
 | `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스(`adsense.enabled`·`client`·`slots`), 광고 자리 시안 표시 여부 |
-| `data/categories.js` | `REGIONS`(17개 시·도 + 정식 명칭 `full`·지역 안내 `tips`), `CATEGORIES`(6대 분류·25개 세부 공정), `PROCESS_INDEX` |
+| `data/categories.js` | `REGIONS`(17개 시·도 + 정식 명칭 `full`·지역 안내 `tips`), `CATEGORIES`(6대 분류·25개 세부 공정, 공정별 일정표 기본 작업일 `days`), `PROCESS_INDEX` |
 | `data/banners.js` | `VENDORS`(샘플 업체), `JOIN_FIELDS`, `JOIN_PROPOSAL`, `BANNER_SPECS`, `SAMPLE_PHONE` |
 | `data/guides.js` | `GUIDES`(공정 가이드 25편, 공정당 1편), `COST_NOTE`, `COST_FACTOR_NOTE` |
 
@@ -62,6 +63,7 @@
    삭제하거나 약화하지 않는다. 약관 원문은 `views.js`의 `POLICY`에 있고, 덧붙일 내용은 `POLICY_ADDENDUM`에 추가한다.
 6. 비용 수치는 예시값이다. 근거 없이 숫자를 새로 만들지 말고, 바꿀 때는 출처·기준 시점을 함께 남긴다.
    근거 있는 금액이 없는 가이드는 `costs` 대신 `costFactors`(견적 항목·단위·변동 요인)만 쓴다.
+   일정표 기본 기간(`days`)도 예시값이다. 가이드 본문의 기간과 어긋나지 않게 맞추고, 화면의 "예시 기본값" 안내를 지우지 않는다.
 7. 광고 영역은 반드시 `광고` 표시가 있는 `adSlot()`을 통해 넣는다(광고와 콘텐츠 구분).
    실제 광고는 `SITE.adsense.enabled`·`client`·`slots`로만 켠다. 켜면 빌드가 `<head>` 스크립트와 `ads.txt`를 만든다.
 

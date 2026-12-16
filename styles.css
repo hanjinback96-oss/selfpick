@@ -391,6 +391,87 @@ main { display: block; padding: 26px 0 60px; }
 .cta-ghost { border: 1px solid rgba(255, 255, 255, .3); color: #fff; }
 .cta-ghost:hover { border-color: #fff; color: #fff; }
 
+/* ───────────── 공정 일정표 ───────────── */
+.sched-cta { margin: 22px 0; }
+.sched-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.sched-controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; margin-bottom: 12px; }
+.sched-start { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--black); }
+.sched-start input {
+  font: inherit; font-size: 16px; padding: 10px 12px; min-width: 190px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink);
+}
+.sched-start input:focus, .sched-table input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26, 86, 219, .15); }
+.sched-summary {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--black); color: #fff; font-size: 14px;
+}
+.sched-summary strong { color: var(--blue-bright); }
+.sched-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sched-actions .submit-btn { padding: 11px 18px; font-size: 14px; }
+.sched-actions .ghost-btn { font-size: 13.5px; padding: 10px 14px; }
+.sched-saved { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+.sched-table-wrap { margin-bottom: 14px; }
+.sched-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+.sched-table thead th {
+  position: sticky; top: var(--header-h, 64px); z-index: 1;
+  background: var(--black); color: #fff; font-weight: 700; text-align: left;
+  padding: 10px 10px; white-space: nowrap;
+}
+.sched-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: middle; }
+.sched-cat th {
+  text-align: left; padding: 14px 10px 8px; font-size: 14px; color: var(--black);
+  border-bottom: 2px solid var(--black); background: #fff;
+}
+.s-on-cell { width: 44px; text-align: center; }
+.s-on { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; }
+.s-name { min-width: 170px; }
+.s-name strong { font-size: 14px; color: var(--black); }
+.s-no { display: inline-block; min-width: 26px; font-size: 12px; font-weight: 800; color: var(--blue); }
+.s-guide { margin-left: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.sched-table input[type="number"], .sched-table input[type="date"], .sched-table input[type="text"] {
+  font: inherit; font-size: 14px; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; background: #fff;
+}
+.s-days { width: 64px; }
+.s-days-cell span { margin-left: 4px; color: var(--ink-3); font-size: 13px; }
+.s-memo { width: 100%; min-width: 150px; }
+.s-auto {
+  font: inherit; font-size: 11.5px; font-weight: 700; color: var(--blue);
+  background: var(--blue-soft); border: 1px solid var(--blue-line); border-radius: 999px;
+  padding: 3px 8px; margin-left: 6px; cursor: pointer;
+}
+.sched-row.is-off td:not(.s-on-cell) { opacity: .42; }
+.sched-row.is-off input[disabled] { background: #f4f4f5; }
+.sched-row.is-focus, .sched-row:target { background: var(--blue-soft); }
+.sched-note { margin: 0 0 10px; }
+.sched-privacy { font-size: 12.5px; color: var(--ink-3); margin: 0 0 8px; }
+.sched-print { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body[data-route="schedule"] > *:not(main) { display: none !important; }
+  body[data-route="schedule"] .sched-screen { display: none !important; }
+  body[data-route="schedule"] .wrap { max-width: none; padding: 0; }
+  body[data-route="schedule"] { background: #fff; }
+  .sched-print { display: block !important; color: #000; font-size: 10pt; }
+  .sched-print h1 { font-size: 16pt; margin: 0 0 4pt; }
+  .sched-print .sp-sub { margin: 0 0 10pt; font-size: 10pt; }
+  .sched-print table { width: 100%; border-collapse: collapse; }
+  .sched-print th, .sched-print td { border: .6pt solid #000; padding: 4pt 5pt; text-align: left; vertical-align: top; }
+  .sched-print th { background: #e8eefc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sched-print tr { break-inside: avoid; }
+  .sched-print td:nth-child(1), .sched-print td:nth-child(4) { white-space: nowrap; }
+  .sched-print td:nth-child(5), .sched-print td:nth-child(6) { white-space: nowrap; }
+  .sched-print .sp-foot { margin-top: 8pt; font-size: 8.5pt; color: #333; }
+}
+
 /* ───────────── 입점 신청 폼 ───────────── */
 .join-form {
   background: var(--card);
@@ -1139,6 +1220,35 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 }
 
 @media (max-width: 720px) {
+  .main-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .main-nav a { flex: none; }
+  .sched-panel { padding: 14px; }
+  .sched-start, .sched-start input { width: 100%; }
+  .sched-actions > * { flex: 1 1 auto; }
+  .sched-table, .sched-table tbody { display: block; }
+  .sched-table thead { display: none; }
+  .sched-cat, .sched-cat th { display: block; }
+  .sched-row {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 8px; align-items: center;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0;
+  }
+  .sched-row td { border: 0; padding: 0; display: block; min-width: 0; }
+  .s-on-cell { width: auto; grid-row: 1; grid-column: 1; }
+  .s-name { grid-row: 1; grid-column: 2 / 4; min-width: 0; }
+  .s-days-cell { grid-column: 1 / 4; }
+  .sched-row td[data-label]::before { content: attr(data-label); display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); margin-bottom: 3px; }
+  .s-days-cell::before { display: inline !important; margin-right: 8px; }
+  .sched-row td:nth-child(4) { grid-column: 1 / 3; }
+  .sched-row td:nth-child(5) { grid-column: 3 / 4; }
+  .sched-row td:nth-child(4) input, .sched-row td:nth-child(5) input { width: 100%; }
+  .sched-row td:nth-child(4) { position: relative; }
+  .sched-row .s-auto { position: absolute; right: 0; top: -2px; }
+  .s-memo-cell { grid-column: 1 / 4; }
+  .s-memo { min-width: 0; }
+  .sched-row.is-off td:nth-child(n+3) { display: none; }
+  .sched-row.is-off { padding: 8px 12px; }
   .hero-steps { grid-template-columns: 1fr; }
   .hero-steps li { padding: 11px 13px; }
   .trust-strip { grid-template-columns: 1fr; gap: 8px; margin-top: -10px; }

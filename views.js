@@ -46,6 +46,7 @@
       case "contact": return "contact/";
       case "privacy": return "privacy/";
       case "terms": return "terms/";
+      case "schedule": return "schedule/";
       default: return "";
     }
   }
@@ -616,6 +617,7 @@
         '<div class="page-head"><h1>공정 가이드</h1>' +
         "<p>공정별 범위·비용 기준·현장 확인 항목을 정리했습니다. 견적을 받기 전에 읽어 두면 비교가 쉬워집니다.</p></div>" +
         adSlot(state, "top", "가이드 목록 상단") +
+        scheduleLinkBox("") +
         '<section class="section">' +
           '<div class="section-head"><h2>대분류로 업체 보기</h2><p>가이드를 읽은 뒤 해당 공정 업체를 확인하세요</p></div>' +
           '<div class="proc-tags">' + catTags + "</div>" +
@@ -735,6 +737,7 @@
           "</header>" +
           '<div class="article-body">' +
             intro + toc + sections + costTable +
+            scheduleLinkBox(g.processId) +
             adSlot(state, "guideBottom", "가이드 본문 중간") +
             checklist + cautions + faq +
             relatedHTML +
@@ -745,6 +748,94 @@
           '<div class="section-head"><h2>다른 공정 가이드</h2><a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
           '<div class="guide-grid">' + moreGuides.map(guideCard).join("") + "</div>" +
         "</section>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- 화면: 공정 일정표 ---------------- */
+  // 정적 HTML에는 공정 목록과 기본 기간만 그립니다. 날짜 계산·저장·CSV·인쇄는 app.js(setupSchedule)가 맡습니다.
+  function scheduleLinkBox(processId) {
+    return (
+      '<div class="notice-box sched-cta">' +
+        "<strong>공사 날짜를 미리 잡아 보세요</strong>" +
+        "시작일만 고르면 6대 분류·25개 공정 순서대로 권장 기간과 날짜가 채워지는 일정표가 있습니다. CSV로 받아 엑셀에서 열거나 A4로 인쇄할 수 있습니다. " +
+        '<a href="' + link("schedule/" + (processId ? "#proc-" + processId : "")) + '">공정 일정표 열기 ›</a>' +
+      "</div>"
+    );
+  }
+
+  function renderSchedule(state) {
+    var no = 0;
+    var body = window.CATEGORIES.map(function (c) {
+      return (
+        '<tbody class="sched-group">' +
+          '<tr class="sched-cat"><th colspan="6" scope="colgroup"><span aria-hidden="true">' + c.icon + "</span> " + esc(c.name) + "</th></tr>" +
+          c.processes.map(function (p) {
+            no += 1;
+            var g = guideForProcess(p.id);
+            var on = (p.days || 0) > 0;
+            var days = on ? p.days : 1;
+            return (
+              '<tr class="sched-row' + (on ? "" : " is-off") + '" id="proc-' + esc(p.id) + '" data-id="' + esc(p.id) + '" data-days="' + days + '" data-on="' + (on ? 1 : 0) + '">' +
+                '<td class="s-on-cell"><input type="checkbox" class="s-on"' + (on ? " checked" : "") + ' aria-label="' + esc(p.name) + ' 일정에 넣기" /></td>' +
+                '<td class="s-name">' +
+                  '<span class="s-no">' + (no < 10 ? "0" : "") + no + "</span>" +
+                  "<strong>" + esc(p.name) + "</strong>" +
+                  (g ? '<a class="s-guide" href="' + link("guide/" + g.slug + "/") + '">가이드</a>' : "") +
+                "</td>" +
+                '<td class="s-days-cell" data-label="기간"><input type="number" class="s-days" min="1" max="90" value="' + days + '" inputmode="numeric" aria-label="' + esc(p.name) + ' 작업일 수" /><span>일</span></td>' +
+                '<td data-label="시작"><input type="date" class="s-start" aria-label="' + esc(p.name) + ' 시작일" /><button type="button" class="s-auto" hidden title="앞 공정에 맞춰 자동 계산">자동</button></td>' +
+                '<td data-label="종료"><input type="date" class="s-end" aria-label="' + esc(p.name) + ' 종료일" /></td>' +
+                '<td class="s-memo-cell" data-label="메모"><input type="text" class="s-memo" maxlength="80" placeholder="예: 견적 3곳 비교, 자재 주문" aria-label="' + esc(p.name) + ' 메모" /></td>' +
+              "</tr>"
+            );
+          }).join("") +
+        "</tbody>"
+      );
+    }).join("");
+
+    return (
+      '<div class="wrap">' +
+        '<div class="sched-screen">' +
+          crumbs([{ label: "홈", path: "" }, { label: "공정 일정표" }]) +
+          '<div class="page-head"><h1>셀프 인테리어 공정 일정표</h1>' +
+            "<p>공사 시작일을 고르면 6대 분류·25개 공정 순서대로 권장 기간과 날짜가 채워집니다. 하지 않는 공정은 끄고, 날짜와 메모는 직접 고칠 수 있습니다.</p></div>" +
+
+          '<section class="sched-panel" aria-label="일정표 설정">' +
+            '<div class="sched-controls">' +
+              '<label class="sched-start"><span>공사 시작일</span><input type="date" id="sStart" /></label>' +
+              '<label class="check"><input type="checkbox" id="sSkipWeekend" /> 주말(토·일)은 작업일에서 빼기</label>' +
+            "</div>" +
+            '<p class="sched-summary" id="sSummary" role="status">시작일을 고르면 날짜가 채워집니다.</p>' +
+            '<div class="sched-actions">' +
+              '<button type="button" class="submit-btn" id="sCsv">CSV 다운로드 (엑셀)</button>' +
+              '<button type="button" class="ghost-btn" id="sPrintBtn">인쇄 / PDF 저장</button>' +
+              '<button type="button" class="ghost-btn" id="sReset">처음 상태로</button>' +
+            "</div>" +
+            '<p class="sched-saved" id="sSaved">입력한 내용은 이 브라우저에 자동 저장됩니다.</p>' +
+          "</section>" +
+
+          '<div class="sched-table-wrap">' +
+            '<table class="sched-table">' +
+              '<thead><tr><th scope="col">사용</th><th scope="col">공정</th><th scope="col">기간</th><th scope="col">시작일</th><th scope="col">종료일</th><th scope="col">메모</th></tr></thead>' +
+              body +
+            "</table>" +
+          "</div>" +
+
+          '<div class="cost-note sched-note">' +
+            "<strong>기간은 예시 기본값입니다.</strong> 25평 아파트 전체 공사를 가정한 작업일 수로, 가이드에 기간이 적힌 공정은 그 범위 안에서 정했습니다. " +
+            "실제 기간은 현장 상태, 업체 일정, 자재 수급, 방수·미장 양생 시간에 따라 달라지니 견적 때 업체와 꼭 확인하세요. " +
+            "순서는 6대 분류 순서를 따릅니다. 실제 현장에서는 전기 배선·설비 배관처럼 마감 전에 끝내야 하는 공정을 앞당기는 경우가 많으니, 시작일을 직접 고쳐 맞추세요. " +
+            "턴키·종합인테리어는 업체가 전체 일정을 관리하는 방식이라 기본으로 꺼 두었습니다." +
+          "</div>" +
+          '<p class="sched-privacy">일정표 내용은 이 브라우저에만 저장되며 ' + esc(brand()) + " 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 함께 지워집니다.</p>" +
+
+          '<section class="section">' +
+            '<div class="section-head"><h2>공정별 가이드</h2><a class="more" href="' + link("guides/") + '">전체 가이드 보기 ›</a></div>' +
+            '<div class="guide-grid">' + window.GUIDES.slice(0, 3).map(guideCard).join("") + "</div>" +
+          "</section>" +
+        "</div>" +
+        '<div class="sched-print" id="sPrintArea" aria-hidden="true"></div>' +
       "</div>"
     );
   }
@@ -973,7 +1064,10 @@
         ((window.SITE && window.SITE.joinForm && window.SITE.joinForm.provider)
           ? " 신청서 수신을 위해 " + esc(window.SITE.joinForm.provider) + "의 폼 수신 서비스를 이용하며, 해당 업체에 신청서 보관을 위탁합니다."
           : " 신청서는 이메일로 접수됩니다.") + "</p>" +
-        "<h3>11. 개인정보 보호 문의</h3>" +
+        "<h3>11. 공정 일정표 저장</h3>" +
+        "<p>공정 일정표에 입력한 시작일·공정 선택·날짜·메모는 이용자의 브라우저 저장소(localStorage)에만 저장되며, 운영자 서버로 전송되거나 수집되지 않습니다. " +
+        "브라우저의 사이트 데이터를 삭제하거나 일정표의 '처음 상태로' 버튼을 누르면 지워집니다.</p>" +
+        "<h3>12. 개인정보 보호 문의</h3>" +
         "<p>개인정보 열람·정정·삭제, 업체 정보 게시 중단 요청은 아래 연락처로 접수하며, 접수 후 영업일 2일 이내에 처리 결과를 안내합니다.</p>" +
         contactLine();
     }
@@ -1095,6 +1189,7 @@
       case "guide": return renderGuide(route.id, state);
       case "join": return renderJoin(state);
       case "regions": return renderRegions();
+      case "schedule": return renderSchedule(state);
       case "region": return renderRegion(route.id, state);
       case "about": return renderAbout();
       case "contact": return renderContact();
@@ -1115,6 +1210,7 @@
     if (route.name === "guide" || route.name === "guides") return "guides";
     if (route.name === "join") return "join";
     if (route.name === "regions" || route.name === "region") return "regions";
+    if (route.name === "schedule") return "schedule";
     if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
     return "home";
   }
@@ -1199,6 +1295,10 @@
           { label: rg.name, path: "region/" + rg.code + "/" }
         ];
       }
+    } else if (route.name === "schedule") {
+      m.title = "셀프 인테리어 공정 일정표 — 시작일만 고르면 25개 공정 날짜 자동 계산 | " + b;
+      m.description = "공사 시작일을 고르면 철거부터 입주청소까지 6대 분류·25개 공정의 권장 기간과 날짜가 채워집니다. 공정을 켜고 끄고 날짜·메모를 고친 뒤 CSV(엑셀)로 받거나 A4로 인쇄하세요.";
+      m.crumbs = [{ label: "홈", path: "" }, { label: "공정 일정표", path: "schedule/" }];
     } else if (route.name === "about") {
       m.title = b + " 소개 — 운영 원칙과 가이드 작성 기준";
       m.description = b + "은 인테리어 공정별 정보와 지역별 업체를 안내하는 정보 사이트입니다. 사전 동의 기반·무수수료 게시 원칙과 가이드 작성 기준, 광고 운영 방식을 안내합니다.";
@@ -1281,7 +1381,8 @@
   /* 정적 페이지로 만들 라우트 전체 (빌드·사이트맵용) */
   function allRoutes() {
     var routes = [{ name: "home" }, { name: "vendors" }, { name: "guides" }, { name: "join" },
-      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }, { name: "regions" }];
+      { name: "about" }, { name: "contact" }, { name: "privacy" }, { name: "terms" }, { name: "regions" },
+      { name: "schedule" }];
     realRegions().forEach(function (r) { routes.push({ name: "region", id: r.code }); });
     window.CATEGORIES.forEach(function (c) {
       routes.push({ name: "category", id: c.id });
@@ -1299,7 +1400,7 @@
     if (!parts.length) return "";
     switch (parts[0]) {
       case "vendors": case "guides": case "join":
-      case "about": case "contact": case "privacy": case "terms": case "regions": return parts[0] + "/";
+      case "about": case "contact": case "privacy": case "terms": case "regions": case "schedule": return parts[0] + "/";
       case "region":
         return window.REGION_INDEX[parts[1]] && parts[1] !== "all" ? "region/" + parts[1] + "/" : "regions/";
       case "category":

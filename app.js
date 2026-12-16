@@ -192,6 +192,226 @@
   var joinForm = document.getElementById("joinForm");
   if (joinForm) setupJoinForm(joinForm);
 
+  /* ---------------- 공정 일정표 (/schedule/) ---------------- */
+  var schedTable = document.querySelector(".sched-table");
+  if (schedTable) setupSchedule(schedTable);
+
+  function setupSchedule(table) {
+    var KEY = "selfpick.schedule.v1";
+    var rows = Array.prototype.slice.call(table.querySelectorAll(".sched-row"));
+    var $start = document.getElementById("sStart");
+    var $skip = document.getElementById("sSkipWeekend");
+    var $summary = document.getElementById("sSummary");
+    var $saved = document.getElementById("sSaved");
+    var $print = document.getElementById("sPrintArea");
+    var brandName = (window.SITE && window.SITE.brand) || "셀프픽";
+
+    /* 날짜 도우미 (모두 현지 날짜 기준, 시간대 영향 없음) */
+    function parse(s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+    }
+    function fmt(d) {
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    }
+    function plus(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+    function weekend(d) { var w = d.getDay(); return w === 0 || w === 6; }
+    function firstWork(d, skip) { while (skip && weekend(d)) d = plus(d, 1); return d; }
+    function endOf(start, days, skip) {
+      var d = start, left = days - 1;
+      while (left > 0) { d = plus(d, 1); if (!(skip && weekend(d))) left--; }
+      return d;
+    }
+    function workDays(a, b, skip) {
+      var n = 0;
+      for (var d = a; d <= b; d = plus(d, 1)) if (!(skip && weekend(d))) n++;
+      return Math.max(1, n);
+    }
+    var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+    function label(d) { return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WEEK[d.getDay()] + ")"; }
+
+    /* 저장 상태 */
+    function blank() { return { start: "", skipWeekend: false, items: {} }; }
+    var st = blank();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var parsed = JSON.parse(raw); if (parsed && typeof parsed === "object") st = Object.assign(blank(), parsed); }
+    } catch (e) { /* 저장소를 쓸 수 없으면 이번 방문 동안만 유지 */ }
+    if (!st.items || typeof st.items !== "object") st.items = {};
+
+    var saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(st));
+          $saved.textContent = "이 브라우저에 자동 저장했습니다 · " + new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          $saved.textContent = "이 브라우저에서는 자동 저장을 쓸 수 없어, 페이지를 닫으면 내용이 사라집니다.";
+        }
+      }, 250);
+    }
+
+    function item(row) {
+      var id = row.getAttribute("data-id");
+      if (!st.items[id]) st.items[id] = {};
+      return st.items[id];
+    }
+    function isOn(row) {
+      var it = st.items[row.getAttribute("data-id")] || {};
+      return typeof it.on === "boolean" ? it.on : row.getAttribute("data-on") === "1";
+    }
+    function daysOf(row) {
+      var it = st.items[row.getAttribute("data-id")] || {};
+      var d = parseInt(it.days, 10);
+      return d >= 1 && d <= 90 ? d : parseInt(row.getAttribute("data-days"), 10) || 1;
+    }
+
+    /* 계산 결과: [{row, on, days, start, end, memo}] */
+    var plan = [];
+    function compute() {
+      var skip = !!st.skipWeekend;
+      var cursor = parse(st.start);
+      if (cursor) cursor = firstWork(cursor, skip);
+      plan = rows.map(function (row) {
+        var it = st.items[row.getAttribute("data-id")] || {};
+        var p = { row: row, on: isOn(row), days: daysOf(row), start: null, end: null, memo: it.memo || "", manual: !!it.start };
+        if (!p.on) return p;
+        var s = parse(it.start) || cursor;
+        if (s) {
+          s = firstWork(s, skip);
+          p.start = s;
+          p.end = endOf(s, p.days, skip);
+          cursor = firstWork(plus(p.end, 1), skip);
+        }
+        return p;
+      });
+    }
+
+    function paint() {
+      compute();
+      $start.value = st.start || "";
+      $skip.checked = !!st.skipWeekend;
+      plan.forEach(function (p) {
+        var r = p.row;
+        r.classList.toggle("is-off", !p.on);
+        r.querySelector(".s-on").checked = p.on;
+        var days = r.querySelector(".s-days"), s = r.querySelector(".s-start"), e = r.querySelector(".s-end"), m = r.querySelector(".s-memo");
+        days.disabled = s.disabled = e.disabled = !p.on;
+        if (document.activeElement !== days) days.value = p.days;
+        s.value = p.start ? fmt(p.start) : "";
+        e.value = p.end ? fmt(p.end) : "";
+        if (document.activeElement !== m) m.value = p.memo;
+        r.querySelector(".s-auto").hidden = !(p.on && p.manual);
+      });
+      var used = plan.filter(function (p) { return p.on; });
+      var dated = used.filter(function (p) { return p.start; });
+      if (!dated.length) {
+        $summary.innerHTML = "공사 시작일을 고르면 날짜가 채워집니다. · 선택한 공정 <strong>" + used.length + "</strong>개";
+      } else {
+        var first = dated.reduce(function (a, p) { return p.start < a ? p.start : a; }, dated[0].start);
+        var last = dated.reduce(function (a, p) { return p.end > a ? p.end : a; }, dated[0].end);
+        var span = Math.round((last - first) / 86400000) + 1;
+        $summary.innerHTML = "<strong>" + label(first) + " ~ " + label(last) + "</strong> · 달력 기준 " + span + "일 · 공정 " + used.length + "개" +
+          (st.skipWeekend ? " · 주말 제외" : "");
+      }
+      paintPrint(used, dated);
+    }
+
+    function paintPrint(used, dated) {
+      var head = '<h1>셀프 인테리어 공정 일정표</h1><p class="sp-sub">' + esc($summary.textContent) + "</p>";
+      var trs = used.map(function (p, i) {
+        var id = p.row.getAttribute("data-id");
+        var info = window.PROCESS_INDEX[id] || {};
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(info.categoryName || "") + "</td><td>" + esc(info.name || id) + "</td><td>" + p.days + "일</td>" +
+          "<td>" + (p.start ? fmt(p.start) : "") + "</td><td>" + (p.end ? fmt(p.end) : "") + "</td><td>" + esc(p.memo) + "</td></tr>";
+      }).join("");
+      $print.innerHTML = head +
+        "<table><thead><tr><th>#</th><th>대분류</th><th>공정</th><th>기간</th><th>시작일</th><th>종료일</th><th>메모</th></tr></thead><tbody>" + trs + "</tbody></table>" +
+        '<p class="sp-foot">' + esc(brandName) + " 공정 일정표 · 출력일 " + fmt(new Date()) +
+        " · 기간은 예시 기본값이며 실제 일정은 업체와 확인하세요.</p>";
+    }
+
+    /* 입력 처리 */
+    $start.addEventListener("change", function () { st.start = $start.value; save(); paint(); });
+    $skip.addEventListener("change", function () { st.skipWeekend = $skip.checked; save(); paint(); });
+
+    table.addEventListener("change", function (e) {
+      var row = e.target.closest(".sched-row");
+      if (!row) return;
+      var it = item(row);
+      var t = e.target;
+      if (t.classList.contains("s-on")) it.on = t.checked;
+      else if (t.classList.contains("s-days")) {
+        var d = parseInt(t.value, 10);
+        if (d >= 1 && d <= 90) it.days = d; else t.value = daysOf(row);
+      } else if (t.classList.contains("s-start")) {
+        if (t.value) it.start = t.value; else delete it.start;
+      } else if (t.classList.contains("s-end")) {
+        var p = plan[rows.indexOf(row)];
+        var e2 = parse(t.value);
+        if (p && p.start && e2 && e2 >= p.start) it.days = Math.min(90, workDays(p.start, e2, !!st.skipWeekend));
+      } else if (t.classList.contains("s-memo")) it.memo = t.value.slice(0, 80);
+      save(); paint();
+    });
+    table.addEventListener("input", function (e) {
+      if (!e.target.classList.contains("s-memo")) return;
+      item(e.target.closest(".sched-row")).memo = e.target.value.slice(0, 80);
+      save();
+      clearTimeout(table._pt); table._pt = setTimeout(function () { compute(); paintPrint(plan.filter(function (p) { return p.on; })); }, 300);
+    });
+    table.addEventListener("click", function (e) {
+      if (!e.target.classList.contains("s-auto")) return;
+      delete item(e.target.closest(".sched-row")).start;
+      save(); paint();
+    });
+
+    document.getElementById("sReset").addEventListener("click", function () {
+      if (!window.confirm || window.confirm("입력한 시작일·날짜·메모를 모두 지우고 처음 상태로 돌릴까요?")) {
+        st = blank();
+        try { localStorage.removeItem(KEY); } catch (e) { /* 무시 */ }
+        $saved.textContent = "처음 상태로 되돌렸습니다.";
+        paint();
+      }
+    });
+
+    /* CSV — 엑셀에서 한글이 깨지지 않도록 UTF-8 BOM을 붙입니다 */
+    function csvCell(v) {
+      v = String(v == null ? "" : v);
+      if (/^[=+\-@]/.test(v)) v = "'" + v;            // 엑셀 수식으로 해석되지 않게
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    document.getElementById("sCsv").addEventListener("click", function () {
+      compute();
+      var lines = [["순서", "대분류", "공정", "기간(작업일)", "시작일", "종료일", "메모"].join(",")];
+      plan.filter(function (p) { return p.on; }).forEach(function (p, i) {
+        var info = window.PROCESS_INDEX[p.row.getAttribute("data-id")] || {};
+        lines.push([i + 1, info.categoryName, info.name, p.days, p.start ? fmt(p.start) : "", p.end ? fmt(p.end) : "", p.memo].map(csvCell).join(","));
+      });
+      var blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "selfpick-schedule" + (st.start ? "-" + st.start : "") + ".csv";   // 한글 파일명은 일부 브라우저에서 'download'로 바뀌어 영문 사용
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    });
+
+    document.getElementById("sPrintBtn").addEventListener("click", function () {
+      paint();
+      window.print();
+    });
+    window.addEventListener("beforeprint", paint);
+
+    paint();
+    // 가이드에서 #proc-<id>로 들어오면 그 공정을 강조
+    if (/^#proc-[a-z0-9-]+$/.test(location.hash)) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) { target.classList.add("is-focus"); setTimeout(function () { target.scrollIntoView({ block: "center" }); }, 60); }
+    }
+  }
+
   function setupJoinForm(form) {
     var max = SP.JOIN_MAX_PROCESSES || 5;
     var msg = document.getElementById("joinMsg");
