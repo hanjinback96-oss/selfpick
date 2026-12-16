@@ -1214,7 +1214,7 @@
   function navKey(route) {
     if (route.name === "guide" || route.name === "guides") return "guides";
     if (route.name === "join") return "join";
-    if (route.name === "regions" || route.name === "region") return "home";
+    if (route.name === "regions" || route.name === "region") return "regions";
     if (route.name === "schedule") return "schedule";
     if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
     return "home";
