@@ -48,6 +48,15 @@ const problems = [];
 const idRe = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const procIds = Object.keys(sandbox.PROCESS_INDEX);
 procIds.forEach((id) => { if (!idRe.test(id)) problems.push(`공정 id 형식 오류: ${id}`); });
+// 일정표 실제 시공 순서: 25개 공정이 정확히 한 번씩
+{
+  const seen = {};
+  (sandbox.SCHEDULE_ORDER || []).forEach((ph) => (ph.steps || []).forEach((s) => {
+    if (!sandbox.PROCESS_INDEX[s.id]) problems.push(`SCHEDULE_ORDER: 없는 공정 ${s.id}`);
+    seen[s.id] = (seen[s.id] || 0) + 1;
+  }));
+  procIds.forEach((id) => { if (seen[id] !== 1) problems.push(`SCHEDULE_ORDER: 공정 ${id} 가 ${seen[id] || 0}번 들어 있습니다 (정확히 1번)`); });
+}
 // 일정표 기본 작업일 수: 0(기본 꺼짐) ~ 90 사이 정수
 procIds.forEach((id) => {
   const d = sandbox.PROCESS_INDEX[id].days;

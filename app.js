@@ -323,11 +323,11 @@
       var trs = used.map(function (p, i) {
         var id = p.row.getAttribute("data-id");
         var info = window.PROCESS_INDEX[id] || {};
-        return "<tr><td>" + (i + 1) + "</td><td>" + esc(info.categoryName || "") + "</td><td>" + esc(info.name || id) + "</td><td>" + p.days + "일</td>" +
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(p.row.getAttribute("data-phase") || "") + "</td><td>" + esc(info.name || id) + "</td><td>" + p.days + "일</td>" +
           "<td>" + (p.start ? fmt(p.start) : "") + "</td><td>" + (p.end ? fmt(p.end) : "") + "</td><td>" + esc(p.memo) + "</td></tr>";
       }).join("");
       $print.innerHTML = head +
-        "<table><thead><tr><th>#</th><th>대분류</th><th>공정</th><th>기간</th><th>시작일</th><th>종료일</th><th>메모</th></tr></thead><tbody>" + trs + "</tbody></table>" +
+        "<table><thead><tr><th>#</th><th>단계</th><th>공정</th><th>기간</th><th>시작일</th><th>종료일</th><th>메모</th></tr></thead><tbody>" + trs + "</tbody></table>" +
         '<p class="sp-foot">' + esc(brandName) + " 공정 일정표 · 출력일 " + fmt(new Date()) +
         " · 기간은 예시 기본값이며 실제 일정은 업체와 확인하세요.</p>";
     }
@@ -383,10 +383,10 @@
     }
     document.getElementById("sCsv").addEventListener("click", function () {
       compute();
-      var lines = [["순서", "대분류", "공정", "기간(작업일)", "시작일", "종료일", "메모"].join(",")];
+      var lines = [["순서", "단계", "대분류", "공정", "기간(작업일)", "시작일", "종료일", "메모"].join(",")];
       plan.filter(function (p) { return p.on; }).forEach(function (p, i) {
         var info = window.PROCESS_INDEX[p.row.getAttribute("data-id")] || {};
-        lines.push([i + 1, info.categoryName, info.name, p.days, p.start ? fmt(p.start) : "", p.end ? fmt(p.end) : "", p.memo].map(csvCell).join(","));
+        lines.push([i + 1, p.row.getAttribute("data-phase"), info.categoryName, info.name, p.days, p.start ? fmt(p.start) : "", p.end ? fmt(p.end) : "", p.memo].map(csvCell).join(","));
       });
       var blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
       var url = URL.createObjectURL(blob);

@@ -44,7 +44,7 @@
 | `app.js` | 브라우저 동작만: 지역·검색 필터(`?region=&q=`), 광고 토글, 약관 모달, 실제 광고 칸 채우기, 문구 복사, 예전 주소 이동, 입점 신청 폼(`setupJoinForm`), 공정 일정표(`setupSchedule` — localStorage `selfpick.schedule.v1`, CSV, 인쇄) |
 | `styles.css` | 전체 스타일. 색·간격은 `:root` 변수 |
 | `data/site.js` | `SITE` — 브랜드명, **배포 주소 `siteUrl`**, 문의처, 애드센스(`adsense.enabled`·`client`·`slots`), 광고 자리 시안 표시 여부 |
-| `data/categories.js` | `REGIONS`(17개 시·도 + 정식 명칭 `full`·지역 안내 `tips`), `CATEGORIES`(6대 분류·25개 세부 공정, 공정별 일정표 기본 작업일 `days`), `PROCESS_INDEX` |
+| `data/categories.js` | `REGIONS`(17개 시·도 + 정식 명칭 `full`·지역 안내 `tips`), `CATEGORIES`(6대 분류·25개 세부 공정, 공정별 일정표 기본 작업일 `days`), `PROCESS_INDEX`, `SCHEDULE_ORDER`(일정표의 실제 시공 순서·단계·안내 — 25개 공정이 정확히 한 번씩, 빌드에서 점검) |
 | `data/banners.js` | `VENDORS`(샘플 업체), `JOIN_FIELDS`, `JOIN_PROPOSAL`, `BANNER_SPECS`, `SAMPLE_PHONE` |
 | `data/guides.js` | `GUIDES`(공정 가이드 25편, 공정당 1편), `COST_NOTE`, `COST_FACTOR_NOTE` |
 

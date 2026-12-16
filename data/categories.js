@@ -384,3 +384,53 @@ window.REGION_INDEX = (function () {
   window.REGIONS.forEach(function (r) { map[r.code] = r; });
   return map;
 })();
+
+/* ---------------------------------------------------------
+   공정 일정표(/schedule/)의 실제 시공 순서
+   - 공정 가이드에 적힌 선후 관계를 따릅니다:
+     철거 → 설비 배관·전기 배선·에어컨 배관(목공으로 막기 전) → 창호·방수 → 목공(문틀 포함)
+     → 타일·욕실 → 필름·도장·도배 → 마루 → 가구·기구·문짝 → 줄눈 → 입주청소
+   - 25개 공정 id가 정확히 한 번씩 들어가야 합니다 (빌드에서 점검).
+   - note: 일정표 공정 이름 아래에 작게 보이는 안내 (숫자·통계는 넣지 않습니다)
+   --------------------------------------------------------- */
+window.SCHEDULE_ORDER = [
+  { phase: "철거", steps: [
+    { id: "general-demolition" },
+    { id: "floor-demolition" },
+    { id: "partial-demolition" }
+  ] },
+  { phase: "설비·전기·창호", steps: [
+    { id: "plumbing", note: "철거 직후 배관 상태와 누수를 먼저 확인" },
+    { id: "electric-light", note: "배선·콘센트 위치 작업 — 조명기구는 마감 후 설치" },
+    { id: "hvac", note: "냉매 배관은 목공 전에 — 실내기는 마감 후 설치" },
+    { id: "ventilation", note: "덕트 위치는 천장 목공 전에 확정" },
+    { id: "window-frame" }
+  ] },
+  { phase: "방수·목공", steps: [
+    { id: "waterproofing", note: "욕실 니치·젠다이 위치는 방수 전에 확정" },
+    { id: "carpentry", note: "설비·전기 배선 다음, 도배 전" },
+    { id: "door-frame", note: "문틀은 목공 단계 — 문짝은 도배·바닥 후" },
+    { id: "metal-glass" }
+  ] },
+  { phase: "타일·욕실", steps: [
+    { id: "tile", note: "방수 양생이 끝난 뒤 시공" },
+    { id: "bathroom" }
+  ] },
+  { phase: "벽·바닥 마감", steps: [
+    { id: "interior-film" },
+    { id: "paint" },
+    { id: "wallpaper" },
+    { id: "flooring" }
+  ] },
+  { phase: "가구·설치", steps: [
+    { id: "kitchen" },
+    { id: "builtin" },
+    { id: "fixture" },
+    { id: "partition-door", note: "바닥재 시공 후 설치" }
+  ] },
+  { phase: "마무리", steps: [
+    { id: "grout-coating", note: "줄눈은 청소 전, 코팅은 청소 후 가구 반입 전" },
+    { id: "cleaning" },
+    { id: "turnkey", note: "업체가 전체 일정을 맡는 방식 — 기본 꺼짐" }
+  ] }
+];

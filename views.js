@@ -758,7 +758,7 @@
     return (
       '<div class="notice-box sched-cta">' +
         "<strong>공사 날짜를 미리 잡아 보세요</strong>" +
-        "시작일만 고르면 6대 분류·25개 공정 순서대로 권장 기간과 날짜가 채워지는 일정표가 있습니다. CSV로 받아 엑셀에서 열거나 A4로 인쇄할 수 있습니다. " +
+        "시작일만 고르면 25개 공정이 실제 시공 순서대로 권장 기간과 날짜가 채워지는 일정표가 있습니다. CSV로 받아 엑셀에서 열거나 A4로 인쇄할 수 있습니다. " +
         '<a href="' + link("schedule/" + (processId ? "#proc-" + processId : "")) + '">공정 일정표 열기 ›</a>' +
       "</div>"
     );
@@ -766,22 +766,25 @@
 
   function renderSchedule(state) {
     var no = 0;
-    var body = window.CATEGORIES.map(function (c) {
+    // 실제 시공 순서(data/categories.js 의 SCHEDULE_ORDER)로 묶어 그립니다
+    var body = window.SCHEDULE_ORDER.map(function (ph, pi) {
       return (
         '<tbody class="sched-group">' +
-          '<tr class="sched-cat"><th colspan="6" scope="colgroup"><span aria-hidden="true">' + c.icon + "</span> " + esc(c.name) + "</th></tr>" +
-          c.processes.map(function (p) {
+          '<tr class="sched-cat"><th colspan="6" scope="colgroup"><span class="s-phase">' + (pi + 1) + "단계</span> " + esc(ph.phase) + "</th></tr>" +
+          ph.steps.map(function (step) {
+            var p = window.PROCESS_INDEX[step.id];
             no += 1;
             var g = guideForProcess(p.id);
             var on = (p.days || 0) > 0;
             var days = on ? p.days : 1;
             return (
-              '<tr class="sched-row' + (on ? "" : " is-off") + '" id="proc-' + esc(p.id) + '" data-id="' + esc(p.id) + '" data-days="' + days + '" data-on="' + (on ? 1 : 0) + '">' +
+              '<tr class="sched-row' + (on ? "" : " is-off") + '" id="proc-' + esc(p.id) + '" data-id="' + esc(p.id) + '" data-phase="' + esc(ph.phase) + '" data-days="' + days + '" data-on="' + (on ? 1 : 0) + '">' +
                 '<td class="s-on-cell"><input type="checkbox" class="s-on"' + (on ? " checked" : "") + ' aria-label="' + esc(p.name) + ' 일정에 넣기" /></td>' +
                 '<td class="s-name">' +
                   '<span class="s-no">' + (no < 10 ? "0" : "") + no + "</span>" +
                   "<strong>" + esc(p.name) + "</strong>" +
                   (g ? '<a class="s-guide" href="' + link("guide/" + g.slug + "/") + '">가이드</a>' : "") +
+                  '<small class="s-sub">' + esc(p.categoryName) + (step.note ? " · " + esc(step.note) : "") + "</small>" +
                 "</td>" +
                 '<td class="s-days-cell" data-label="기간"><input type="number" class="s-days" min="1" max="90" value="' + days + '" inputmode="numeric" aria-label="' + esc(p.name) + ' 작업일 수" /><span>일</span></td>' +
                 '<td data-label="시작"><input type="date" class="s-start" aria-label="' + esc(p.name) + ' 시작일" /><button type="button" class="s-auto" hidden title="앞 공정에 맞춰 자동 계산">자동</button></td>' +
@@ -799,7 +802,7 @@
         '<div class="sched-screen">' +
           crumbs([{ label: "홈", path: "" }, { label: "공정 일정표" }]) +
           '<div class="page-head"><h1>셀프 인테리어 공정 일정표</h1>' +
-            "<p>공사 시작일을 고르면 6대 분류·25개 공정 순서대로 권장 기간과 날짜가 채워집니다. 하지 않는 공정은 끄고, 날짜와 메모는 직접 고칠 수 있습니다.</p></div>" +
+            "<p>공사 시작일을 고르면 25개 공정이 실제 시공 순서(철거 → 설비·전기·창호 → 방수·목공 → 타일·욕실 → 벽·바닥 마감 → 가구·설치 → 마무리)대로 권장 기간과 날짜가 채워집니다. 하지 않는 공정은 끄고, 날짜와 메모는 직접 고칠 수 있습니다.</p></div>" +
 
           '<section class="sched-panel" aria-label="일정표 설정">' +
             '<div class="sched-controls">' +
@@ -825,7 +828,8 @@
           '<div class="cost-note sched-note">' +
             "<strong>기간은 예시 기본값입니다.</strong> 25평 아파트 전체 공사를 가정한 작업일 수로, 가이드에 기간이 적힌 공정은 그 범위 안에서 정했습니다. " +
             "실제 기간은 현장 상태, 업체 일정, 자재 수급, 방수·미장 양생 시간에 따라 달라지니 견적 때 업체와 꼭 확인하세요. " +
-            "순서는 6대 분류 순서를 따릅니다. 실제 현장에서는 전기 배선·설비 배관처럼 마감 전에 끝내야 하는 공정을 앞당기는 경우가 많으니, 시작일을 직접 고쳐 맞추세요. " +
+            "순서는 공정 가이드에 적힌 선후 관계(배관·배선은 목공 전, 목공은 도배 전, 방수 후 타일, 줄눈은 청소 전 등)를 따른 일반적인 흐름입니다. " +
+            "실제 현장에서는 여러 공정이 겹쳐 진행되거나, 전기·에어컨처럼 배선·배관과 기구 설치가 두 번에 나뉘기도 하니 업체 일정에 맞춰 시작일을 직접 고치세요. " +
             "턴키·종합인테리어는 업체가 전체 일정을 관리하는 방식이라 기본으로 꺼 두었습니다." +
           "</div>" +
           '<p class="sched-privacy">일정표 내용은 이 브라우저에만 저장되며 ' + esc(brand()) + " 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 함께 지워집니다.</p>" +
@@ -1297,7 +1301,7 @@
       }
     } else if (route.name === "schedule") {
       m.title = "셀프 인테리어 공정 일정표 — 시작일만 고르면 25개 공정 날짜 자동 계산 | " + b;
-      m.description = "공사 시작일을 고르면 철거부터 입주청소까지 6대 분류·25개 공정의 권장 기간과 날짜가 채워집니다. 공정을 켜고 끄고 날짜·메모를 고친 뒤 CSV(엑셀)로 받거나 A4로 인쇄하세요.";
+      m.description = "공사 시작일을 고르면 철거부터 입주청소까지 25개 공정이 실제 시공 순서대로 권장 기간과 날짜가 채워집니다. 공정을 켜고 끄고 날짜·메모를 고친 뒤 CSV(엑셀)로 받거나 A4로 인쇄하세요.";
       m.crumbs = [{ label: "홈", path: "" }, { label: "공정 일정표", path: "schedule/" }];
     } else if (route.name === "about") {
       m.title = b + " 소개 — 운영 원칙과 가이드 작성 기준";

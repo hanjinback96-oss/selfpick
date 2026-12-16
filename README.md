@@ -57,7 +57,7 @@ node scripts/build.mjs
 ```
 
 - **브랜드명·연락처·배포 주소**: `data/site.js`의 `SITE.brand`, `SITE.contactEmail`, `SITE.siteUrl`
-- **일정표 기본 기간**: `data/categories.js`의 공정별 `days` (0이면 일정표에서 기본 꺼짐, 예시값)
+- **일정표 기본 기간·순서**: `data/categories.js`의 공정별 `days` (0이면 일정표에서 기본 꺼짐, 예시값)와 `SCHEDULE_ORDER`(실제 시공 순서·단계·공정별 안내)
 - **입점 신청 폼 수신처**: `data/site.js`의 `SITE.joinForm.endpoint` (비우면 `contactEmail`로 메일 신청, 폼 서비스 주소를 넣으면 그곳으로 전송) · `SITE.joinForm.provider`(위탁 업체명, 개인정보처리방침에 표시)
 - **지역 추가/변경**: `data/categories.js`의 `REGIONS` (`full` 정식 명칭, `tips` 지역 페이지 안내 문구)
 - **공정 추가**: `CATEGORIES[].processes`에 객체 추가 (`id`는 영문 소문자·하이픈) → 빌드하면 `/process/<id>/` 생성
