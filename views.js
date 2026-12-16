@@ -434,9 +434,8 @@
 
   /* ---------------- 화면: 홈 ----------------
      손님이 가장 먼저 하는 일은 "우리 지역"을 고르는 것 → 지역 17곳을 첫 화면에 크게.
-     공정 대분류·세부 공정 고르기는 업체 찾기(vendors/)·공정 가이드(guides/) 화면으로 옮겼습니다. */
+     공정 대분류·세부 공정 고르기와 업체 목록은 업체 찾기(vendors/)·공정 가이드(guides/) 화면에 있습니다. */
   function renderHome(state) {
-    var list = window.VENDORS.slice();
     var regionsBig = realRegions().map(function (r) {
       var n = regionVendorCount(r.code);
       return '<a class="hr-card" href="' + link("region/" + r.code + "/") + '">' +
@@ -468,14 +467,6 @@
         "</ul>" +
 
         adSlot(state, "top", "홈 상단") +
-
-        '<section class="section">' +
-          '<div class="section-head"><h2>지금 소개 중인 업체</h2><a class="more" href="' + link("vendors/") + '">공정별로 업체 찾기 ›</a></div>' +
-          '<p class="count-line">총 <strong>' + list.length + "</strong>개 업체 · 샘플 데이터</p>" +
-          vendorListHTML(list, { limit: 6 }) +
-        "</section>" +
-
-        adSlot(state, "listMiddle", "목록 중간") +
 
         '<section class="section">' +
           '<div class="section-head"><h2>공사 전에 읽어 보세요</h2><a class="more" href="' + link("guides/") + '">공정 가이드 전체 ›</a></div>' +
