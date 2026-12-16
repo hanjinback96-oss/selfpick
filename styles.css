@@ -725,7 +725,7 @@ main { display: block; padding: 26px 0 60px; }
   border-radius: var(--radius-sm);
   background: var(--card);
 }
-.vendor-photo { width: 100%; object-fit: cover; display: block; }
+.vendor-photo { width: 100%; height: auto; object-fit: cover; display: block; }
 .premium-body { flex: 1; min-width: 0; }
 .premium-body strong { font-size: 16.5px; letter-spacing: -.4px; display: block; }
 .premium-body span {
@@ -772,7 +772,7 @@ main { display: block; padding: 26px 0 60px; }
   gap: 10px;
 }
 .vendor-thumb {
-  height: 96px;
+  aspect-ratio: 16 / 10;  /* 사진(320×200 등)이 잘리지 않는 비율 */
   border-radius: var(--radius-sm);
   background:
     repeating-linear-gradient(45deg, #f3ede3 0 10px, #ece4d6 10px 20px);
