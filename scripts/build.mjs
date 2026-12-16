@@ -139,7 +139,7 @@ function buildPage(route, opts = {}) {
     ROUTE_ID: esc(route.id || ""),
     ROOT: root,
     HOME: SP.link(""),
-    NAV_HOME: nav === "home" ? active : "",
+    NAV_VENDORS: nav === "vendors" ? active : "",
     NAV_REGIONS: nav === "regions" ? active : "",
     NAV_SCHEDULE: nav === "schedule" ? active : "",
     NAV_GUIDES: nav === "guides" ? active : "",

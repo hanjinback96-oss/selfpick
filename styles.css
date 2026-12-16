@@ -391,6 +391,36 @@ main { display: block; padding: 26px 0 60px; }
 .cta-ghost { border: 1px solid rgba(255, 255, 255, .3); color: #fff; }
 .cta-ghost:hover { border-color: #fff; color: #fff; }
 
+/* ───────────── 홈: 지역 먼저 ───────────── */
+.home-region {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(26, 86, 219, .45) 0%, rgba(26, 86, 219, 0) 60%),
+    var(--black);
+  color: #fff;
+  border-radius: 20px;
+  padding: 34px 30px 28px;
+  margin-bottom: 28px;
+}
+.hr-head { max-width: 680px; margin-bottom: 22px; }
+.home-region .eyebrow { background: rgba(255, 255, 255, .1); color: var(--blue-bright); }
+.home-region h1 { font-size: 34px; line-height: 1.28; letter-spacing: -1.1px; margin: 0 0 10px; color: #fff; }
+.home-region h1 em { font-style: normal; color: var(--blue-bright); }
+.home-region .lead { margin: 0; font-size: 15.5px; color: rgba(255, 255, 255, .78); }
+.hr-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.hr-card {
+  display: flex; flex-direction: column; gap: 2px;
+  background: #fff; color: var(--ink);
+  border: 2px solid transparent; border-radius: 14px;
+  padding: 14px 14px 12px; min-height: 92px;
+  transition: border-color .15s, transform .15s;
+}
+.hr-card:hover { border-color: var(--blue); text-decoration: none; transform: translateY(-2px); }
+.hr-card strong { font-size: 21px; letter-spacing: -.6px; color: var(--black); }
+.hr-card span { font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+.hr-card em { margin-top: auto; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.hr-search { max-width: 640px; }
+@media (prefers-reduced-motion: reduce) { .hr-card { transition: none; } .hr-card:hover { transform: none; } }
+
 /* ───────────── 공정 일정표 ───────────── */
 .sched-cta { margin: 22px 0; }
 .sched-panel {
@@ -1215,6 +1245,7 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 
 /* ───────────── 반응형 ───────────── */
 @media (max-width: 900px) {
+  .hr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hero { grid-template-columns: 1fr; }
   .hero-steps { grid-template-columns: repeat(3, 1fr); }
   .cta-band { flex-direction: column; align-items: flex-start; }
@@ -1225,6 +1256,16 @@ table.data td.price { font-weight: 700; color: var(--black); white-space: nowrap
 }
 
 @media (max-width: 720px) {
+  .home-region { padding: 24px 16px 20px; border-radius: 16px; }
+  .home-region h1 { font-size: 26px; letter-spacing: -.8px; }
+  .home-region .lead { font-size: 14px; }
+  .hr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hr-card { min-height: 78px; padding: 11px 10px 10px; border-radius: 12px; }
+  .hr-card strong { font-size: 19px; }
+  .hr-card span { display: none; }
+  .trust-strip li { padding: 10px 14px; }
+  .trust-strip li div span { display: none; }
+  .trust-ic { width: 32px; height: 32px; font-size: 15px; }
   .main-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
   .main-nav::-webkit-scrollbar { display: none; }
   .main-nav a { flex: none; }

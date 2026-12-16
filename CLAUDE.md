@@ -19,8 +19,8 @@
 
   | 주소 | 생성 파일 |
   | --- | --- |
-  | `/` | `index.html` |
-  | `/vendors/` | `vendors/index.html` |
+  | `/` | `index.html` — 손님용 첫 화면: 지역 17곳을 가장 먼저·크게, 이어서 소개 중인 업체·가이드·입점 안내 (공정 대분류·세부 공정 고르기는 두지 않음) |
+  | `/vendors/` | `vendors/index.html` — 상단 메뉴 "업체 찾기": 공정 대분류 카드·세부 공정 묶음 + 지역·검색 필터 + 업체 목록 |
   | `/category/<id>/` | `category/<id>/index.html` (6개) |
   | `/process/<id>/` | `process/<id>/index.html` (25개) |
   | `/guides/` | `guides/index.html` |

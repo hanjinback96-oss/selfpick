@@ -388,14 +388,8 @@
   }
 
   /* ---------------- 화면: 홈 ---------------- */
-  function renderHome(state) {
-    var list = filteredVendors({ name: "home" }, state);
-    var premiumCount = list.filter(function (v) { return v.premium; }).length;
-    var countLabel = "총 <strong>" + list.length + "</strong>개 업체" +
-      (premiumCount ? " (프리미엄 " + premiumCount + " 포함)" : "") + " · 샘플 데이터" +
-      (state.region !== "all" ? " · " + esc(regionName(state.region)) : "") +
-      (state.q ? ' · 검색 "' + esc(state.q) + '"' : "");
-
+  /* 공정 고르기 블록 — 홈에서는 빼고 업체 찾기(vendors/) 화면에서 씁니다 */
+  function processPickerHTML() {
     var catCards = window.CATEGORIES.map(function (c, i) {
       return (
         '<a class="cat-card" href="' + link("category/" + c.id + "/") + '">' +
@@ -408,44 +402,63 @@
       );
     }).join("");
 
-    var procGroups = window.CATEGORIES.map(function (c) {
+    return (
+      '<section class="section">' +
+        '<div class="section-head"><h2>공정 대분류</h2><p>6개 분류 · 25개 세부 공정</p></div>' +
+        '<div class="cat-grid">' + catCards + "</div>" +
+      "</section>" +
+      '<section class="section">' +
+        '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
+        procGroupsHTML(function (p) { return "process/" + p.id + "/"; }) +
+      "</section>"
+    );
+  }
+
+  /* 대분류별 세부 공정 묶음. hrefOf(p) 가 null 이면 그 공정은 글자만 표시 */
+  function procGroupsHTML(hrefOf) {
+    return '<div class="proc-groups">' + window.CATEGORIES.map(function (c) {
       return (
         '<div class="proc-group">' +
           '<a class="proc-group-name" href="' + link("category/" + c.id + "/") + '"><span aria-hidden="true">' + c.icon + "</span>" + esc(c.name) + "</a>" +
           '<div class="proc-tags">' +
             c.processes.map(function (p) {
-              return '<a class="proc-tag" href="' + link("process/" + p.id + "/") + '">' + esc(p.name) + "</a>";
+              var h = hrefOf(p);
+              return h ? '<a class="proc-tag" href="' + link(h) + '">' + esc(p.name) + "</a>"
+                       : '<span class="proc-tag is-empty">' + esc(p.name) + "</span>";
             }).join("") +
           "</div>" +
         "</div>"
       );
+    }).join("") + "</div>";
+  }
+
+  /* ---------------- 화면: 홈 ----------------
+     손님이 가장 먼저 하는 일은 "우리 지역"을 고르는 것 → 지역 17곳을 첫 화면에 크게.
+     공정 대분류·세부 공정 고르기는 업체 찾기(vendors/)·공정 가이드(guides/) 화면으로 옮겼습니다. */
+  function renderHome(state) {
+    var list = window.VENDORS.slice();
+    var regionsBig = realRegions().map(function (r) {
+      var n = regionVendorCount(r.code);
+      return '<a class="hr-card" href="' + link("region/" + r.code + "/") + '">' +
+        "<strong>" + esc(r.name) + "</strong>" +
+        "<span>" + esc(r.full || r.name) + "</span>" +
+        '<em>업체 ' + n + "곳</em></a>";
     }).join("");
 
     return (
       '<div class="wrap">' +
 
-        '<section class="hero">' +
-         '<div class="hero-main">' +
-          '<span class="eyebrow">전국 17개 시·도 · 6대 분류 25개 공정</span>' +
-          "<h1>집수리 업체, <em>공정별로</em> 찾으세요</h1>" +
-          '<p class="lead">철거부터 입주청소까지. 원하는 공정과 지역을 고르면 해당 업체 목록이 바로 나옵니다. ' +
-            "공정 가이드에서 견적 기준과 확인 항목도 함께 확인하세요.</p>" +
-          '<form class="hero-search" id="heroSearch" action="' + link("vendors/") + '" method="get" role="search">' +
-            '<input type="search" id="heroInput" name="q" placeholder="예: 욕실, 도배, 부산" value="' + esc(state.q) + '" autocomplete="off" aria-label="업체 검색" />' +
-            "<button type=\"submit\">업체 찾기</button>" +
-          "</form>" +
-          '<div class="hero-stats">' +
-            "<div><strong>25</strong>세부 공정</div>" +
-            "<div><strong>17</strong>시·도</div>" +
-            "<div><strong>" + window.VENDORS.length + "</strong>샘플 업체</div>" +
-            "<div><strong>" + window.GUIDES.length + "</strong>공정 가이드</div>" +
+        '<section class="home-region" aria-labelledby="homeRegionTitle">' +
+          '<div class="hr-head">' +
+            '<span class="eyebrow">전국 17개 시·도</span>' +
+            '<h1 id="homeRegionTitle">어느 지역에서 <em>공사하세요?</em></h1>' +
+            '<p class="lead">지역을 고르면 그 지역에서 활동하는 인테리어 업체를 공정별로 보여 드리고, 공사 전에 확인할 점도 함께 안내합니다.</p>' +
           "</div>" +
-         "</div>" +
-          '<ol class="hero-steps" aria-label="이용 방법">' +
-            '<li><span class="step-no">01</span><div><strong>공정 고르기</strong><p>철거·목공·욕실처럼 필요한 공사를 고릅니다.</p></div></li>' +
-            '<li><span class="step-no">02</span><div><strong>지역 고르기</strong><p>17개 시·도 중 공사할 곳을 고르면 목록이 좁혀집니다.</p></div></li>' +
-            '<li><span class="step-no">03</span><div><strong>가이드로 확인하기</strong><p>견적 항목·체크리스트를 보고 업체에 직접 문의합니다.</p></div></li>' +
-          "</ol>" +
+          '<div class="hr-grid">' + regionsBig + "</div>" +
+          '<form class="hero-search hr-search" id="heroSearch" action="' + link("vendors/") + '" method="get" role="search">' +
+            '<input type="search" id="heroInput" name="q" placeholder="공정·업체명으로 찾기 (예: 욕실, 도배)" value="' + esc(state.q) + '" autocomplete="off" aria-label="업체 검색" />' +
+            '<button type="submit">검색</button>' +
+          "</form>" +
         "</section>" +
 
         '<ul class="trust-strip">' +
@@ -457,42 +470,19 @@
         adSlot(state, "top", "홈 상단") +
 
         '<section class="section">' +
-          '<div class="section-head"><h2>지역으로 찾기</h2><a class="more" href="' + link("regions/") + '">지역 전체 보기 ›</a></div>' +
-          regionCards("") +
-        "</section>" +
-
-
-        '<section class="section">' +
-          '<div class="section-head"><h2>공정 대분류</h2><p>6개 분류 · 25개 세부 공정</p></div>' +
-          '<div class="cat-grid">' + catCards + "</div>" +
-        "</section>" +
-
-        '<section class="section">' +
-          '<div class="section-head"><h2>세부 공정으로 바로 찾기</h2><p>공정 하나를 전문으로 하는 업체를 찾을 때</p></div>' +
-          '<div class="proc-groups">' + procGroups + "</div>" +
-        "</section>" +
-
-        adSlot(state, "listTop", "목록 상단") +
-
-        '<section class="section">' +
-          '<div class="section-head">' +
-            "<h2>업체 목록</h2>" +
-            '<p>지역 <strong>' + esc(state.region === "all" ? "전체" : regionName(state.region)) + "</strong>" +
-              (state.q ? ' · 검색 "' + esc(state.q) + '"' : "") + "</p>" +
-          "</div>" +
-          '<p class="count-line">' + countLabel + "</p>" +
-          vendorListHTML(list, { limit: 9 }) +
+          '<div class="section-head"><h2>지금 소개 중인 업체</h2><a class="more" href="' + link("vendors/") + '">공정별로 업체 찾기 ›</a></div>' +
+          '<p class="count-line">총 <strong>' + list.length + "</strong>개 업체 · 샘플 데이터</p>" +
+          vendorListHTML(list, { limit: 6 }) +
         "</section>" +
 
         adSlot(state, "listMiddle", "목록 중간") +
 
         '<section class="section">' +
-          '<div class="section-head">' +
-            "<h2>공정 가이드</h2>" +
-            '<a class="more" href="' + link("guides/") + '">전체 가이드 보기 ›</a>' +
-          "</div>" +
-          '<div class="guide-grid">' + window.GUIDES.slice(0, 6).map(guideCard).join("") + "</div>" +
+          '<div class="section-head"><h2>공사 전에 읽어 보세요</h2><a class="more" href="' + link("guides/") + '">공정 가이드 전체 ›</a></div>' +
+          '<div class="guide-grid">' + window.GUIDES.slice(0, 3).map(guideCard).join("") + "</div>" +
         "</section>" +
+
+        scheduleLinkBox("") +
 
         '<section class="section">' +
           '<div class="cta-band">' +
@@ -536,19 +526,23 @@
 
     var head, crumbItems, procChips;
     if (route.name === "vendors") {
-      crumbItems = [{ label: "홈", path: "" }, { label: "업체 전체" }];
-      head = '<div class="page-head"><h1>업체 전체 목록</h1>' +
-        "<p>지역과 검색어로 걸러 볼 수 있습니다. 모든 업체는 시안용 샘플입니다.</p></div>";
+      crumbItems = [{ label: "홈", path: "" }, { label: "업체 찾기" }];
+      head = '<div class="page-head"><h1>업체 찾기</h1>' +
+        "<p>공정 대분류나 세부 공정을 고르거나, 위의 지역·검색어로 업체 목록을 걸러 보세요. 모든 업체는 시안용 샘플입니다.</p></div>" +
+        // 검색·지역 필터가 걸려 있으면 목록을 먼저 보여 주고, 없을 때만 공정 고르기를 위에 둡니다
+        (state.q || state.region !== "all" ? "" : processPickerHTML()) +
+        '<div class="section-head" style="margin-top:8px"><h2>업체 목록</h2></div>';
     } else if (proc) {
       crumbItems = [
         { label: "홈", path: "" },
+        { label: "업체 찾기", path: "vendors/" },
         { label: cat.name, path: "category/" + cat.id + "/" },
         { label: proc.name }
       ];
       head = '<div class="page-head"><h1>' + esc(proc.name) + " 업체</h1>" +
         "<p>" + esc(proc.summary) + "</p></div>";
     } else {
-      crumbItems = [{ label: "홈", path: "" }, { label: cat.name }];
+      crumbItems = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }, { label: cat.name }];
       head = '<div class="page-head"><h1>' + esc(cat.name) + " 업체</h1>" +
         "<p>" + esc(cat.summary) + "</p></div>";
     }
@@ -602,10 +596,6 @@
 
   /* ---------------- 화면: 가이드 목록 ---------------- */
   function renderGuides(state) {
-    var catTags = window.CATEGORIES.map(function (c) {
-      return '<a class="proc-tag" href="' + link("category/" + c.id + "/") + '">' + c.icon + " " + esc(c.name) + "</a>";
-    }).join("");
-
     var cards = window.GUIDES.slice().sort(function (a, b) {
       var ai = window.CATEGORIES.findIndex(function (c) { return c.id === a.categoryId; });
       var bi = window.CATEGORIES.findIndex(function (c) { return c.id === b.categoryId; });
@@ -620,8 +610,8 @@
         adSlot(state, "top", "가이드 목록 상단") +
         scheduleLinkBox("") +
         '<section class="section">' +
-          '<div class="section-head"><h2>대분류로 업체 보기</h2><p>가이드를 읽은 뒤 해당 공정 업체를 확인하세요</p></div>' +
-          '<div class="proc-tags">' + catTags + "</div>" +
+          '<div class="section-head"><h2>공정 골라 가이드 보기</h2><p>분류 이름을 누르면 그 분류의 업체 목록으로 갑니다</p></div>' +
+          procGroupsHTML(function (p) { var g = guideForProcess(p.id); return g ? "guide/" + g.slug + "/" : null; }) +
         "</section>" +
         '<section class="section">' +
           '<div class="section-head"><h2>전체 가이드</h2><p>' + window.GUIDES.length + "편</p></div>" +
@@ -1207,7 +1197,7 @@
 
   /* 필터 바(지역·검색)를 보여 줄 화면 */
   function hasFilter(route) {
-    return ["home", "vendors", "category", "process"].indexOf(route.name) !== -1;
+    return ["vendors", "category", "process"].indexOf(route.name) !== -1;
   }
 
   /* 상단 메뉴 활성 키 */
@@ -1216,8 +1206,8 @@
     if (route.name === "join") return "join";
     if (route.name === "regions" || route.name === "region") return "regions";
     if (route.name === "schedule") return "schedule";
-    if (["404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
-    return "home";
+    if (["home", "404", "about", "contact", "privacy", "terms"].indexOf(route.name) !== -1) return "";
+    return "vendors";   // 업체 찾기: vendors · category · process
   }
 
   /* ---------------- 페이지 메타 (제목·설명·구조화 데이터) ---------------- */
@@ -1240,15 +1230,15 @@
     if (route.name === "home") {
       m.description = "철거, 목공, 도배, 마루, 타일, 전기, 샷시, 주방, 욕실, 입주청소까지. 전국 17개 시·도에서 공정별 인테리어 업체를 찾고 공정 가이드로 견적 기준을 확인하세요.";
     } else if (route.name === "vendors") {
-      m.title = "인테리어 업체 전체 목록 — " + b;
+      m.title = "업체 찾기 — 공정 대분류·세부 공정·지역별 인테리어 업체 | " + b;
       m.description = "전국 17개 시·도, 25개 세부 공정의 인테리어 업체를 지역과 검색어로 찾아보세요. 사전 동의를 받은 업체만 게시합니다.";
-      m.crumbs = [{ label: "홈", path: "" }, { label: "업체 전체", path: "vendors/" }];
+      m.crumbs = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }];
     } else if (route.name === "category") {
       var c = findCategory(route.id);
       if (c) {
         m.title = c.name + " 업체 찾기 — " + c.processes.map(function (p) { return p.name.replace(/\(.*\)/, ""); }).slice(0, 3).join("·") + " | " + b;
         m.description = clip(c.summary + " 세부 공정: " + c.processes.map(function (p) { return p.name; }).join(", ") + ".", 155);
-        m.crumbs = [{ label: "홈", path: "" }, { label: c.name, path: "category/" + c.id + "/" }];
+        m.crumbs = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }, { label: c.name, path: "category/" + c.id + "/" }];
       }
     } else if (route.name === "process") {
       var p = window.PROCESS_INDEX[route.id];
@@ -1259,6 +1249,7 @@
           (own ? " 비용 기준·체크리스트 가이드도 함께 보세요." : " 견적 전 확인 항목을 살펴보세요."), 155);
         m.crumbs = [
           { label: "홈", path: "" },
+          { label: "업체 찾기", path: "vendors/" },
           { label: p.categoryName, path: "category/" + p.categoryId + "/" },
           { label: p.name, path: "process/" + p.id + "/" }
         ];
