@@ -32,9 +32,7 @@ window.VENDORS = [
     tagline: "철거·폐기물 반출까지 하루 안에 정리하는 팀 (샘플)",
     status: "sample",
     premium: true,
-    premiumCategory: "demolition",
-    image: "images/samples/demolition-sample.svg",
-    imageAlt: "철거 현장 샘플 그림 (실제 사진 아님)"
+    premiumCategory: "demolition"
   },
   {
     id: "premium-wood-a",
@@ -96,179 +94,217 @@ window.VENDORS = [
   {
     id: "v-dem-01", name: "샘플철거 1호", region: "seoul", area: "서울 강서",
     processes: ["general-demolition"], tagline: "아파트 전체 철거, 폐기물 반출 포함", status: "sample",
-    image: "images/samples/demolition-1.svg", imageAlt: "전체 철거를 마친 빈 방 샘플 그림 (실제 사진 아님)"
+    image: "images/samples/general-demolition-1.svg", imageAlt: "일반철거 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-02", name: "샘플철거 2호", region: "gyeonggi", area: "경기 수원",
     processes: ["general-demolition", "floor-demolition"], tagline: "마루·장판 철거 후 바탕 정리", status: "sample",
-    image: "images/samples/demolition-2.svg", imageAlt: "마루를 걷어내는 바닥 샘플 그림 (실제 사진 아님)"
+    image: "images/samples/general-demolition-2.svg", imageAlt: "일반철거 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-03", name: "샘플철거 3호", region: "busan", area: "부산 사상",
     processes: ["partial-demolition"], tagline: "욕실·주방 부분철거 전문", status: "sample",
-    image: "images/samples/demolition-3.svg", imageAlt: "욕실 타일 부분 철거 샘플 그림 (실제 사진 아님)"
+    image: "images/samples/partial-demolition-1.svg", imageAlt: "부분철거·폐기물 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-04", name: "샘플철거 4호", region: "incheon", area: "인천 남동",
-    processes: ["partial-demolition", "general-demolition"], tagline: "소형 폐기물 반출·처리 대행", status: "sample"
+    processes: ["partial-demolition", "general-demolition"], tagline: "소형 폐기물 반출·처리 대행", status: "sample",
+    image: "images/samples/partial-demolition-2.svg", imageAlt: "부분철거·폐기물 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-05", name: "샘플방수 1호", region: "gyeonggi", area: "경기 고양",
-    processes: ["waterproofing"], tagline: "욕실·베란다 방수와 미장", status: "sample"
+    processes: ["waterproofing"], tagline: "욕실·베란다 방수와 미장", status: "sample",
+    image: "images/samples/waterproofing-1.svg", imageAlt: "방수·미장 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-06", name: "샘플방수 2호", region: "daegu", area: "대구 수성",
-    processes: ["waterproofing"], tagline: "누수 흔적 보수 후 재방수", status: "pending"
+    processes: ["waterproofing"], tagline: "누수 흔적 보수 후 재방수", status: "pending",
+    image: "images/samples/waterproofing-2.svg", imageAlt: "방수·미장 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-dem-07", name: "샘플철거 5호", region: "sejong", area: "세종 전지역",
-    processes: ["general-demolition", "floor-demolition"], tagline: "세종 아파트 철거·폐기물 반출", status: "sample"
+    processes: ["general-demolition", "floor-demolition"], tagline: "세종 아파트 철거·폐기물 반출", status: "sample",
+    image: "images/samples/general-demolition-3.svg", imageAlt: "일반철거 현장 샘플 그림 (실제 사진 아님)"
   },
 
   /* ---------- 목공·금속·창호 ---------- */
   {
     id: "v-wood-01", name: "샘플목공 1호", region: "seoul", area: "서울 마포",
-    processes: ["carpentry"], tagline: "가벽·아트월·천장 간접조명 목공", status: "sample"
+    processes: ["carpentry"], tagline: "가벽·아트월·천장 간접조명 목공", status: "sample",
+    image: "images/samples/carpentry-1.svg", imageAlt: "목공(몰딩·가벽·아트월) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-wood-02", name: "샘플목공 2호", region: "gyeonggi", area: "경기 성남",
-    processes: ["carpentry", "builtin"], tagline: "몰딩·걸레받이 마감 위주 소규모 목공", status: "sample"
+    processes: ["carpentry", "builtin"], tagline: "몰딩·걸레받이 마감 위주 소규모 목공", status: "sample",
+    image: "images/samples/carpentry-2.svg", imageAlt: "목공(몰딩·가벽·아트월) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-wood-03", name: "샘플창호 1호", region: "seoul", area: "서울 노원",
-    processes: ["window-frame"], tagline: "이중창·로이유리 창호 교체", status: "sample"
+    processes: ["window-frame"], tagline: "이중창·로이유리 창호 교체", status: "sample",
+    image: "images/samples/window-frame-1.svg", imageAlt: "샷시·창호 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-wood-04", name: "샘플창호 2호", region: "chungbuk", area: "충북 청주",
-    processes: ["window-frame", "partition-door"], tagline: "샷시 교체와 발코니 중문", status: "sample"
+    processes: ["window-frame", "partition-door"], tagline: "샷시 교체와 발코니 중문", status: "sample",
+    image: "images/samples/window-frame-2.svg", imageAlt: "샷시·창호 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-wood-05", name: "샘플중문 1호", region: "busan", area: "부산 해운대",
-    processes: ["partition-door"], tagline: "현관 중문·폴딩도어 시공", status: "sample"
+    processes: ["partition-door"], tagline: "현관 중문·폴딩도어 시공", status: "sample",
+    image: "images/samples/partition-door-1.svg", imageAlt: "중문·폴딩도어 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-wood-06", name: "샘플문틀 1호", region: "gyeonggi", area: "경기 용인",
-    processes: ["door-frame"], tagline: "방문·욕실문 교체와 문틀 보수", status: "pending"
+    processes: ["door-frame"], tagline: "방문·욕실문 교체와 문틀 보수", status: "pending",
+    image: "images/samples/door-frame-1.svg", imageAlt: "문·문틀 교체 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-wood-07", name: "샘플금속 1호", region: "seoul", area: "서울 송파",
-    processes: ["metal-glass"], tagline: "난간·핸드레일·유리 파티션", status: "sample"
+    processes: ["metal-glass"], tagline: "난간·핸드레일·유리 파티션", status: "sample",
+    image: "images/samples/metal-glass-1.svg", imageAlt: "금속·유리 현장 샘플 그림 (실제 사진 아님)"
   },
 
   /* ---------- 바닥·벽면·도장 ---------- */
   {
     id: "v-surf-01", name: "샘플도배 1호", region: "seoul", area: "서울 강남",
-    processes: ["wallpaper"], tagline: "실크·합지 도배, 25평 1일 마감", status: "sample"
+    processes: ["wallpaper"], tagline: "실크·합지 도배, 25평 1일 마감", status: "sample",
+    image: "images/samples/wallpaper-1.svg", imageAlt: "도배(실크·합지) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-02", name: "샘플도배 2호", region: "busan", area: "부산 북구",
-    processes: ["wallpaper"], tagline: "도배·장판 함께 진행하는 팀", status: "sample"
+    processes: ["wallpaper"], tagline: "도배·장판 함께 진행하는 팀", status: "sample",
+    image: "images/samples/wallpaper-2.svg", imageAlt: "도배(실크·합지) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-03", name: "샘플마루 1호", region: "gyeonggi", area: "경기 안양",
-    processes: ["flooring"], tagline: "강마루·원목마루 시공", status: "sample"
+    processes: ["flooring"], tagline: "강마루·원목마루 시공", status: "sample",
+    image: "images/samples/flooring-1.svg", imageAlt: "마루(강마루·원목·장판) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-04", name: "샘플타일 1호", region: "seoul", area: "서울 영등포",
-    processes: ["tile"], tagline: "욕실·주방 타일과 줄눈 마감", status: "sample"
+    processes: ["tile"], tagline: "욕실·주방 타일과 줄눈 마감", status: "sample",
+    image: "images/samples/tile-1.svg", imageAlt: "타일(욕실·현관·주방) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-05", name: "샘플타일 2호", region: "gwangju", area: "광주 광산",
-    processes: ["tile", "grout-coating"], tagline: "현관·베란다 타일 보수", status: "sample"
+    processes: ["tile", "grout-coating"], tagline: "현관·베란다 타일 보수", status: "sample",
+    image: "images/samples/tile-2.svg", imageAlt: "타일(욕실·현관·주방) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-06", name: "샘플필름 1호", region: "seoul", area: "서울 관악",
-    processes: ["interior-film"], tagline: "문·몰딩·상판 인테리어 필름", status: "pending"
+    processes: ["interior-film"], tagline: "문·몰딩·상판 인테리어 필름", status: "pending",
+    image: "images/samples/interior-film-1.svg", imageAlt: "인테리어 필름 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-07", name: "샘플도장 1호", region: "gangwon", area: "강원 원주",
-    processes: ["paint"], tagline: "벽체 페인트·외벽 탄성코트", status: "sample"
+    processes: ["paint"], tagline: "벽체 페인트·외벽 탄성코트", status: "sample",
+    image: "images/samples/paint-1.svg", imageAlt: "페인트·탄성코트 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-surf-08", name: "샘플도배 3호", region: "chungnam", area: "충남 천안",
-    processes: ["wallpaper", "flooring"], tagline: "도배·장판 동시 시공, 천안 인근", status: "sample"
+    processes: ["wallpaper", "flooring"], tagline: "도배·장판 동시 시공, 천안 인근", status: "sample",
+    image: "images/samples/wallpaper-3.svg", imageAlt: "도배(실크·합지) 현장 샘플 그림 (실제 사진 아님)"
   },
 
   /* ---------- 설비·전기·조명 ---------- */
   {
     id: "v-fac-01", name: "샘플전기 1호", region: "seoul", area: "서울 동작",
-    processes: ["electric-light"], tagline: "매입등·간접조명 배선 정리", status: "sample"
+    processes: ["electric-light"], tagline: "매입등·간접조명 배선 정리", status: "sample",
+    image: "images/samples/electric-light-1.svg", imageAlt: "전기·조명(배선·매입등) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fac-02", name: "샘플전기 2호", region: "incheon", area: "인천 부평",
-    processes: ["electric-light"], tagline: "콘센트·스위치 증설, 분전반 점검", status: "sample"
+    processes: ["electric-light"], tagline: "콘센트·스위치 증설, 분전반 점검", status: "sample",
+    image: "images/samples/electric-light-2.svg", imageAlt: "전기·조명(배선·매입등) 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fac-03", name: "샘플설비 1호", region: "busan", area: "부산 동래",
-    processes: ["plumbing"], tagline: "급수·배수관 교체와 누수 탐지", status: "sample"
+    processes: ["plumbing"], tagline: "급수·배수관 교체와 누수 탐지", status: "sample",
+    image: "images/samples/plumbing-1.svg", imageAlt: "설비·배관·누수 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fac-04", name: "샘플설비 2호", region: "gyeonggi", area: "경기 부천",
-    processes: ["plumbing", "fixture"], tagline: "욕실 배관·수전 교체", status: "sample"
+    processes: ["plumbing", "fixture"], tagline: "욕실 배관·수전 교체", status: "sample",
+    image: "images/samples/plumbing-2.svg", imageAlt: "설비·배관·누수 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fac-05", name: "샘플에어컨 1호", region: "seoul", area: "서울 서초",
-    processes: ["hvac"], tagline: "시스템에어컨 배관 매립·실내기 설치", status: "sample"
+    processes: ["hvac"], tagline: "시스템에어컨 배관 매립·실내기 설치", status: "sample",
+    image: "images/samples/hvac-1.svg", imageAlt: "시스템에어컨·냉난방 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fac-06", name: "샘플환기 1호", region: "ulsan", area: "울산 남구",
-    processes: ["ventilation"], tagline: "주방 후드·환기 덕트 시공", status: "pending"
+    processes: ["ventilation"], tagline: "주방 후드·환기 덕트 시공", status: "pending",
+    image: "images/samples/ventilation-1.svg", imageAlt: "환기·주방후드 현장 샘플 그림 (실제 사진 아님)"
   },
 
   /* ---------- 주방·욕실·가구 ---------- */
   {
     id: "v-kb-01", name: "샘플주방 1호", region: "seoul", area: "서울 성동",
-    processes: ["kitchen"], tagline: "싱크대 전체 교체·상판 포함", status: "sample"
+    processes: ["kitchen"], tagline: "싱크대 전체 교체·상판 포함", status: "sample",
+    image: "images/samples/kitchen-1.svg", imageAlt: "싱크대·주방가구 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-kb-02", name: "샘플주방 2호", region: "daegu", area: "대구 달서",
-    processes: ["kitchen"], tagline: "도어·상판만 교체하는 부분 시공", status: "sample"
+    processes: ["kitchen"], tagline: "도어·상판만 교체하는 부분 시공", status: "sample",
+    image: "images/samples/kitchen-2.svg", imageAlt: "싱크대·주방가구 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-kb-03", name: "샘플욕실 1호", region: "gyeonggi", area: "경기 평택",
-    processes: ["bathroom"], tagline: "욕실 1개 4일 공정, 방수 포함", status: "sample"
+    processes: ["bathroom"], tagline: "욕실 1개 4일 공정, 방수 포함", status: "sample",
+    image: "images/samples/bathroom-1.svg", imageAlt: "욕실 리모델링 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-kb-04", name: "샘플욕실 2호", region: "busan", area: "부산 부산진",
-    processes: ["bathroom", "waterproofing", "fixture"], tagline: "도기·수전·타일 한 번에 교체", status: "sample"
+    processes: ["bathroom", "waterproofing", "fixture"], tagline: "도기·수전·타일 한 번에 교체", status: "sample",
+    image: "images/samples/bathroom-2.svg", imageAlt: "욕실 리모델링 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-kb-05", name: "샘플가구 1호", region: "seoul", area: "서울 은평",
-    processes: ["builtin"], tagline: "붙박이장·신발장 맞춤 제작", status: "sample"
+    processes: ["builtin"], tagline: "붙박이장·신발장 맞춤 제작", status: "sample",
+    image: "images/samples/builtin-1.svg", imageAlt: "붙박이장·맞춤가구 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-kb-06", name: "샘플가구 2호", region: "gyeongnam", area: "경남 창원",
-    processes: ["builtin"], tagline: "드레스룸·팬트리 수납 설계", status: "pending"
+    processes: ["builtin"], tagline: "드레스룸·팬트리 수납 설계", status: "pending",
+    image: "images/samples/builtin-2.svg", imageAlt: "붙박이장·맞춤가구 현장 샘플 그림 (실제 사진 아님)"
   },
 
   /* ---------- 마감·클리닝·종합 ---------- */
   {
     id: "v-fin-01", name: "샘플청소 1호", region: "seoul", area: "서울 전체",
-    processes: ["cleaning"], tagline: "준공청소·입주청소 2인 팀", status: "sample"
+    processes: ["cleaning"], tagline: "준공청소·입주청소 2인 팀", status: "sample",
+    image: "images/samples/cleaning-1.svg", imageAlt: "입주청소·준공청소 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fin-02", name: "샘플청소 2호", region: "jeju", area: "제주 제주시",
-    processes: ["cleaning"], tagline: "이사 전후 청소, 제주 전지역", status: "sample"
+    processes: ["cleaning"], tagline: "이사 전후 청소, 제주 전지역", status: "sample",
+    image: "images/samples/cleaning-2.svg", imageAlt: "입주청소·준공청소 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fin-07", name: "샘플청소 3호", region: "jeonnam", area: "전남 순천",
-    processes: ["cleaning", "grout-coating"], tagline: "준공청소·줄눈 마감, 순천·여수", status: "sample"
+    processes: ["cleaning", "grout-coating"], tagline: "준공청소·줄눈 마감, 순천·여수", status: "sample",
+    image: "images/samples/cleaning-3.svg", imageAlt: "입주청소·준공청소 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fin-03", name: "샘플줄눈 1호", region: "gyeonggi", area: "경기 광명",
-    processes: ["grout-coating"], tagline: "욕실 줄눈 보수·코팅", status: "sample"
+    processes: ["grout-coating"], tagline: "욕실 줄눈 보수·코팅", status: "sample",
+    image: "images/samples/grout-coating-1.svg", imageAlt: "줄눈·코팅 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fin-04", name: "샘플종합 1호", region: "seoul", area: "서울·경기",
-    processes: ["turnkey"], tagline: "설계·시공·마감 총괄 턴키", status: "sample"
+    processes: ["turnkey"], tagline: "설계·시공·마감 총괄 턴키", status: "sample",
+    image: "images/samples/turnkey-1.svg", imageAlt: "턴키·종합인테리어 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fin-05", name: "샘플종합 2호", region: "jeonbuk", area: "전북 전주",
-    processes: ["turnkey"], tagline: "구축 아파트 리모델링 종합", status: "pending"
+    processes: ["turnkey"], tagline: "구축 아파트 리모델링 종합", status: "pending",
+    image: "images/samples/turnkey-2.svg", imageAlt: "턴키·종합인테리어 현장 샘플 그림 (실제 사진 아님)"
   },
   {
     id: "v-fin-06", name: "샘플종합 3호", region: "gyeongbuk", area: "경북 구미",
-    processes: ["turnkey"], tagline: "상가·오피스 상업공간 종합 시공", status: "pending"
+    processes: ["turnkey"], tagline: "상가·오피스 상업공간 종합 시공", status: "pending",
+    image: "images/samples/turnkey-3.svg", imageAlt: "턴키·종합인테리어 현장 샘플 그림 (실제 사진 아님)"
   }
 ];
 
