@@ -767,6 +767,11 @@ main { display: block; padding: 26px 0 60px; }
   background: #efe8dc;
 }
 .vendor-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+a.vendor-media { display: block; }
+.vendor-name a { color: inherit; text-decoration: none; }
+.vendor-name a:hover { color: var(--green); text-decoration: underline; }
+.premium-link { color: inherit; text-decoration: none; position: relative; z-index: 1; }
+.premium-link:hover { text-decoration: underline; }
 .vendor-thumb {
   height: 100%;
   background:
@@ -1234,6 +1239,33 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 }
 .notice-box strong { display: block; margin-bottom: 6px; }
 
+/* ───────────── 업체 상세 ───────────── */
+.vd-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.vd-media { border-radius: var(--radius-sm); overflow: hidden; }
+.vd-info { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+.vd-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vd-title h1 { margin: 0; font-size: 28px; letter-spacing: -.8px; color: var(--deep); line-height: 1.2; }
+.vd-tagline { margin: 0; font-size: 16px; color: var(--ink-2); line-height: 1.6; }
+.vd-facts { margin: 4px 0 0; border-top: 1px solid var(--line); }
+.vd-facts > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.vd-facts dt { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.vd-facts dd { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.vd-muted { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.vd-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.vd-actions .vendor-cta { padding: 12px 18px; font-size: 14px; }
+.vd-actions .ghost-btn { display: inline-flex; align-items: center; }
+.vd-notice { margin-bottom: 8px; }
+
 /* ───────────── 모달 ───────────── */
 .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; }
 .modal[hidden] { display: none; }
@@ -1324,6 +1356,7 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 
 /* ───────────── 반응형 ───────────── */
 @media (max-width: 900px) {
+  .vd-hero { grid-template-columns: 1fr; gap: 18px; }
   .hr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hero { grid-template-columns: 1fr; }
   .hero-steps { grid-template-columns: repeat(3, 1fr); }
