@@ -69,7 +69,11 @@ GUIDES.forEach((g) => {
   slugs.add(g.slug);
   if (!sandbox.PROCESS_INDEX[g.processId]) problems.push(`가이드 ${g.slug}: 없는 processId ${g.processId}`);
 });
+const vendorIds = new Set();
 sandbox.VENDORS.forEach((v) => {
+  if (!idRe.test(v.id)) problems.push(`업체 id 형식 오류: ${v.id}`);
+  if (vendorIds.has(v.id)) problems.push(`업체 id 중복: ${v.id}`);
+  vendorIds.add(v.id);
   v.processes.forEach((p) => { if (!sandbox.PROCESS_INDEX[p]) problems.push(`업체 ${v.id}: 없는 공정 ${p}`); });
   if (!sandbox.REGION_INDEX[v.region]) problems.push(`업체 ${v.id}: 없는 지역 ${v.region}`);
   // 데이터 규칙 1: 시안 단계에서는 샘플만
@@ -132,7 +136,7 @@ function buildPage(route, opts = {}) {
     GENERATED_NOTE,
     TITLE: esc(meta.title),
     DESCRIPTION: esc(meta.description),
-    ROBOTS: opts.is404 ? "noindex, follow" : "index, follow",
+    ROBOTS: opts.is404 ? "noindex, follow" : (meta.robots || "index, follow"),
     CANONICAL: esc(siteUrl + relPath),
     OG_TYPE: meta.type,
     BRAND: esc(SITE.brand),
@@ -172,7 +176,7 @@ const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   "<!-- 자동 생성 — node scripts/build.mjs (주소는 data/site.js 의 SITE.siteUrl 기준) -->\n" +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  routes.map((r) => {
+  routes.filter((r) => SP.pageMeta(r).robots !== "noindex, follow").map((r) => {
     const g = r.name === "guide" ? GUIDES.find((x) => x.slug === r.id) : null;
     const lastmod = (g && g.updated) || SITE.updatedAt;
     return `  <url><loc>${esc(siteUrl + SP.pathOf(r))}</loc><lastmod>${lastmod}</lastmod><priority>${PRIORITY[r.name] || "0.5"}</priority></url>`;
@@ -186,7 +190,7 @@ if (ads.enabled) outputs.set("ads.txt", `${ADS_TXT_MARK}\ngoogle.com, ${pubId}, 
 
 /* ---------- 5. 더 이상 없는 페이지(이름이 바뀐 slug 등) 찾기 ---------- */
 const stale = [];
-for (const dir of ["category", "process", "guide"]) {
+for (const dir of ["category", "process", "guide", "vendor"]) {
   const abs = path.join(ROOT_DIR, dir);
   if (!fs.existsSync(abs)) continue;
   for (const name of fs.readdirSync(abs)) {

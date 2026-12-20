@@ -47,6 +47,7 @@
       case "privacy": return "privacy/";
       case "terms": return "terms/";
       case "schedule": return "schedule/";
+      case "vendor": return "vendor/" + route.id + "/";
       default: return "";
     }
   }
@@ -65,6 +66,10 @@
 
   function findCategory(id) {
     return window.CATEGORIES.filter(function (c) { return c.id === id; })[0] || null;
+  }
+
+  function findVendor(id) {
+    return window.VENDORS.filter(function (v) { return v.id === id; })[0] || null;
   }
 
   function findGuide(slug) {
@@ -177,35 +182,48 @@
   var PIN_ICON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.8 4.8 0 0 0-4.8 4.8c0 3.6 4.8 8.2 4.8 8.2s4.8-4.6 4.8-8.2A4.8 4.8 0 0 0 8 1.5zm0 6.6a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="currentColor"/></svg>';
   var PHONE_ICON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.3 1.8l2 2.3c.4.5.4 1.1 0 1.6l-.9 1c.7 1.4 1.8 2.6 3.2 3.3l1-.9c.5-.4 1.1-.4 1.6 0l2.2 2c.4.4.4 1.1 0 1.5l-1 1c-.8.8-2 1-3 .5C6.4 12.6 3.4 9.6 2 6.6c-.5-1-.3-2.2.5-3l1-1c.3-.4.5-.5.8-.8z" fill="currentColor"/></svg>';
 
-  function vendorCard(v) {
-    var cat = catOf(v.processes[0]);
-    var statusTag = v.status === "pending"
-      ? '<span class="vendor-status is-pending">입점 대기</span>'
-      : '<span class="vendor-status">[샘플]</span>';
-    // 1) 지역 · 세부 공정 배지를 카드에서 가장 먼저 보이게
-    var badges = '<span class="badge-region">' + PIN_ICON + esc(v.area || regionName(v.region)) + "</span>" +
-      v.processes.slice(0, 2).map(function (p) {
-        return '<span class="badge-proc">' + esc(procName(p)) + "</span>";
-      }).join("") +
-      (v.processes.length > 2 ? '<span class="badge-proc is-more">+' + (v.processes.length - 2) + "</span>" : "");
-
-    var media = v.image
-      ? '<img class="vendor-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '" loading="lazy" width="480" height="300" />' +
+  /* 업체 사진 (없으면 '이미지 준비 중' 자리) — 카드·상세 공용 */
+  function vendorMedia(v, cat, lazy) {
+    return v.image
+      ? '<img class="vendor-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '"' +
+          (lazy ? ' loading="lazy"' : "") + ' width="480" height="300" />' +
         '<span class="media-badge">샘플 그림</span>'
       : '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 준비 중</div>";
+  }
+
+  function vendorBadges(v, max) {
+    var list = max ? v.processes.slice(0, max) : v.processes;
+    return '<span class="badge-region">' + PIN_ICON + esc(v.area || regionName(v.region)) + "</span>" +
+      list.map(function (p) { return '<span class="badge-proc">' + esc(procName(p)) + "</span>"; }).join("") +
+      (v.processes.length > list.length ? '<span class="badge-proc is-more">+' + (v.processes.length - list.length) + "</span>" : "");
+  }
+
+  function vendorStatusTag(v) {
+    return v.status === "pending"
+      ? '<span class="vendor-status is-pending">입점 대기</span>'
+      : '<span class="vendor-status">[샘플]</span>';
+  }
+
+  function vendorCard(v) {
+    var cat = catOf(v.processes[0]);
+    var statusTag = vendorStatusTag(v);
+    // 지역 · 세부 공정 배지를 카드에서 가장 먼저 보이게
+    var badges = vendorBadges(v, 2);
+
+    var href = link("vendor/" + v.id + "/");
 
     return (
       '<article class="vendor-card">' +
-        '<div class="vendor-media">' + media + "</div>" +
+        '<a class="vendor-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + vendorMedia(v, cat, true) + "</a>" +
         '<div class="vendor-body">' +
           '<div class="vendor-badges">' + badges + "</div>" +
           '<div class="vendor-top">' +
-            '<h3 class="vendor-name">' + esc(v.name) + "</h3>" + statusTag +
+            '<h3 class="vendor-name"><a href="' + href + '">' + esc(v.name) + "</a></h3>" + statusTag +
           "</div>" +
           '<p class="vendor-tagline">' + esc(v.tagline) + "</p>" +
           '<div class="vendor-foot">' +
             '<span class="phone">' + PHONE_ICON + esc(window.SAMPLE_PHONE) + "</span>" +
-            '<a class="vendor-cta" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
+            '<a class="vendor-cta" href="' + href + '">자세히 보기</a>' +
           "</div>" +
         "</div>" +
       "</article>"
@@ -217,7 +235,8 @@
       '<div class="premium-card">' +
         '<span class="premium-badge">프리미엄</span>' +
         '<div class="premium-body">' +
-          "<strong>" + esc(v.name) + " <small style=\"font-weight:600;opacity:.7\">[샘플]</small></strong>" +
+          '<strong><a class="premium-link" href="' + link("vendor/" + v.id + "/") + '">' + esc(v.name) + "</a>" +
+            " <small style=\"font-weight:600;opacity:.7\">[샘플]</small></strong>" +
           "<span>" + esc(v.tagline) + "</span>" +
           '<div class="premium-tags">' + v.processes.map(function (p) {
             return "<i>" + esc(procName(p)) + "</i>";
@@ -1182,6 +1201,93 @@
   }
 
   /* ---------------- 라우트 → 화면 ---------------- */
+  /* ---------------- 화면: 업체 상세 ---------------- */
+  function renderVendor(id, state) {
+    var v = findVendor(id);
+    if (!v) return notFound("업체를 찾을 수 없습니다", "게시가 끝났거나 주소가 바뀐 업체입니다.", "vendors/", "업체 찾기로");
+
+    var mainProc = window.PROCESS_INDEX[v.processes[0]];
+    var cat = catOf(v.processes[0]);
+    var r = window.REGION_INDEX[v.region];
+    var listPath = "process/" + mainProc.id + "/";
+    var regionQs = r ? "?region=" + esc(v.region) : "";
+
+    var crumbItems = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }];
+    if (cat) crumbItems.push({ label: cat.name, path: "category/" + cat.id + "/" });
+    crumbItems.push({ label: mainProc.name, path: listPath });
+    crumbItems.push({ label: v.name });
+
+    var procLinks = v.processes.map(function (p) {
+      return '<a href="' + link("process/" + p + "/") + '">' + esc(procName(p)) + "</a>";
+    }).join(", ");
+
+    // 문의 전 확인할 것 — 이 업체의 대표 공정 가이드 체크리스트에서
+    var guide = guideForProcess(mainProc.id);
+    var checks = guide && guide.checklist ? guide.checklist.slice(0, 5) : [];
+    var askBlock = checks.length
+      ? '<section class="section">' +
+          '<div class="section-head"><h2>문의 전에 확인할 것</h2><p>' + esc(mainProc.name) + " 가이드 체크리스트에서</p></div>" +
+          '<ul class="check-list">' + checks.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" +
+          '<a class="more" href="' + link("guide/" + guide.slug + "/") + '">' + esc(guide.title) + " 전체 읽기 ›</a>" +
+        "</section>"
+      : "";
+
+    // 관련 가이드 (업체가 하는 공정마다 1편)
+    var guides = v.processes.map(guideForProcess).filter(Boolean)
+      .filter(function (g, i, a) { return a.indexOf(g) === i; }).slice(0, 3);
+
+    // 같은 공정 다른 업체 (같은 지역 먼저)
+    var others = window.VENDORS.filter(function (x) {
+      return x.id !== v.id && !x.premium && x.processes.indexOf(mainProc.id) !== -1;
+    }).sort(function (a, b) { return (b.region === v.region) - (a.region === v.region); }).slice(0, 3);
+
+    return (
+      '<div class="wrap">' +
+        crumbs(crumbItems) +
+        '<section class="vd-hero">' +
+          '<div class="vd-media vendor-media">' + vendorMedia(v, cat, false) + "</div>" +
+          '<div class="vd-info">' +
+            '<div class="vendor-badges">' + vendorBadges(v) + "</div>" +
+            '<div class="vd-title"><h1>' + esc(v.name) + "</h1>" + vendorStatusTag(v) + "</div>" +
+            '<p class="vd-tagline">' + esc(v.tagline) + "</p>" +
+            '<dl class="vd-facts">' +
+              "<div><dt>활동 지역</dt><dd>" + esc(v.area || "") + (r ? " (" + esc(r.full || r.name) + ")" : "") + "</dd></div>" +
+              "<div><dt>시공 공정</dt><dd>" + procLinks + "</dd></div>" +
+              "<div><dt>연락처</dt><dd>" + PHONE_ICON + " " + esc(window.SAMPLE_PHONE) + ' <span class="vd-muted">샘플 번호</span></dd></div>' +
+            "</dl>" +
+            '<div class="vd-actions">' +
+              '<a class="vendor-cta" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
+              '<a class="ghost-btn" href="' + link(listPath) + regionQs + '">' + esc((r ? r.name + " " : "") + mainProc.name) + " 업체 더 보기</a>" +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+
+        '<div class="notice-box vd-notice"><strong>이용 안내</strong>' +
+          "등록된 업체 정보와 사진은 모두 시안용 샘플이며, 실제 업체가 아닙니다. " +
+          esc(brand()) + "은 업체 정보를 안내만 하고 중개·시공의 당사자가 아닙니다. 견적·계약·시공·하자 보수는 업체와 직접 확인하세요." +
+        "</div>" +
+
+        adSlot(state, "listTop", "업체 상세 상단") +
+        askBlock +
+        (guides.length
+          ? '<section class="section"><div class="section-head"><h2>견적 전에 읽어 볼 가이드</h2>' +
+              '<a class="more" href="' + link("guides/") + '">전체 보기 ›</a></div>' +
+              '<div class="guide-grid">' + guides.map(guideCard).join("") + "</div></section>"
+          : "") +
+        '<section class="section"><div class="section-head"><h2>공사 일정 미리 잡기</h2></div>' +
+          '<div class="notice-box">' + esc(mainProc.name) + "이 전체 공사 순서에서 언제 들어가는지 일정표에서 확인해 보세요. " +
+          '<a href="' + link("schedule/") + "#proc-" + esc(mainProc.id) + '">공정 일정표에서 보기 ›</a></div>' +
+        "</section>" +
+        (others.length
+          ? '<section class="section"><div class="section-head"><h2>' + esc(mainProc.name) + " 다른 업체</h2>" +
+              '<a class="more" href="' + link(listPath) + '">전체 보기 ›</a></div>' +
+              '<div class="vendor-grid">' + others.map(vendorCard).join("") + "</div></section>"
+          : "") +
+        adSlot(state, "listMiddle", "업체 상세 하단") +
+      "</div>"
+    );
+  }
+
   function renderRoute(route, state) {
     switch (route.name) {
       case "home": return renderHome(state);
@@ -1194,6 +1300,7 @@
       case "regions": return renderRegions();
       case "schedule": return renderSchedule(state);
       case "region": return renderRegion(route.id, state);
+      case "vendor": return renderVendor(route.id, state);
       case "about": return renderAbout();
       case "contact": return renderContact();
       case "privacy":
@@ -1241,6 +1348,18 @@
       m.title = "업체 찾기 — 공정 대분류·세부 공정·지역별 인테리어 업체 | " + b;
       m.description = "전국 17개 시·도, 25개 세부 공정의 인테리어 업체를 지역과 검색어로 찾아보세요. 사전 동의를 받은 업체만 게시합니다.";
       m.crumbs = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" }];
+    } else if (route.name === "vendor") {
+      var vd = findVendor(route.id);
+      if (vd) {
+        var vp = window.PROCESS_INDEX[vd.processes[0]];
+        m.title = vd.name + " — " + (vd.area || regionName(vd.region)) + " " +
+          vd.processes.slice(0, 2).map(procName).join("·") + " | " + b;
+        m.description = clip(vd.tagline + ". 활동 지역 " + (vd.area || "") + ", 시공 공정 " + vd.processes.map(procName).join(", ") + ".", 155);
+        m.crumbs = [{ label: "홈", path: "" }, { label: "업체 찾기", path: "vendors/" },
+          { label: vp.name, path: "process/" + vp.id + "/" }, { label: vd.name, path: "vendor/" + vd.id + "/" }];
+        // 샘플 업체 상세는 검색 결과에 노출하지 않음 (실제 업체 게시 후 index 로 전환)
+        m.robots = "noindex, follow";
+      }
     } else if (route.name === "category") {
       var c = findCategory(route.id);
       if (c) {
@@ -1393,6 +1512,7 @@
       c.processes.forEach(function (p) { routes.push({ name: "process", id: p.id }); });
     });
     window.GUIDES.forEach(function (g) { routes.push({ name: "guide", id: g.slug }); });
+    window.VENDORS.forEach(function (v) { routes.push({ name: "vendor", id: v.id }); });
     return routes;
   }
 
