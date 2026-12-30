@@ -527,6 +527,41 @@
     );
   }
 
+  /* 홈: 처음 하는 분을 위한 공사 순서 (SCHEDULE_ORDER 단계 그대로) */
+  function homeStepsHTML() {
+    var phases = window.SCHEDULE_ORDER || [];
+    if (!phases.length) return "";
+    var cards = phases.map(function (ph, i) {
+      var chips = ph.steps.filter(function (st) { return st.id !== "turnkey"; }).map(function (st) {
+        var g = guideForProcess(st.id);
+        var path = g ? "guide/" + g.slug + "/" : "process/" + st.id + "/";
+        return '<a class="hstep-chip" href="' + link(path) + '">' + esc(procName(st.id)) + "</a>";
+      }).join("");
+      return '<li class="hstep">' +
+        '<div class="hstep-top"><span class="hstep-no">' + (i + 1) + '</span><h3>' + esc(ph.phase) + "</h3></div>" +
+        (ph.tip ? "<p>" + esc(ph.tip) + "</p>" : "") +
+        '<div class="hstep-chips">' + chips + "</div>" +
+      "</li>";
+    }).join("");
+    return (
+      '<section class="section home-steps" aria-labelledby="homeStepsTitle">' +
+        '<div class="hsteps-head">' +
+          '<span class="eyebrow">처음 하는 셀프 인테리어</span>' +
+          '<h2 id="homeStepsTitle">셀프 인테리어는 처음이시죠?</h2>' +
+          '<p>공사는 <strong>뜯고 → 속을 채우고 → 뼈대를 세우고 → 마감하고 → 설치하는</strong> 순서로 진행해요. ' +
+            "이 순서만 지켜도 다 해 놓은 곳을 다시 뜯는 일을 줄일 수 있어요. 공정 이름을 누르면 견적 기준과 체크리스트를 볼 수 있어요.</p>" +
+        "</div>" +
+        '<ol class="hsteps">' + cards +
+          '<li class="hstep hstep-cta">' +
+            "<h3>순서대로 날짜까지 잡아 보세요</h3>" +
+            "<p>시작일만 고르면 이 순서대로 공정별 날짜를 계산해 드려요.</p>" +
+            '<a class="hs-cta" href="' + link("schedule/") + '">공정 일정표 만들기 ›</a>' +
+          "</li>" +
+        "</ol>" +
+      "</section>"
+    );
+  }
+
   function renderHome(state) {
     var regionsBig = realRegions().map(function (r) {
       var n = regionVendorCount(r.code);
@@ -568,6 +603,8 @@
         "</ul>" +
 
         homeSliderHTML() +
+
+        homeStepsHTML() +
 
         adSlot(state, "top", "홈 상단") +
 

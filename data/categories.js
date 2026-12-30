@@ -393,42 +393,43 @@ window.REGION_INDEX = (function () {
    - 25개 공정 id가 정확히 한 번씩 들어가야 합니다 (빌드에서 점검).
    - note: 일정표 공정 이름 아래에 작게 보이는 안내 (숫자·통계는 넣지 않습니다)
    --------------------------------------------------------- */
+/* tip: 홈 "셀프 인테리어는 처음이시죠?" 순서 안내에 쓰는 단계 설명 (숫자·통계는 넣지 않음) */
 window.SCHEDULE_ORDER = [
-  { phase: "철거", steps: [
+  { phase: "철거", tip: "기존 마감재를 걷어내고 폐기물을 내보내요. 숨어 있던 배관·누수 상태가 이때 드러나요.", steps: [
     { id: "general-demolition" },
     { id: "floor-demolition" },
     { id: "partial-demolition" }
   ] },
-  { phase: "설비·전기·창호", steps: [
+  { phase: "설비·전기·창호", tip: "벽과 바닥 속에 들어갈 배관·배선·덕트, 그리고 샷시를 먼저 끝내요.", steps: [
     { id: "plumbing", note: "철거 직후 배관 상태와 누수를 먼저 확인" },
     { id: "electric-light", note: "배선·콘센트 위치 작업 — 조명기구는 마감 후 설치" },
     { id: "hvac", note: "냉매 배관은 목공 전에 — 실내기는 마감 후 설치" },
     { id: "ventilation", note: "덕트 위치는 천장 목공 전에 확정" },
     { id: "window-frame" }
   ] },
-  { phase: "방수·목공", steps: [
+  { phase: "방수·목공", tip: "욕실을 방수한 뒤 가벽·천장·문틀로 공간의 뼈대를 잡아요.", steps: [
     { id: "waterproofing", note: "욕실 니치·젠다이 위치는 방수 전에 확정" },
     { id: "carpentry", note: "설비·전기 배선 다음, 도배 전" },
     { id: "door-frame", note: "문틀은 목공 단계 — 문짝은 도배·바닥 후" },
     { id: "metal-glass" }
   ] },
-  { phase: "타일·욕실", steps: [
+  { phase: "타일·욕실", tip: "방수가 충분히 마른 뒤 타일을 붙이고 욕실을 완성해요.", steps: [
     { id: "tile", note: "방수 양생이 끝난 뒤 시공" },
     { id: "bathroom" }
   ] },
-  { phase: "벽·바닥 마감", steps: [
+  { phase: "벽·바닥 마감", tip: "필름·도장·도배·바닥재 순서로 눈에 보이는 면을 마감해요.", steps: [
     { id: "interior-film" },
     { id: "paint" },
     { id: "wallpaper" },
     { id: "flooring" }
   ] },
-  { phase: "가구·설치", steps: [
+  { phase: "가구·설치", tip: "주방가구·붙박이장·수전을 설치하고, 문짝은 바닥재가 끝난 뒤 달아요.", steps: [
     { id: "kitchen" },
     { id: "builtin" },
     { id: "fixture" },
     { id: "partition-door", note: "바닥재 시공 후 설치" }
   ] },
-  { phase: "마무리", steps: [
+  { phase: "마무리", tip: "줄눈·코팅과 입주청소로 마무리한 다음 가구를 들여요.", steps: [
     { id: "grout-coating", note: "줄눈은 청소 전, 코팅은 청소 후 가구 반입 전" },
     { id: "cleaning" },
     { id: "turnkey", note: "업체가 전체 일정을 맡는 방식 — 기본 꺼짐" }

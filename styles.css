@@ -1332,6 +1332,40 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 .hs-pause { font-size: 11px; letter-spacing: -1px; }
 .hs-dot:focus-visible, .hs-btn:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
 
+/* ───────────── 홈: 공사 순서 ───────────── */
+.hsteps-head { max-width: 760px; margin-bottom: 18px; }
+.hsteps-head h2 { margin: 6px 0 8px; font-size: 26px; letter-spacing: -.7px; color: var(--deep); }
+.hsteps-head p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+.hsteps-head strong { color: var(--deep); }
+.hsteps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.hstep {
+  position: relative;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.hstep-top { display: flex; align-items: center; gap: 9px; }
+.hstep-no {
+  flex: none; width: 28px; height: 28px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 800;
+}
+.hstep h3 { margin: 0; font-size: 16px; letter-spacing: -.4px; color: var(--deep); }
+.hstep p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.hstep-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 4px; }
+.hstep-chip {
+  font-size: 12px; font-weight: 700; color: var(--green); text-decoration: none;
+  background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green-line);
+  border-radius: 999px; padding: 4px 9px;
+}
+.hstep-chip:hover { background: var(--green); color: #fff; text-decoration: none; }
+.hstep-cta { background: var(--deep); border-color: var(--deep); justify-content: center; }
+.hstep-cta h3 { color: #fff; }
+.hstep-cta p { color: rgba(255, 255, 255, .78); }
+.hstep-cta .hs-cta { margin-top: 4px; }
+
 /* ───────────── 업체 상세 갤러리 ───────────── */
 .vd-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .vd-shot {
@@ -1457,6 +1491,7 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 
 /* ───────────── 반응형 ───────────── */
 @media (max-width: 900px) {
+  .hsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hs-text { padding: 28px 24px; }
   .hs-text h2 { font-size: 23px; }
   .vd-hero { grid-template-columns: 1fr; gap: 18px; }
@@ -1471,6 +1506,13 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 }
 
 @media (max-width: 720px) {
+  .hsteps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .hstep { border-radius: 0; border-width: 0 0 0 2px; border-color: var(--green-line); padding: 4px 0 18px 22px; background: none; }
+  .hstep-no { position: absolute; left: -15px; top: 0; }
+  .hstep-top { min-height: 28px; }
+  .hsteps { padding-left: 14px; }
+  .hstep-cta { border: 0; border-radius: var(--radius); background: var(--deep); padding: 18px; margin-left: -14px; margin-top: 4px; }
+  .hsteps-head h2 { font-size: 22px; }
   .hs-slide { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hs-media { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
   .hs-text { padding: 20px 20px 24px; gap: 10px; }
