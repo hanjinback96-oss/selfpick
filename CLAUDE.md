@@ -19,14 +19,14 @@
 
   | 주소 | 생성 파일 |
   | --- | --- |
-  | `/` | `index.html` — 손님용 첫 화면: 지역 17곳을 가장 먼저·크게, 이어서 가이드·일정표·입점 안내 (공정 대분류·세부 공정 고르기와 업체 목록은 두지 않음) |
+  | `/` | `index.html` — 손님용 첫 화면: 지역 17곳을 가장 먼저·크게, 이어서 신뢰 띠 → **추천 슬라이드**(`homeSlides()`: 일정표·욕실/주방 가이드·업체 찾기·입점, 6초 자동 넘김·스와이프·멈춤 버튼, 동작은 `app.js`의 `setupSlider`) → 가이드·일정표·입점 안내 (공정 대분류·세부 공정 고르기와 업체 목록은 두지 않음) |
   | `/vendors/` | `vendors/index.html` — 상단 메뉴 "업체 찾기": 공정 대분류 카드·세부 공정 묶음 + 지역·검색 필터 + 업체 목록 |
   | `/category/<id>/` | `category/<id>/index.html` (6개) |
   | `/process/<id>/` | `process/<id>/index.html` (25개) |
   | `/guides/` | `guides/index.html` |
   | `/guide/<slug>/` | `guide/<slug>/index.html` |
   | `/join/` | `join/index.html` |
-  | `/vendor/<id>/` | `vendor/<id>/index.html` — 업체 상세 (카드의 업체명·사진·"자세히 보기"로 연결). 사진·배지·활동 지역·공정·연락처, 문의 전 확인할 것(대표 공정 가이드 체크리스트), 관련 가이드, 같은 공정 다른 업체. **샘플 업체 단계라 `noindex` + sitemap 제외** (`pageMeta`의 `robots`) — 실제 업체를 동의 받아 게시하면 해제 |
+  | `/vendor/<id>/` | `vendor/<id>/index.html` — 업체 상세 (카드의 업체명·사진·"자세히 보기"로 연결). 사진·배지·활동 지역·공정·연락처, **시공 사진 갤러리 6장**(`vendorGallery` — `gallery` 필드가 없으면 `SAMPLE_GALLERY` 그림 묶음 `images/samples/<공정>-<1~5>.svg`에서 자동, 누르면 크게 보기 `setupGallery`), 문의 전 확인할 것(대표 공정 가이드 체크리스트), 관련 가이드, 같은 공정 다른 업체. **샘플 업체 단계라 `noindex` + sitemap 제외** (`pageMeta`의 `robots`) — 실제 업체를 동의 받아 게시하면 해제 |
   | `/regions/` · `/region/<code>/` | 지역 목록 · 17개 시·도별 페이지 (공정별 업체 수, 업체 목록, 공사 전 확인할 점) |
   | `/schedule/` | 셀프 인테리어 공정 일정표 (시작일 → 25개 공정 날짜 자동 계산, 브라우저 자동 저장, CSV·A4 인쇄) |
   | `/about/` · `/contact/` | 사이트 소개 · 문의 안내 |

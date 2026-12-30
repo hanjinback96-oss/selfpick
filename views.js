@@ -52,6 +52,12 @@
     }
   }
 
+  /* 이미지 경로 → 주소 (미리보기 묶음 파일은 window.ASSET_URLS 로 바꿔 끼움) */
+  function asset(path) {
+    var m = window.ASSET_URLS;
+    return m && m[path] ? m[path] : link(path);
+  }
+
   function brand() { return (window.SITE && window.SITE.brand) || "셀프픽"; }
 
   function regionName(code) {
@@ -185,7 +191,7 @@
   /* 업체 사진 (없으면 '이미지 준비 중' 자리) — 카드·상세 공용 */
   function vendorMedia(v, cat, lazy) {
     return v.image
-      ? '<img class="vendor-photo" src="' + link(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '"' +
+      ? '<img class="vendor-photo" src="' + asset(v.image) + '" alt="' + esc(v.imageAlt || v.name + " 대표 이미지") + '"' +
           (lazy ? ' loading="lazy"' : "") + ' width="480" height="300" />' +
         '<span class="media-badge">샘플 그림</span>'
       : '<div class="vendor-thumb">' + (cat ? cat.icon : "🏠") + " 이미지 준비 중</div>";
@@ -462,6 +468,65 @@
   /* ---------------- 화면: 홈 ----------------
      손님이 가장 먼저 하는 일은 "우리 지역"을 고르는 것 → 지역 17곳을 첫 화면에 크게.
      공정 대분류·세부 공정 고르기와 업체 목록은 업체 찾기(vendors/)·공정 가이드(guides/) 화면에 있습니다. */
+  /* 홈 슬라이드 — 볼거리(일정표·가이드·업체 찾기·입점)를 넘겨 보며 고르게 */
+  function homeSlides() {
+    var G = window.SAMPLE_GALLERY ? window.SAMPLE_GALLERY.dir : "images/samples/";
+    var slides = [{
+      kicker: "공정 일정표",
+      title: "시작일만 고르면 공사 순서가 한눈에",
+      body: "철거부터 입주청소까지 " + Object.keys(window.PROCESS_INDEX).length + "개 공정의 날짜를 자동으로 잡아 드려요. 기간·메모는 직접 고치고, 인쇄해서 현장에 붙여 두세요.",
+      cta: "내 공사 일정 만들기", path: "schedule/", img: G + "turnkey-4.svg"
+    }];
+    [["bathroom", "욕실 리모델링 가이드"], ["kitchen", "주방 가이드"]].forEach(function (x) {
+      var g = guideForProcess(x[0]);
+      if (g) slides.push({ kicker: x[1], title: g.title, body: g.summary, cta: "가이드 읽기", path: "guide/" + g.slug + "/", img: G + x[0] + "-4.svg" });
+    });
+    slides.push({
+      kicker: "업체 찾기",
+      title: "공정별로 우리 동네 시공팀 찾기",
+      body: "철거·목공·도배·타일·욕실까지 " + Object.keys(window.PROCESS_INDEX).length + "개 세부 공정으로 나눠 업체를 모았어요. 지역과 검색어로 걸러 보세요.",
+      cta: "업체 찾기", path: "vendors/", img: G + "wallpaper-4.svg"
+    });
+    slides.push({
+      kicker: "업체 사장님께",
+      title: "등록비·수수료 없이 우리 업체 소개",
+      body: "사전 동의를 받은 업체만 게시합니다. 신청서를 남겨 주시면 게시 동의서를 안내해 드려요.",
+      cta: "입점 안내 보기", path: "join/", img: G + "carpentry-4.svg"
+    });
+    return slides;
+  }
+
+  function homeSliderHTML() {
+    var slides = homeSlides();
+    var n = slides.length;
+    return (
+      '<section class="home-slider" aria-roledescription="carousel" aria-label="추천 콘텐츠" data-slider>' +
+        '<div class="hs-track" tabindex="0" aria-live="off">' +
+          slides.map(function (x, i) {
+            return '<article class="hs-slide" id="hs-' + (i + 1) + '" aria-roledescription="slide" aria-label="' + (i + 1) + " / " + n + '">' +
+              '<div class="hs-text">' +
+                '<span class="hs-kicker">' + esc(x.kicker) + "</span>" +
+                "<h2>" + esc(x.title) + "</h2>" +
+                "<p>" + esc(x.body) + "</p>" +
+                '<a class="hs-cta" href="' + link(x.path) + '">' + esc(x.cta) + " ›</a>" +
+              "</div>" +
+              '<div class="hs-media"><img src="' + asset(x.img) + '" alt="" width="480" height="300"' + (i ? ' loading="lazy"' : "") + ' />' +
+                '<span class="media-badge">샘플 그림</span></div>' +
+            "</article>";
+          }).join("") +
+        "</div>" +
+        '<div class="hs-controls">' +
+          '<button type="button" class="hs-btn hs-prev" aria-label="이전 슬라이드">‹</button>' +
+          '<div class="hs-dots">' + slides.map(function (x, i) {
+            return '<button type="button" class="hs-dot' + (i ? "" : " is-active") + '" data-to="' + i + '" aria-label="' + (i + 1) + "번째: " + esc(x.kicker) + '"' + (i ? "" : ' aria-current="true"') + "></button>";
+          }).join("") + "</div>" +
+          '<button type="button" class="hs-btn hs-next" aria-label="다음 슬라이드">›</button>' +
+          '<button type="button" class="hs-btn hs-pause" aria-pressed="false" aria-label="자동 넘김 멈추기">❚❚</button>' +
+        "</div>" +
+      "</section>"
+    );
+  }
+
   function renderHome(state) {
     var regionsBig = realRegions().map(function (r) {
       var n = regionVendorCount(r.code);
@@ -501,6 +566,8 @@
           '<li><span class="trust-ic" aria-hidden="true">₩</span><div><strong>등록비·수수료 0원</strong><span>업체에게 게시 비용을 받지 않습니다</span></div></li>' +
           '<li><span class="trust-ic" aria-hidden="true">≡</span><div><strong>공정 가이드 ' + window.GUIDES.length + '편</strong><span>견적 기준·체크리스트·FAQ 정리</span></div></li>' +
         "</ul>" +
+
+        homeSliderHTML() +
 
         adSlot(state, "top", "홈 상단") +
 
@@ -1201,6 +1268,50 @@
   }
 
   /* ---------------- 라우트 → 화면 ---------------- */
+  /* 업체 시공 사진: gallery 필드가 있으면 그대로, 없으면 샘플 그림 묶음에서 공정에 맞춰 */
+  function vendorGallery(v) {
+    if (v.gallery && v.gallery.length) return v.gallery.map(function (g) { return { src: g.src, alt: g.alt || v.name + " 시공 사진", sample: false }; });
+    var G = window.SAMPLE_GALLERY;
+    if (!G) return [];
+    var seen = {};
+    function shot(proc, k) {
+      var src = G.dir + proc + "-" + k + ".svg";
+      if (seen[src] || src === v.image) return null;
+      seen[src] = true;
+      return { src: src, alt: procName(proc) + " 시공 예시 (샘플 그림, 실제 사진 아님)", caption: procName(proc) + " 시공 예시", sample: true };
+    }
+    // 업체가 하는 공정을 번갈아: 가까이 찍은 컷(4·5) → 다른 색·방향(1~3)
+    var mixed = [];
+    [4, 5, 1, 2, 3].forEach(function (k) {
+      v.processes.forEach(function (p) { var x = shot(p, k); if (x) mixed.push(x); });
+    });
+    // 모자라면 같은 대분류의 다른 공정
+    var cat = catOf(v.processes[0]);
+    if (cat) cat.processes.forEach(function (p) {
+      if (v.processes.indexOf(p.id) === -1) { var x = shot(p.id, 4); if (x) mixed.push(x); }
+    });
+    return mixed.slice(0, G.perVendor || 6);
+  }
+
+  function galleryHTML(v) {
+    var shots = vendorGallery(v);
+    if (!shots.length) return "";
+    var sample = shots.some(function (x) { return x.sample; });
+    return (
+      '<section class="section">' +
+        '<div class="section-head"><h2>시공 사진</h2><p>' + shots.length + "장" + (sample ? " · 시안용 샘플 그림" : "") + " · 누르면 크게 보기</p></div>" +
+        '<div class="vd-gallery" data-gallery>' +
+          shots.map(function (x, i) {
+            return '<button type="button" class="vd-shot' + (i === 0 ? " is-wide" : "") + '" data-index="' + i + '" aria-label="' + esc(x.caption || x.alt) + ' 크게 보기">' +
+              '<img src="' + asset(x.src) + '" alt="' + esc(x.alt) + '" loading="lazy" width="480" height="300" />' +
+              (x.caption ? '<span class="vd-cap">' + esc(x.caption) + "</span>" : "") +
+            "</button>";
+          }).join("") +
+        "</div>" +
+      "</section>"
+    );
+  }
+
   /* ---------------- 화면: 업체 상세 ---------------- */
   function renderVendor(id, state) {
     var v = findVendor(id);
@@ -1267,6 +1378,7 @@
           esc(brand()) + "은 업체 정보를 안내만 하고 중개·시공의 당사자가 아닙니다. 견적·계약·시공·하자 보수는 업체와 직접 확인하세요." +
         "</div>" +
 
+        galleryHTML(v) +
         adSlot(state, "listTop", "업체 상세 상단") +
         askBlock +
         (guides.length
