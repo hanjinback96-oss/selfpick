@@ -1266,6 +1266,107 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 .vd-actions .ghost-btn { display: inline-flex; align-items: center; }
 .vd-notice { margin-bottom: 8px; }
 
+/* ───────────── 홈 슬라이드 ───────────── */
+.home-slider { margin: 22px 0 8px; position: relative; }
+.hs-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  border-radius: var(--radius);
+  scrollbar-width: none;
+}
+.hs-track::-webkit-scrollbar { display: none; }
+.hs-track:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 3px; }
+.hs-slide {
+  scroll-snap-align: start;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  background: linear-gradient(120deg, var(--deep) 0%, var(--deep-2) 60%, #3d6a52 100%);
+  color: #fff;
+  min-height: 300px;
+}
+.hs-text { padding: 36px 34px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.hs-kicker {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-light);
+  background: rgba(255, 255, 255, .1);
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+.hs-text h2 { margin: 0; font-size: 28px; line-height: 1.25; letter-spacing: -.8px; }
+.hs-text p { margin: 0; font-size: 15px; line-height: 1.65; color: rgba(255, 255, 255, .8); }
+.hs-cta {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 10px;
+  padding: 12px 18px;
+  text-decoration: none;
+}
+.hs-cta:hover { background: var(--accent-dark); text-decoration: none; }
+.hs-media { position: relative; min-height: 220px; }
+.hs-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hs-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+.hs-dots { display: flex; gap: 8px; }
+.hs-dot {
+  width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px;
+  background: var(--line); cursor: pointer; transition: width .2s ease, background .2s ease;
+}
+.hs-dot.is-active { width: 26px; background: var(--deep); }
+.hs-btn {
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--deep);
+  font: inherit; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.hs-btn:hover { border-color: var(--green); }
+.hs-pause { font-size: 11px; letter-spacing: -1px; }
+.hs-dot:focus-visible, .hs-btn:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
+
+/* ───────────── 업체 상세 갤러리 ───────────── */
+.vd-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.vd-shot {
+  position: relative; display: block; padding: 0; border: 0; cursor: zoom-in;
+  border-radius: var(--radius-sm); overflow: hidden; background: #efe8dc; aspect-ratio: 16 / 10;
+}
+.vd-shot.is-wide { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.vd-shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
+.vd-shot:hover img { transform: scale(1.04); }
+.vd-shot:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.vd-cap {
+  position: absolute; left: 8px; bottom: 8px; font-size: 11.5px; font-weight: 700; color: #fff;
+  background: rgba(31, 58, 46, .78); border-radius: 999px; padding: 3px 9px;
+}
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 120; background: rgba(20, 28, 24, .9);
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; gap: 8px; padding: 24px 12px;
+}
+.lightbox[hidden] { display: none; }
+.lb-figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+.lb-figure img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 10px; background: #efe8dc; }
+.lb-figure figcaption { color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+.lb-btn {
+  width: 48px; height: 48px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, .14); color: #fff; font: inherit; font-size: 24px; line-height: 1;
+}
+.lb-btn:hover { background: rgba(255, 255, 255, .26); }
+.lb-close { position: absolute; top: 14px; right: 14px; font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-track { scroll-behavior: auto; }
+  .vd-shot img, .hs-dot { transition: none; }
+}
+
 /* ───────────── 모달 ───────────── */
 .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; }
 .modal[hidden] { display: none; }
@@ -1356,6 +1457,8 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 
 /* ───────────── 반응형 ───────────── */
 @media (max-width: 900px) {
+  .hs-text { padding: 28px 24px; }
+  .hs-text h2 { font-size: 23px; }
   .vd-hero { grid-template-columns: 1fr; gap: 18px; }
   .hr-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hero { grid-template-columns: 1fr; }
@@ -1368,6 +1471,16 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 }
 
 @media (max-width: 720px) {
+  .hs-slide { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hs-media { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
+  .hs-text { padding: 20px 20px 24px; gap: 10px; }
+  .hs-text h2 { font-size: 21px; }
+  .hs-text p { font-size: 14px; }
+  .vd-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .vd-shot.is-wide { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 10; }
+  .lightbox { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; padding: 56px 10px 20px; }
+  .lb-figure { grid-column: 1 / -1; grid-row: 1; }
+  .lb-prev { justify-self: end; } .lb-next { justify-self: start; }
   .home-greet { padding: 18px 16px; border-radius: 16px; margin-bottom: 12px; }
   .greet-title { font-size: 19px; }
   .greet-body { font-size: 14.5px; }

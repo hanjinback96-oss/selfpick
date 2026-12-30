@@ -562,6 +562,117 @@
     });
   }
 
+  /* ---------------- 홈 슬라이드 ---------------- */
+  function setupSlider() {
+    var root = document.querySelector("[data-slider]");
+    if (!root) return;
+    var track = root.querySelector(".hs-track");
+    var slides = root.querySelectorAll(".hs-slide");
+    var dots = root.querySelectorAll(".hs-dot");
+    var pauseBtn = root.querySelector(".hs-pause");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var current = 0, timer = null, userPaused = reduce, hover = false;
+
+    function go(i) {
+      current = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[current].offsetLeft - track.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+      mark();
+    }
+    function mark() {
+      dots.forEach(function (d, i) {
+        d.classList.toggle("is-active", i === current);
+        if (i === current) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+      });
+    }
+    function tick() { stop(); if (!userPaused && !hover) timer = setTimeout(function () { go(current + 1); tick(); }, 6000); }
+    function stop() { clearTimeout(timer); timer = null; }
+    function setPaused(p) {
+      userPaused = p;
+      pauseBtn.setAttribute("aria-pressed", p ? "true" : "false");
+      pauseBtn.setAttribute("aria-label", p ? "자동 넘김 다시 시작" : "자동 넘김 멈추기");
+      pauseBtn.textContent = p ? "▶" : "❚❚";
+      tick();
+    }
+
+    root.querySelector(".hs-prev").addEventListener("click", function () { go(current - 1); tick(); });
+    root.querySelector(".hs-next").addEventListener("click", function () { go(current + 1); tick(); });
+    dots.forEach(function (d) { d.addEventListener("click", function () { go(+d.getAttribute("data-to")); tick(); }); });
+    pauseBtn.addEventListener("click", function () { setPaused(!userPaused); });
+    // 손가락으로 넘긴 위치를 점 표시에 반영
+    var scrollT = null;
+    track.addEventListener("scroll", function () {
+      clearTimeout(scrollT);
+      scrollT = setTimeout(function () {
+        var i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== current && slides[i]) { current = i; mark(); tick(); }
+      }, 90);
+    });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); tick(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); tick(); }
+    });
+    // 마우스를 올리거나 안쪽에 포커스가 있으면 잠시 멈춤
+    root.addEventListener("mouseenter", function () { hover = true; stop(); });
+    root.addEventListener("mouseleave", function () { hover = false; tick(); });
+    root.addEventListener("focusin", function () { hover = true; stop(); });
+    root.addEventListener("focusout", function () { hover = false; tick(); });
+    root.addEventListener("touchstart", function () { stop(); }, { passive: true });
+    if (reduce) setPaused(true); else tick();
+  }
+
+  /* ---------------- 업체 상세 갤러리 (크게 보기) ---------------- */
+  function setupGallery() {
+    var grid = document.querySelector("[data-gallery]");
+    if (!grid) return;
+    var shots = Array.prototype.slice.call(grid.querySelectorAll(".vd-shot"));
+    var box = document.createElement("div");
+    box.className = "lightbox";
+    box.hidden = true;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "시공 사진 크게 보기");
+    box.innerHTML =
+      '<button type="button" class="lb-btn lb-close" aria-label="닫기">✕</button>' +
+      '<button type="button" class="lb-btn lb-prev" aria-label="이전 사진">‹</button>' +
+      '<figure class="lb-figure"><img alt="" /><figcaption></figcaption></figure>' +
+      '<button type="button" class="lb-btn lb-next" aria-label="다음 사진">›</button>';
+    document.body.appendChild(box);
+    var img = box.querySelector("img"), cap = box.querySelector("figcaption");
+    var idx = 0, opener = null;
+
+    function show(i) {
+      idx = (i + shots.length) % shots.length;
+      var src = shots[idx].querySelector("img");
+      var c = shots[idx].querySelector(".vd-cap");
+      img.src = src.src;
+      img.alt = src.alt;
+      cap.textContent = (c ? c.textContent + " · " : "") + (idx + 1) + " / " + shots.length;
+    }
+    function open(i) { opener = document.activeElement; show(i); box.hidden = false; document.body.style.overflow = "hidden"; box.querySelector(".lb-close").focus(); }
+    function close() { box.hidden = true; document.body.style.overflow = ""; if (opener) opener.focus(); }
+
+    shots.forEach(function (b, i) { b.addEventListener("click", function () { open(i); }); });
+    box.querySelector(".lb-close").addEventListener("click", close);
+    box.querySelector(".lb-prev").addEventListener("click", function () { show(idx - 1); });
+    box.querySelector(".lb-next").addEventListener("click", function () { show(idx + 1); });
+    box.addEventListener("click", function (e) { if (e.target === box) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (box.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight") show(idx + 1);
+      else if (e.key === "ArrowLeft") show(idx - 1);
+    });
+    // 밀어서 넘기기
+    var sx = null;
+    box.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
+      sx = null;
+    });
+  }
+
   /* ---------------- 시작 ---------------- */
   function syncHeaderHeight() {
     var h = document.querySelector(".site-header").offsetHeight;
@@ -575,6 +686,9 @@
     else { renderFilterBar(); applyAdVisibility(); loadLiveAds(); }
     syncHeaderHeight();
   }
+
+  setupSlider();
+  setupGallery();
 
   window.addEventListener("resize", syncHeaderHeight);
   window.addEventListener("load", syncHeaderHeight);
