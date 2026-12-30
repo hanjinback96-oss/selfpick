@@ -82,6 +82,7 @@
 
   function render() {
     $app.innerHTML = SP.renderRoute(route, state);
+    markPickedCards();
     renderFilterBar();
     applyAdVisibility();
     loadLiveAds();
@@ -192,12 +193,120 @@
   var joinForm = document.getElementById("joinForm");
   if (joinForm) setupJoinForm(joinForm);
 
+  /* ---------------- 일정표 저장소 (일정표·업체 담기 공용) ----------------
+     키 하나에 { start, skipWeekend, items: { <공정 id>: { on, days, start, memo, vendor } } } 를 둡니다.
+     업체를 담거나 뺄 때는 vendor 만 바꾸고 나머지(날짜·메모)는 그대로 둡니다. */
+  var SCHED_KEY = "selfpick.schedule.v1";
+  function readSched() {
+    var st = { start: "", skipWeekend: false, items: {} };
+    try {
+      var parsed = JSON.parse(localStorage.getItem(SCHED_KEY) || "null");
+      if (parsed && typeof parsed === "object") st = Object.assign(st, parsed);
+    } catch (e) { /* 저장소를 쓸 수 없음 */ }
+    if (!st.items || typeof st.items !== "object") st.items = {};
+    return st;
+  }
+  function writeSched(st) {
+    try { localStorage.setItem(SCHED_KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+  }
+  function vendorById(id) {
+    for (var i = 0; i < window.VENDORS.length; i++) if (window.VENDORS[i].id === id) return window.VENDORS[i];
+    return null;
+  }
+  function pickedVendorIds() {
+    var items = readSched().items, out = {};
+    Object.keys(items).forEach(function (pid) { var v = items[pid] && items[pid].vendor; if (v) (out[v] = out[v] || []).push(pid); });
+    return out;
+  }
+
+  /* 업체 목록: 일정표에 담은 업체 카드에 표시 */
+  function markPickedCards() {
+    var picked = pickedVendorIds();
+    document.querySelectorAll("[data-vendor]").forEach(function (card) {
+      if (card.hasAttribute("data-pick")) return;
+      var procs = picked[card.getAttribute("data-vendor")];
+      card.classList.toggle("is-picked", !!procs);
+      var old = card.querySelector(".picked-tag");
+      if (old) old.remove();
+      if (!procs) return;
+      var tag = document.createElement("a");
+      tag.className = "picked-tag";
+      tag.href = SP.link("schedule/#proc-" + procs[0]);
+      tag.textContent = "✓ 내 일정표에 담음";
+      var host = card.querySelector(".vendor-badges") || card.querySelector(".premium-body");
+      if (host) host.insertBefore(tag, host.firstChild);
+    });
+  }
+
+  /* 업체 상세: 일정에 담기 / 빼기 / 바꾸기 */
+  function setupPick(box) {
+    var vid = box.getAttribute("data-vendor");
+    var me = vendorById(vid);
+    var msg = box.querySelector(".vd-pick-msg");
+    var btns = Array.prototype.slice.call(box.querySelectorAll(".pick-btn"));
+    function procName(id) { return (window.PROCESS_INDEX[id] || {}).name || id; }
+    // 받침 유무로 조사 고르기 (을/를, 으로/로)
+    function josa(word, withB, noB) {
+      var c = word.charCodeAt(word.length - 1) - 0xac00;
+      if (c < 0 || c > 11171) return word + (withB === "으로" ? "(으)로" : "을(를)");
+      var jong = c % 28;
+      if (withB === "으로") return word + (jong === 0 || jong === 8 ? "로" : "으로");
+      return word + (jong ? withB : noB);
+    }
+
+    function paint() {
+      var items = readSched().items;
+      btns.forEach(function (b) {
+        var pid = b.getAttribute("data-proc");
+        var cur = items[pid] && items[pid].vendor;
+        var other = cur && cur !== vid ? vendorById(cur) : null;
+        var mine = cur === vid;
+        b.setAttribute("aria-pressed", mine ? "true" : "false");
+        b.classList.toggle("is-on", mine);
+        b.classList.toggle("is-swap", !!other);
+        b.querySelector(".pick-ico").textContent = mine ? "✓" : other ? "⇄" : "＋";
+        b.querySelector(".pick-txt").textContent = mine ? procName(pid) + " 일정에 담김" :
+          other ? procName(pid) + ": " + other.name + " 대신 담기" : procName(pid) + " 일정에 담기";
+        b.title = mine ? "다시 누르면 일정에서 뺍니다" : "";
+      });
+    }
+
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest(".pick-btn");
+      if (!b) return;
+      var pid = b.getAttribute("data-proc");
+      var st = readSched();
+      var it = st.items[pid] || (st.items[pid] = {});
+      var prev = it.vendor ? vendorById(it.vendor) : null;
+      var text;
+      if (it.vendor === vid) {
+        delete it.vendor;
+        text = procName(pid) + " 일정에서 뺐어요. 날짜·메모는 그대로 있어요.";
+      } else {
+        it.vendor = vid;
+        it.on = true;                       // 꺼 둔 공정이면 일정에 다시 넣음
+        text = prev && prev.id !== vid
+          ? procName(pid) + " 업체를 " + prev.name + " → " + josa(me.name, "으로", "로") + " 바꿨어요. 날짜·메모는 그대로예요."
+          : procName(pid) + " 칸에 " + josa(me.name, "을", "를") + " 담았어요.";
+      }
+      if (!writeSched(st)) text = "이 브라우저에서는 저장을 쓸 수 없어 일정표에 담지 못했어요.";
+      msg.innerHTML = SP.esc(text) + ' <a href="' + SP.link("schedule/#proc-" + pid) + '">일정표에서 보기 ›</a>';
+      paint();
+    });
+    window.addEventListener("storage", function (e) { if (e.key === SCHED_KEY) paint(); });
+    paint();
+  }
+  var pickBox = document.querySelector("[data-pick]");
+  if (pickBox) setupPick(pickBox);
+  markPickedCards();
+  window.addEventListener("storage", function (e) { if (e.key === SCHED_KEY) markPickedCards(); });
+
   /* ---------------- 공정 일정표 (/schedule/) ---------------- */
   var schedTable = document.querySelector(".sched-table");
   if (schedTable) setupSchedule(schedTable);
 
   function setupSchedule(table) {
-    var KEY = "selfpick.schedule.v1";
+    var KEY = SCHED_KEY;
     var rows = Array.prototype.slice.call(table.querySelectorAll(".sched-row"));
     var $start = document.getElementById("sStart");
     var $skip = document.getElementById("sSkipWeekend");
@@ -275,7 +384,8 @@
       if (cursor) cursor = firstWork(cursor, skip);
       plan = rows.map(function (row) {
         var it = st.items[row.getAttribute("data-id")] || {};
-        var p = { row: row, on: isOn(row), days: daysOf(row), start: null, end: null, memo: it.memo || "", manual: !!it.start };
+        var p = { row: row, on: isOn(row), days: daysOf(row), start: null, end: null, memo: it.memo || "", manual: !!it.start,
+                  vendor: it.vendor ? vendorById(it.vendor) : null };
         if (!p.on) return p;
         var s = parse(it.start) || cursor;
         if (s) {
@@ -303,6 +413,7 @@
         e.value = p.end ? fmt(p.end) : "";
         if (document.activeElement !== m) m.value = p.memo;
         r.querySelector(".s-auto").hidden = !(p.on && p.manual);
+        paintVendor(r, p);
       });
       var used = plan.filter(function (p) { return p.on; });
       var dated = used.filter(function (p) { return p.start; });
@@ -315,7 +426,25 @@
         $summary.innerHTML = "<strong>" + label(first) + " ~ " + label(last) + "</strong> · 달력 기준 " + span + "일 · 공정 " + used.length + "개" +
           (st.skipWeekend ? " · 주말 제외" : "");
       }
+      var nPicked = plan.filter(function (p) { return p.vendor; }).length;
+      if (nPicked) $summary.innerHTML += " · 담은 업체 <strong>" + nPicked + "</strong>곳";
       paintPrint(used, dated);
+    }
+
+    /* 공정 칸 아래: 담은 업체 (없으면 업체 찾기 링크) */
+    function paintVendor(r, p) {
+      var slot = r.querySelector(".s-vendor");
+      if (!slot) return;
+      var v = p.vendor;
+      var key = v ? v.id : "";
+      if (slot.getAttribute("data-shown") === key && slot.childNodes.length) return;
+      slot.setAttribute("data-shown", key);
+      slot.classList.toggle("is-picked", !!v);
+      slot.innerHTML = v
+        ? '<span class="s-v-label">담은 업체</span><a class="s-v-name" href="' + SP.link("vendor/" + v.id + "/") + '">' + esc(v.name) + "</a>" +
+          '<span class="s-v-phone">' + esc(window.SAMPLE_PHONE || "") + "</span>" +
+          '<button type="button" class="s-unpick" aria-label="' + esc(v.name) + ' 일정에서 빼기">빼기</button>'
+        : '<a class="s-find" href="' + esc(slot.getAttribute("data-find")) + '">＋ 업체 찾아 담기</a>';
     }
 
     function paintPrint(used, dated) {
@@ -323,11 +452,11 @@
       var trs = used.map(function (p, i) {
         var id = p.row.getAttribute("data-id");
         var info = window.PROCESS_INDEX[id] || {};
-        return "<tr><td>" + (i + 1) + "</td><td>" + esc(p.row.getAttribute("data-phase") || "") + "</td><td>" + esc(info.name || id) + "</td><td>" + p.days + "일</td>" +
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(p.row.getAttribute("data-phase") || "") + "</td><td>" + esc(info.name || id) + "</td><td>" + esc(p.vendor ? p.vendor.name : "") + "</td><td>" + p.days + "일</td>" +
           "<td>" + (p.start ? fmt(p.start) : "") + "</td><td>" + (p.end ? fmt(p.end) : "") + "</td><td>" + esc(p.memo) + "</td></tr>";
       }).join("");
       $print.innerHTML = head +
-        "<table><thead><tr><th>#</th><th>단계</th><th>공정</th><th>기간</th><th>시작일</th><th>종료일</th><th>메모</th></tr></thead><tbody>" + trs + "</tbody></table>" +
+        "<table><thead><tr><th>#</th><th>단계</th><th>공정</th><th>업체</th><th>기간</th><th>시작일</th><th>종료일</th><th>메모</th></tr></thead><tbody>" + trs + "</tbody></table>" +
         '<p class="sp-foot">' + esc(brandName) + " 공정 일정표 · 출력일 " + fmt(new Date()) +
         " · 기간은 예시 기본값이며 실제 일정은 업체와 확인하세요.</p>";
     }
@@ -361,13 +490,18 @@
       clearTimeout(table._pt); table._pt = setTimeout(function () { compute(); paintPrint(plan.filter(function (p) { return p.on; })); }, 300);
     });
     table.addEventListener("click", function (e) {
+      if (e.target.classList.contains("s-unpick")) {
+        delete item(e.target.closest(".sched-row")).vendor;
+        save(); paint();
+        return;
+      }
       if (!e.target.classList.contains("s-auto")) return;
       delete item(e.target.closest(".sched-row")).start;
       save(); paint();
     });
 
     document.getElementById("sReset").addEventListener("click", function () {
-      if (!window.confirm || window.confirm("입력한 시작일·날짜·메모를 모두 지우고 처음 상태로 돌릴까요?")) {
+      if (!window.confirm || window.confirm("입력한 시작일·날짜·메모와 담은 업체를 모두 지우고 처음 상태로 돌릴까요?")) {
         st = blank();
         try { localStorage.removeItem(KEY); } catch (e) { /* 무시 */ }
         $saved.textContent = "처음 상태로 되돌렸습니다.";
@@ -383,10 +517,11 @@
     }
     document.getElementById("sCsv").addEventListener("click", function () {
       compute();
-      var lines = [["순서", "단계", "대분류", "공정", "기간(작업일)", "시작일", "종료일", "메모"].join(",")];
+      var lines = [["순서", "단계", "대분류", "공정", "업체", "연락처", "기간(작업일)", "시작일", "종료일", "메모"].join(",")];
       plan.filter(function (p) { return p.on; }).forEach(function (p, i) {
         var info = window.PROCESS_INDEX[p.row.getAttribute("data-id")] || {};
-        lines.push([i + 1, p.row.getAttribute("data-phase"), info.categoryName, info.name, p.days, p.start ? fmt(p.start) : "", p.end ? fmt(p.end) : "", p.memo].map(csvCell).join(","));
+        lines.push([i + 1, p.row.getAttribute("data-phase"), info.categoryName, info.name,
+          p.vendor ? p.vendor.name : "", p.vendor ? window.SAMPLE_PHONE : "", p.days, p.start ? fmt(p.start) : "", p.end ? fmt(p.end) : "", p.memo].map(csvCell).join(","));
       });
       var blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
       var url = URL.createObjectURL(blob);
@@ -403,6 +538,13 @@
       window.print();
     });
     window.addEventListener("beforeprint", paint);
+    // 다른 탭(업체 상세)에서 업체를 담으면 바로 반영
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY) return;
+      var fresh = readSched();
+      st.items = fresh.items; st.start = fresh.start; st.skipWeekend = fresh.skipWeekend;
+      paint();
+    });
 
     paint();
     // 가이드에서 #proc-<id>로 들어오면 그 공정을 강조

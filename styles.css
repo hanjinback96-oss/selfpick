@@ -1332,6 +1332,56 @@ table.data td.price { font-weight: 700; color: var(--deep); white-space: nowrap;
 .hs-pause { font-size: 11px; letter-spacing: -1px; }
 .hs-dot:focus-visible, .hs-btn:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
 
+/* ───────────── 일정표에 업체 담기 ───────────── */
+.vd-pick {
+  margin-top: 16px; padding: 14px 16px;
+  border-radius: var(--radius); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green-line);
+}
+.vd-pick-head { margin: 0 0 10px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.vd-pick-head strong { display: block; font-size: 14.5px; color: var(--deep); margin-bottom: 2px; }
+.vd-pick-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  padding: 8px 13px; border-radius: 999px;
+  background: var(--card); color: var(--green); border: 1.5px solid var(--green);
+}
+.pick-btn:hover { background: var(--green); color: #fff; }
+.pick-btn.is-on { background: var(--green); color: #fff; }
+.pick-btn.is-on:hover { background: var(--deep); border-color: var(--deep); }
+.pick-btn.is-swap { border-style: dashed; }
+.pick-ico { font-weight: 800; }
+.vd-pick-msg { margin: 8px 0 0; font-size: 13px; color: var(--deep); font-weight: 600; }
+.vd-pick-msg:empty { display: none; }
+.vd-pick-msg a { margin-left: 4px; white-space: nowrap; }
+
+.picked-tag {
+  display: inline-flex; align-items: center;
+  font-size: 11.5px; font-weight: 800; color: #fff; text-decoration: none;
+  background: var(--green); border-radius: 999px; padding: 3px 9px;
+}
+.picked-tag:hover { background: var(--deep); color: #fff; text-decoration: none; }
+.vendor-card.is-picked { box-shadow: 0 0 0 2px var(--green); }
+
+.s-vendor { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 5px 0 0 26px; font-size: 12.5px; }
+.s-vendor:empty { display: none; }
+.s-vendor.is-picked {
+  background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green-line);
+  border-radius: 8px; padding: 4px 6px 4px 9px; width: fit-content; max-width: 100%;
+}
+.s-v-label { font-size: 11px; font-weight: 800; color: var(--green); }
+.s-v-name { font-weight: 800; color: var(--deep); }
+.s-v-phone { color: var(--ink-3); }
+.s-unpick {
+  font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  border: 0; background: none; color: var(--ink-3); padding: 2px 4px; text-decoration: underline;
+}
+.s-unpick:hover { color: var(--ink); }
+.s-find { font-size: 12px; font-weight: 700; color: var(--ink-3); text-decoration: none; }
+.s-find:hover { color: var(--green); }
+.s-find:hover { text-decoration: underline; }
+.sched-row.is-off .s-find { display: none; }
+
 /* ───────────── 홈: 공사 순서 ───────────── */
 .hsteps-head { max-width: 760px; margin-bottom: 18px; }
 .hsteps-head h2 { margin: 6px 0 8px; font-size: 26px; letter-spacing: -.7px; color: var(--deep); }

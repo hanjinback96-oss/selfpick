@@ -219,7 +219,7 @@
     var href = link("vendor/" + v.id + "/");
 
     return (
-      '<article class="vendor-card">' +
+      '<article class="vendor-card" data-vendor="' + esc(v.id) + '">' +
         '<a class="vendor-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + vendorMedia(v, cat, true) + "</a>" +
         '<div class="vendor-body">' +
           '<div class="vendor-badges">' + badges + "</div>" +
@@ -238,7 +238,7 @@
 
   function premiumCard(v) {
     return (
-      '<div class="premium-card">' +
+      '<div class="premium-card" data-vendor="' + esc(v.id) + '">' +
         '<span class="premium-badge">프리미엄</span>' +
         '<div class="premium-body">' +
           '<strong><a class="premium-link" href="' + link("vendor/" + v.id + "/") + '">' + esc(v.name) + "</a>" +
@@ -907,6 +907,7 @@
                   "<strong>" + esc(p.name) + "</strong>" +
                   (g ? '<a class="s-guide" href="' + link("guide/" + g.slug + "/") + '">가이드</a>' : "") +
                   '<small class="s-sub">' + esc(p.categoryName) + (step.note ? " · " + esc(step.note) : "") + "</small>" +
+                  '<div class="s-vendor" data-find="' + esc(link("process/" + p.id + "/")) + '"></div>' +
                 "</td>" +
                 '<td class="s-days-cell" data-label="기간"><input type="number" class="s-days" min="1" max="90" value="' + days + '" inputmode="numeric" aria-label="' + esc(p.name) + ' 작업일 수" /><span>일</span></td>' +
                 '<td data-label="시작"><input type="date" class="s-start" aria-label="' + esc(p.name) + ' 시작일" /><button type="button" class="s-auto" hidden title="앞 공정에 맞춰 자동 계산">자동</button></td>' +
@@ -924,7 +925,8 @@
         '<div class="sched-screen">' +
           crumbs([{ label: "홈", path: "" }, { label: "공정 일정표" }]) +
           '<div class="page-head"><h1>셀프 인테리어 공정 일정표</h1>' +
-            "<p>공사 시작일을 고르면 25개 공정이 실제 시공 순서(철거 → 설비·전기·창호 → 방수·목공 → 타일·욕실 → 벽·바닥 마감 → 가구·설치 → 마무리)대로 권장 기간과 날짜가 채워집니다. 하지 않는 공정은 끄고, 날짜와 메모는 직접 고칠 수 있습니다.</p></div>" +
+            "<p>공사 시작일을 고르면 25개 공정이 실제 시공 순서(철거 → 설비·전기·창호 → 방수·목공 → 타일·욕실 → 벽·바닥 마감 → 가구·설치 → 마무리)대로 권장 기간과 날짜가 채워집니다. 하지 않는 공정은 끄고, 날짜와 메모는 직접 고칠 수 있습니다. " +
+            "업체 상세 페이지에서 <strong>일정에 담기</strong>를 누르면 그 공정 칸에 업체 이름이 붙어, 날짜를 다시 짤 필요 없이 업체만 바꿔 담을 수 있습니다.</p></div>" +
 
           '<section class="sched-panel" aria-label="일정표 설정">' +
             '<div class="sched-controls">' +
@@ -1350,6 +1352,22 @@
   }
 
   /* ---------------- 화면: 업체 상세 ---------------- */
+  /* 업체 상세: 내 공사 일정표에 담기 (동작은 app.js setupPick — 일정표와 같은 저장소에 업체만 붙이고 날짜·메모는 건드리지 않음) */
+  function vendorPickHTML(v) {
+    var btns = v.processes.filter(function (id) { return window.PROCESS_INDEX[id]; }).map(function (id) {
+      return '<button type="button" class="pick-btn" data-proc="' + esc(id) + '" aria-pressed="false">' +
+        '<span class="pick-ico" aria-hidden="true">＋</span><span class="pick-txt">' + esc(procName(id)) + " 일정에 담기</span></button>";
+    }).join("");
+    return (
+      '<div class="vd-pick" data-pick data-vendor="' + esc(v.id) + '">' +
+        '<p class="vd-pick-head"><strong>내 공사 일정표에 담기</strong>' +
+          "담아 두면 일정표의 그 공정 칸에 업체 이름과 연락처가 붙어요. 나중에 이름이 기억나지 않아도 일정표에서 바로 다시 찾을 수 있고, 이미 짜 둔 날짜·메모는 그대로 유지돼요.</p>" +
+        '<div class="vd-pick-btns">' + btns + "</div>" +
+        '<p class="vd-pick-msg" role="status" aria-live="polite"></p>' +
+      "</div>"
+    );
+  }
+
   function renderVendor(id, state) {
     var v = findVendor(id);
     if (!v) return notFound("업체를 찾을 수 없습니다", "게시가 끝났거나 주소가 바뀐 업체입니다.", "vendors/", "업체 찾기로");
@@ -1407,6 +1425,7 @@
               '<a class="vendor-cta" href="' + link("join/") + '#apply">입점·정보 문의</a>' +
               '<a class="ghost-btn" href="' + link(listPath) + regionQs + '">' + esc((r ? r.name + " " : "") + mainProc.name) + " 업체 더 보기</a>" +
             "</div>" +
+            vendorPickHTML(v) +
           "</div>" +
         "</section>" +
 
